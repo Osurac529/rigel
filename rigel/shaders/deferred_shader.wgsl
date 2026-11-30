@@ -12,6 +12,7 @@ struct PerDrawUniforms
 
 struct VertexInput
 {
+    // locations match mesh::AttributeIDs
     @location(0) position: vec3f,
     @location(1) normal: vec3f,
     @location(2) texture_coordinate: vec2f,
@@ -94,8 +95,7 @@ fn fs_main(in: FragmentInput) -> FragmentOutput {
 
     out.world_position = vec4f(in.world_position, 1);
 
-    //out.albedo = textureSample(albedo_texture, texture_sampler, in.texture_coordinate).rgba;
-    out.albedo = vec4f(1,0,0,1);
+    out.albedo = textureSample(albedo_texture, texture_sampler, in.texture_coordinate).rgba;
 
     out.roughness_metallic = textureSample(roughness_texture, texture_sampler, in.texture_coordinate).rg;
 

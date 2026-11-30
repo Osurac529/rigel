@@ -17,6 +17,8 @@
 24. Add a WGPUStencilFaceState builder? maybe
 https://learnopengl.com/PBR/Lighting
 
+Normal.z = sqrt(1.0f - Normal.x 2 - Normal.y 2)
+
 // C++ Reference Implementation
 struct Vertex {
     vec3 position;

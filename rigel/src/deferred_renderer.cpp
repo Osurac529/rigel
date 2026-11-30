@@ -14,7 +14,9 @@ DeferredRenderer::DeferredRenderer(
   // world position (16 bytes)
   render_targets_.AddColorTarget(
       ColorRenderTarget(device, WGPUTextureFormat_RGBA32Float, width, height));
-  // world normal (4 bytes)
+  // world normal (8 bytes)
+  // WebGPU mandates a minimum 8-byte cost for 10-bit/11-bit packed formats on many backends to map
+  // cleanly to Metal/Vulkan constraints
   render_targets_.AddColorTarget(
       ColorRenderTarget(device, WGPUTextureFormat_RGB10A2Unorm, width, height));
   // albedo (4 bytes)
@@ -23,7 +25,7 @@ DeferredRenderer::DeferredRenderer(
   // roughness, metallic (4 bytes)
   render_targets_.AddColorTarget(
       ColorRenderTarget(device, WGPUTextureFormat_RG16Float, width, height));
-  // depth
+  // depth, not part of the maxColorAttachmentBytesPerSample
   render_targets_.SetDepthStencilTarget(
       graphics::DepthStencilRenderTarget(device, WGPUTextureFormat_Depth24Plus, width, height)
           .SetDepthClearValue(1.0f));

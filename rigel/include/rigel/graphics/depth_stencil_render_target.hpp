@@ -61,7 +61,6 @@ public:
 
 private:
   webgpu::Texture texture_;
-  webgpu::TextureView view_;
   webgpu::DepthStencilStateBuilder state_builder_;
   WGPUDepthStencilState state_ = WGPU_DEPTH_STENCIL_STATE_INIT;
   webgpu::RenderPassDepthStencilAttachmentBuilder attachment_builder_;

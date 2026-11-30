@@ -23,6 +23,7 @@
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
+    <EnableASAN>true</EnableASAN>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
@@ -110,5 +111,5 @@
   <Target Name="Copy Shaders" BeforeTargets="IncludeGeneratedCode;Run">
     <Message Importance="High" Text="Copying shaders" />
     <Exec Command="copy ..\rigel\shaders\* shaders" />
-  </Target>  
+  </Target>
 </Project>

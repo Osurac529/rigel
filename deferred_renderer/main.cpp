@@ -36,7 +36,7 @@ int main() {
     const auto index_buffer = graphics::IndexBufferBuilder().Add(mesh).Build(device);
 
     float time = 0;
-    const std::uint32_t render_scale = 4;
+    const std::uint32_t render_scale = 1;
     graphics::DeferredRenderer deferred_renderer(
         device, {vertex_buffer.layout}, application.window().GetWidth() / render_scale,
         application.window().GetHeight() / render_scale);
