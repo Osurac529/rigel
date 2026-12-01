@@ -21,4 +21,21 @@ std::wstring Widen(const std::string &narrow) {
   return wide;
 }
 
+void Split(
+    std::vector<std::string_view> &split,
+    const std::string_view &string,
+    const char delimiter) {
+  split.clear();
+
+  std::size_t previous_index = 0;
+  std::size_t index = 0;
+
+  while (std::string_view::npos != (index = string.find(delimiter, previous_index))) {
+    split.emplace_back(string.substr(previous_index, index - previous_index));
+    previous_index = index + 1;
+  }
+
+  split.emplace_back(string.substr(previous_index));
+}
+
 } // namespace rigel::utilities

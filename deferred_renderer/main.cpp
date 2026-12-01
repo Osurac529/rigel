@@ -20,6 +20,9 @@ int main() {
     auto &device = application.device();
     auto queue = device.GetQueue();
 
+    const auto loaded_mesh =
+        mesh::MeshImporter::Import("C:\\Users\\miker\\Downloads\\Rocky_Asteroid_5.obj");
+
     auto image_checker_board = image::ImageBuilder::BuildCheckerBoardWithAlpha(2048, 2048, 64);
     image_checker_board.Write("checker_board.ppm");
     const auto texture_checker_board = graphics::Texture2DBuilder()
@@ -35,7 +38,8 @@ int main() {
     ply::PlyStream ply_stream(ply::Topology::LINE);
 
     mesh.VisitAttribute(
-        mesh::TANGENT_ATTRIBUTE, [&ply_stream, &mesh](const std::uint32_t index, const math::vec4f &tangent) {
+        mesh::TANGENT_ATTRIBUTE,
+        [&ply_stream, &mesh](const std::uint32_t index, const math::vec4f &tangent) {
           const auto position = mesh.Get<math::vec3f>(mesh::POSITION_ATTRIBUTE, index);
 
           ply_stream << ply_stream.current_index();
@@ -43,7 +47,7 @@ int main() {
 
           ply_stream << ply_stream.current_index();
           ply_stream << (position + math::vec3f(tangent));
-    });
+        });
 
     ply_stream.Save("tangents.ply");
 

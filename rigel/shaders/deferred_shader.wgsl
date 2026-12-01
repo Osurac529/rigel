@@ -86,11 +86,10 @@ fn fs_main(in: FragmentInput) -> FragmentOutput {
 
     let TBN = mat3x3f(world_tangent, world_bi_tangent, world_normal);
 
-    let normal = textureSample(normal_texture, texture_sampler, in.texture_coordinate).xyz;
-
     // unpack from [0,1] to [-1,1]
-    let tangent = normal * 2.0 - 1.0;
+    let tangent = textureSample(normal_texture, texture_sampler, in.texture_coordinate).xyz * 2.0 - 1.0;
 
+    // pack from [-1,1] to [0,1]
     out.world_normal = vec4f(normalize(TBN * tangent) * 0.5 + 0.5, 1);
 
     out.world_position = vec4f(in.world_position, 1);

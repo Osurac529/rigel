@@ -30,6 +30,7 @@
 #include "rigel/mesh/geometry_builder.hpp"
 #include "rigel/mesh/mesh.hpp"
 #include "rigel/mesh/mesh_builder.hpp"
+#include "rigel/mesh/mesh_importer.hpp"
 #include "rigel/mesh/vertex.hpp"
 #include "rigel/ply/ply_stream.hpp"
 #include "rigel/utilities/string.hpp"
