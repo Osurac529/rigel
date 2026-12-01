@@ -2,7 +2,7 @@
 
 #include <fstream>
 
-#include "rigel/image/exception.hpp"
+#include "rigel/exception.hpp"
 
 namespace rigel::image {
 

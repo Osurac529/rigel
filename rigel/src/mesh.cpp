@@ -2,7 +2,7 @@
 
 #include <unordered_set>
 
-#include "rigel/mesh/exception.hpp"
+#include "rigel/exception.hpp"
 
 namespace rigel::mesh {
 
@@ -14,7 +14,7 @@ public:
       const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function)
       : function_(function) {}
 
-  template <typename T> void operator()(const std::vector<T> &indices) {
+  template <typename T> void operator()(const std::vector<T> &indices) const {
     for (std::size_t i = 0; i < indices.size(); i += 3) {
       function_(indices[i], indices[i + 1], indices[i + 2]);
     }
@@ -22,6 +22,47 @@ public:
 
 private:
   const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function_;
+};
+
+class AttributeVisitor {
+public:
+  explicit AttributeVisitor(const std::function<void(std::uint32_t, const math::vec2f &)> &function)
+      : function_vec2f_(&function) {}
+
+  explicit AttributeVisitor(const std::function<void(std::uint32_t, const math::vec3f &)> &function)
+      : function_vec3f_(&function) {}
+
+  explicit AttributeVisitor(const std::function<void(std::uint32_t, const math::vec4f &)> &function)
+      : function_vec4f_(&function) {}
+
+  void operator()(const std::vector<math::vec2f> &attribute_vector) const {
+    const auto size = static_cast<std::uint32_t>(attribute_vector.size());
+
+    for (std::uint32_t i = 0; i < size; ++i) {
+      (*function_vec2f_)(i, attribute_vector[i]);
+    }
+  }
+
+  void operator()(const std::vector<math::vec3f> &attribute_vector) const {
+    const auto size = static_cast<std::uint32_t>(attribute_vector.size());
+
+    for (std::uint32_t i = 0; i < size; ++i) {
+      (*function_vec3f_)(i, attribute_vector[i]);
+    }
+  }
+
+  void operator()(const std::vector<math::vec4f> &attribute_vector) const {
+    const auto size = static_cast<std::uint32_t>(attribute_vector.size());
+
+    for (std::uint32_t i = 0; i < size; ++i) {
+      (*function_vec4f_)(i, attribute_vector[i]);
+    }
+  }
+
+private:
+  const std::function<void(std::uint32_t, const math::vec2f &)> *function_vec2f_ = nullptr;
+  const std::function<void(std::uint32_t, const math::vec3f &)> *function_vec3f_ = nullptr;
+  const std::function<void(std::uint32_t, const math::vec4f &)> *function_vec4f_ = nullptr;
 };
 
 class SizeVisitor {
@@ -119,6 +160,27 @@ private:
   std::size_t size_;
 };
 
+template <typename T>
+void SetAttribute(
+    std::unordered_map<AttributeID, AttributeVector> &attributes,
+    const AttributeID attribute_id,
+    const std::uint32_t index,
+    const T &attribute) {
+  auto iter = attributes.find(attribute_id);
+
+  if (attributes.end() == iter) {
+    iter = attributes.emplace(attribute_id, std::vector<T>(index + 1)).first;
+  }
+
+  auto &buffer = std::get<std::vector<T>>(iter->second);
+
+  if (buffer.size() <= index) {
+    buffer.resize(index + 1);
+  }
+
+  buffer[index] = attribute;
+}
+
 } // namespace
 
 void Mesh::Set(const AttributeID attribute_id, std::vector<math::vec2f> &&attribute) {
@@ -129,19 +191,7 @@ void Mesh::Set(
     const AttributeID attribute_id,
     const std::uint32_t index,
     const math::vec2f &attribute) {
-  auto iter = attributes_.find(attribute_id);
-
-  if (attributes_.end() == iter) {
-    iter = attributes_.emplace(attribute_id, std::vector<math::vec2f>(index + 1)).first;
-  }
-
-  auto &buffer = std::get<std::vector<math::vec2f>>(iter->second);
-
-  if (buffer.size() <= index) {
-    buffer.resize(index + 1);
-  }
-
-  buffer[index] = attribute;
+  SetAttribute(attributes_, attribute_id, index, attribute);
 }
 
 void Mesh::Set(const AttributeID attribute_id, std::vector<math::vec3f> &&attribute) {
@@ -152,19 +202,7 @@ void Mesh::Set(
     const AttributeID attribute_id,
     const std::uint32_t index,
     const math::vec3f &attribute) {
-  auto iter = attributes_.find(attribute_id);
-
-  if (attributes_.end() == iter) {
-    iter = attributes_.emplace(attribute_id, std::vector<math::vec3f>(index + 1)).first;
-  }
-
-  auto &buffer = std::get<std::vector<math::vec3f>>(iter->second);
-
-  if (buffer.size() <= index) {
-    buffer.resize(index + 1);
-  }
-
-  buffer[index] = attribute;
+  SetAttribute(attributes_, attribute_id, index, attribute);
 }
 
 void Mesh::Set(const AttributeID attribute_id, std::vector<math::vec4f> &&attribute) {
@@ -175,19 +213,7 @@ void Mesh::Set(
     const AttributeID attribute_id,
     const std::uint32_t index,
     const math::vec4f &attribute) {
-  auto iter = attributes_.find(attribute_id);
-
-  if (attributes_.end() == iter) {
-    iter = attributes_.emplace(attribute_id, std::vector<math::vec4f>(index + 1)).first;
-  }
-
-  auto &buffer = std::get<std::vector<math::vec4f>>(iter->second);
-
-  if (buffer.size() <= index) {
-    buffer.resize(index + 1);
-  }
-
-  buffer[index] = attribute;
+  SetAttribute(attributes_, attribute_id, index, attribute);
 }
 
 void Mesh::Reserve(
@@ -291,6 +317,42 @@ const Indices &Mesh::indices() const {
 void Mesh::VisitTriangleIndices(
     const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function) const {
   std::visit(TriangleIndicesVisitor(function), indices_);
+}
+
+void Mesh::VisitAttribute(
+    const AttributeID attribute_id,
+    const std::function<void(std::uint32_t, const math::vec2f &)> &function) const {
+  const auto iter = attributes_.find(attribute_id);
+
+  if (attributes_.end() == iter) {
+    return;
+  }
+
+  std::visit(AttributeVisitor(function), iter->second);
+}
+
+void Mesh::VisitAttribute(
+    const AttributeID attribute_id,
+    const std::function<void(std::uint32_t, const math::vec3f &)> &function) const {
+  const auto iter = attributes_.find(attribute_id);
+
+  if (attributes_.end() == iter) {
+    return;
+  }
+
+  std::visit(AttributeVisitor(function), iter->second);
+}
+
+void Mesh::VisitAttribute(
+    const AttributeID attribute_id,
+    const std::function<void(std::uint32_t, const math::vec4f &)> &function) const {
+  const auto iter = attributes_.find(attribute_id);
+
+  if (attributes_.end() == iter) {
+    return;
+  }
+
+  std::visit(AttributeVisitor(function), iter->second);
 }
 
 bool Mesh::HasAttribute(const AttributeID attribute_id) const {

@@ -69,6 +69,18 @@ public:
   void VisitTriangleIndices(
       const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function) const;
 
+  void VisitAttribute(
+      AttributeID attribute_id,
+      const std::function<void(std::uint32_t, const math::vec2f &)> &function) const;
+
+  void VisitAttribute(
+      AttributeID attribute_id,
+      const std::function<void(std::uint32_t, const math::vec3f &)> &function) const;
+
+  void VisitAttribute(
+      AttributeID attribute_id,
+      const std::function<void(std::uint32_t, const math::vec4f &)> &function) const;
+
   void Validate() const;
 
   const Indices &indices() const;

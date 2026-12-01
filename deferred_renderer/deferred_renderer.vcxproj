@@ -108,7 +108,7 @@
       <ClInclude Include="generated\**\*.hpp" />
     </ItemGroup>
   </Target>
-  <Target Name="Copy Shaders" BeforeTargets="IncludeGeneratedCode;Run">
+  <Target Name="Copy Shaders" BeforeTargets="PreBuildEvent">
     <Message Importance="High" Text="Copying shaders" />
     <Exec Command="copy ..\rigel\shaders\* shaders" />
   </Target>

@@ -91,7 +91,7 @@ fn fs_main(in: FragmentInput) -> FragmentOutput {
     // unpack from [0,1] to [-1,1]
     let tangent = normal * 2.0 - 1.0;
 
-    out.world_normal = vec4f(normalize(TBN * tangent), 1);
+    out.world_normal = vec4f(normalize(TBN * tangent) * 0.5 + 0.5, 1);
 
     out.world_position = vec4f(in.world_position, 1);
 

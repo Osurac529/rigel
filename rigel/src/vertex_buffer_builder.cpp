@@ -1,6 +1,6 @@
 #include "rigel/graphics/vertex_buffer_builder.hpp"
 
-#include "rigel/graphics/exception.hpp"
+#include "rigel/exception.hpp"
 #include "rigel/mesh/mesh.hpp"
 
 namespace rigel::graphics {

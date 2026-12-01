@@ -3,7 +3,7 @@
 #include <exception>
 #include <string>
 
-namespace rigel::image {
+namespace rigel {
 
 class Exception : public std::exception {
 public:
@@ -15,4 +15,4 @@ private:
   std::string message_;
 };
 
-} // namespace rigel::image
+} // namespace rigel

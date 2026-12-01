@@ -32,6 +32,21 @@ int main() {
         {.texture_coordinates = true, .normals = true, .tangents = true});
     mesh.Validate();
 
+    ply::PlyStream ply_stream(ply::Topology::LINE);
+
+    mesh.VisitAttribute(
+        mesh::TANGENT_ATTRIBUTE, [&ply_stream, &mesh](const std::uint32_t index, const math::vec4f &tangent) {
+          const auto position = mesh.Get<math::vec3f>(mesh::POSITION_ATTRIBUTE, index);
+
+          ply_stream << ply_stream.current_index();
+          ply_stream << position;
+
+          ply_stream << ply_stream.current_index();
+          ply_stream << (position + math::vec3f(tangent));
+    });
+
+    ply_stream.Save("tangents.ply");
+
     const auto vertex_buffer = graphics::VertexBufferBuilder().Add(mesh).Build(device);
     const auto index_buffer = graphics::IndexBufferBuilder().Add(mesh).Build(device);
 

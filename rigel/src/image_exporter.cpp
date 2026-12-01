@@ -3,7 +3,7 @@
 #include <iostream>
 
 #include "ppm_exporter.hpp"
-#include "rigel/image/exception.hpp"
+#include "rigel/exception.hpp"
 
 namespace rigel::image {
 
