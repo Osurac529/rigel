@@ -18,17 +18,17 @@ public:
 
   void Set(AttributeID attribute_id, const math::vec4f &attribute);
 
-  template <typename T> T Get(const AttributeID attribute_id) const {
+  template <typename T> [[nodiscard]] T Get(const AttributeID attribute_id) const {
     return std::get<T>(attributes_.find(attribute_id)->second);
   }
 
-  std::vector<AttributeID> GetAttributeIDs() const;
+  [[nodiscard]] std::vector<AttributeID> GetAttributeIDs() const;
 
-  std::size_t hash() const;
+  [[nodiscard]] std::size_t hash() const;
 
-  const std::unordered_map<AttributeID, Attribute> &attributes() const;
+  [[nodiscard]] const std::unordered_map<AttributeID, Attribute> &attributes() const;
 
-  bool operator==(const Vertex &vertex) const;
+  [[nodiscard]] bool operator==(const Vertex &vertex) const;
 
 private:
   mutable std::size_t hash_ = 0;
@@ -39,7 +39,7 @@ private:
 
 namespace std {
 template <> struct hash<rigel::geometry::Vertex> {
-  std::size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
+  [[nodiscard]] std::size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
     return vertex.hash();
   }
 };

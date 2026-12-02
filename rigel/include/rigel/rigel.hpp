@@ -1,13 +1,16 @@
 #pragma once
 
 #include "rigel/application.hpp"
+#include "rigel/boundingvolume/sphere.hpp"
 #include "rigel/exception.hpp"
 #include "rigel/geometry/attribute.hpp"
 #include "rigel/geometry/attribute_id.hpp"
 #include "rigel/geometry/geometry.hpp"
 #include "rigel/geometry/geometry_builder.hpp"
 #include "rigel/geometry/geometry_importer.hpp"
+#include "rigel/geometry/operator.hpp"
 #include "rigel/geometry/parametric_geometry_builder.hpp"
+#include "rigel/geometry/pipeline.hpp"
 #include "rigel/geometry/topology.hpp"
 #include "rigel/geometry/vertex.hpp"
 #include "rigel/graphics/blit_renderer.hpp"

@@ -9,10 +9,10 @@ namespace rigel::image {
 struct ImageBuilder {
   ImageBuilder() = delete;
 
-  static Image2DRGB8
+  [[nodiscard]] static Image2DRGB8
   BuildCheckerBoard(std::uint32_t width, std::uint32_t height, std::uint32_t cell_size);
 
-  static Image2DRGBA8 BuildCheckerBoardWithAlpha(
+  [[nodiscard]] static Image2DRGBA8 BuildCheckerBoardWithAlpha(
       std::uint32_t width,
       std::uint32_t height,
       std::uint32_t cell_size,

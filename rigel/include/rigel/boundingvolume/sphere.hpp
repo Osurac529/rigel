@@ -1,0 +1,34 @@
+#pragma once
+
+#include "rigel/math/math.hpp"
+
+namespace rigel {
+
+namespace geometry {
+
+class Geometry;
+
+}
+
+namespace boundingvolume {
+
+class Sphere {
+public:
+  explicit Sphere(const math::vec3f &center, float radius);
+
+  explicit Sphere(const geometry::Geometry &geometry);
+
+  [[nodiscard]] bool Intersects(const Sphere &sphere) const;
+
+   [[nodiscard]] const math::vec3f &center() const;
+
+   [[nodiscard]] float radius() const;
+
+public:
+  math::vec3f center_;
+  float radius_ = 0;
+};
+
+} // namespace boundingvolume
+
+} // namespace rigel

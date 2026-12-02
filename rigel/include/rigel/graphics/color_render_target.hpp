@@ -47,13 +47,13 @@ public:
 
   ColorRenderTarget &SetClearValue(const WGPUColor &clear_value);
 
-  WGPUTextureFormat GetFormat() const;
+  [[nodiscard]] WGPUTextureFormat GetFormat() const;
 
-  const webgpu::ColorTargetState &state();
+  [[nodiscard]] const webgpu::ColorTargetState &state();
 
-  const webgpu::RenderPassColorAttachment &attachment();
+  [[nodiscard]] const webgpu::RenderPassColorAttachment &attachment();
 
-  const webgpu::TextureView &view() const;
+  [[nodiscard]] const webgpu::TextureView &view() const;
 
 private:
   WGPUTextureFormat format_ = WGPUTextureFormat_Undefined;

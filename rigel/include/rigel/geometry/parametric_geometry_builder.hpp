@@ -19,10 +19,10 @@ struct ParametricGeometryBuilder {
 
   // static Mesh BuildSphere(float radius, std::uint32_t subdivisions);
 
-  static Geometry
+  [[nodiscard]] static Geometry
   BuildCube(const math::vec3f &size = math::vec3f{1, 1, 1}, const Options &options = {});
 
-  static Geometry BuildCube(const Options &options);
+  [[nodiscard]] static Geometry BuildCube(const Options &options);
 };
 
 } // namespace rigel::geometry

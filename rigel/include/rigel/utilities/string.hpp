@@ -16,7 +16,7 @@ void Split(
     const std::string_view &string,
     const char delimiter);
 
-template <typename T> T FromString(const std::string_view &string) {
+template <typename T> [[nodiscard]] T FromString(const std::string_view &string) {
   T value;
   const auto *last = string.data() + string.size();
   const auto result = std::from_chars(string.data(), last, value);

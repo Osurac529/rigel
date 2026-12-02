@@ -13,17 +13,17 @@ public:
 
   void SetColorTarget(std::uint32_t index, const ColorRenderTarget &color_target);
 
-  ColorRenderTarget &GetColorTarget(std::uint32_t index);
+  [[nodiscard]] ColorRenderTarget &GetColorTarget(std::uint32_t index);
 
   void SetDepthStencilTarget(const DepthStencilRenderTarget &depth_stencil_target);
 
-  DepthStencilRenderTarget &GetDepthStencilTarget();
+  [[nodiscard]] DepthStencilRenderTarget &GetDepthStencilTarget();
 
   void Resize(const webgpu::Device &device, std::uint32_t width, std::uint32_t height);
 
-  const std::vector<ColorRenderTarget> &color_targets() const;
+  [[nodiscard]] const std::vector<ColorRenderTarget> &color_targets() const;
 
-  std::vector<ColorRenderTarget> &color_targets();
+  [[nodiscard]] std::vector<ColorRenderTarget> &color_targets();
 
 private:
   std::vector<ColorRenderTarget> color_targets_;

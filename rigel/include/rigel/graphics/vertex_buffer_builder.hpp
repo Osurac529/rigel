@@ -12,7 +12,7 @@ namespace geometry {
 
 class Geometry;
 
-} // namespace mesh
+} // namespace geometry
 
 namespace graphics {
 
@@ -45,7 +45,7 @@ public:
 
   VertexBufferBuilder &Add(const geometry::Geometry &mesh);
 
-  VertexBuffer Build(webgpu::Device &device);
+  [[nodiscard]] VertexBuffer Build(webgpu::Device &device);
 
 private:
   std::unordered_map<geometry::AttributeID, std::uint32_t> attribute_id_to_location_;

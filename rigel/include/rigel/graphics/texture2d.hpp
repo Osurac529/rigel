@@ -8,9 +8,9 @@ class Texture2D {
 public:
   explicit Texture2D(const webgpu::Texture &texture);
 
-  webgpu::TextureView View() const;
+  [[nodiscard]] webgpu::TextureView View() const;
 
-  const webgpu::Texture &texture() const;
+  [[nodiscard]] const webgpu::Texture &texture() const;
 
 private:
   mutable webgpu::Texture texture_;

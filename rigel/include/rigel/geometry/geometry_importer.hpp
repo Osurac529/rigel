@@ -10,7 +10,7 @@ class GeometryImporter {
 public:
   GeometryImporter() = delete;
 
-  static Geometry Import(const std::filesystem::path &path);
+   [[nodiscard]] static Geometry Import(const std::filesystem::path &path);
 };
 
 } // namespace rigel::geometry

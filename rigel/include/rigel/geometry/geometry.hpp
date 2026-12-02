@@ -24,10 +24,8 @@ public:
 
   void Set(AttributeID attribute_id, std::uint32_t index, const math::vec2f &attribute);
 
-  //   void AddAttribute(AttributeID attribute_id, const math::vec2f &data);
-
   template <typename T>
-  const T &Get(const AttributeID attribute_id, const std::uint32_t index) const {
+  [[nodiscard]] const T &Get(const AttributeID attribute_id, const std::uint32_t index) const {
     return std::get<std::vector<T>>(attributes_.find(attribute_id)->second)[index];
   }
 
@@ -35,13 +33,9 @@ public:
 
   void Set(AttributeID attribute_id, std::uint32_t index, const math::vec3f &attribute);
 
-  // void AddAttribute(AttributeID attribute_id, const math::vec3f &data);
-
   void Set(AttributeID attribute_id, std::vector<math::vec4f> &&attribute);
 
   void Set(AttributeID attribute_id, std::uint32_t index, const math::vec4f &attribute);
-
-  // void AddAttribute(AttributeID attribute_id, const math::vec4f &data);
 
   const AttributeVector &GetAttribute(AttributeID attribute_id) const;
 
@@ -57,17 +51,27 @@ public:
 
   void SetIndices(const std::vector<std::uint32_t> &indices);
 
-  std::vector<AttributeID> GetAttributeIDs() const;
+  [[nodiscard]] std::vector<AttributeID> GetAttributeIDs() const;
 
-  std::uint32_t GetAttributeCount() const;
+  [[nodiscard]] std::uint32_t GetAttributeCount() const;
 
-  std::uint32_t GetVertexCount() const;
+  [[nodiscard]] std::uint32_t GetVertexCount() const;
 
-  std::uint32_t GetPrimitiveCount() const;
+  [[nodiscard]] std::uint32_t GetPrimitiveCount() const;
 
-  std::uint32_t GetIndexCount() const;
+  [[nodiscard]] std::uint32_t GetIndexCount() const;
 
   [[nodiscard]] bool HasAttribute(AttributeID atribute_id) const;
+
+  template <typename T> [[nodiscard]] bool IsAttributeType(const AttributeID attribute_id) const {
+    const auto iter = attributes_.find(attribute_id);
+
+    if (attributes_.end() == iter) {
+      return false;
+    }
+
+    return std::holds_alternative<std::vector<T>>(iter->second);
+  }
 
   void VisitTriangleIndices(
       const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function) const;
@@ -86,9 +90,9 @@ public:
 
   void Validate() const;
 
-  const Indices &indices() const;
+  [[nodiscard]] const Indices &indices() const;
 
-  Topology topology() const;
+  [[nodiscard]] Topology topology() const;
 
 private:
   std::unordered_map<AttributeID, AttributeVector> attributes_;

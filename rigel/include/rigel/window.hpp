@@ -22,13 +22,13 @@ public:
 
   ~Window();
 
-  WindowHandle GetHandle() const;
+  [[nodiscard]] WindowHandle GetHandle() const;
 
-  HINSTANCE GetApplicationInstance() const;
+  [[nodiscard]] HINSTANCE GetApplicationInstance() const;
 
-  std::uint32_t GetWidth() const;
+  [[nodiscard]] std::uint32_t GetWidth() const;
 
-  std::uint32_t GetHeight() const;
+  [[nodiscard]] std::uint32_t GetHeight() const;
 
   void SetOnDestroy(std::function<void()> on_destroy);
 

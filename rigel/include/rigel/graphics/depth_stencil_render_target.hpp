@@ -55,9 +55,9 @@ public:
 
   DepthStencilRenderTarget &SetStencilReadOnly(WGPUBool read_only);
 
-  const WGPUDepthStencilState &state();
+  [[nodiscard]] const WGPUDepthStencilState &state();
 
-  const webgpu::RenderPassDepthStencilAttachment &attachment();
+  [[nodiscard]] const webgpu::RenderPassDepthStencilAttachment &attachment();
 
 private:
   webgpu::Texture texture_;

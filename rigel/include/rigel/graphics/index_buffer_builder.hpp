@@ -23,7 +23,7 @@ class IndexBufferBuilder {
 public:
   IndexBufferBuilder &Add(const geometry::Geometry &mesh);
 
-  IndexBuffer Build(webgpu::Device &device);
+  [[nodiscard]] IndexBuffer Build(webgpu::Device &device);
 
 private:
   WGPUIndexFormat format_ = WGPUIndexFormat_Undefined;

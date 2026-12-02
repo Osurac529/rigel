@@ -12,7 +12,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\rigel\application.hpp" />
+    <ClInclude Include="include\rigel\boundingvolume\sphere.hpp" />
     <ClInclude Include="include\rigel\exception.hpp" />
+    <ClInclude Include="include\rigel\geometry\attribute.hpp" />
+    <ClInclude Include="include\rigel\geometry\attribute_id.hpp" />
+    <ClInclude Include="include\rigel\geometry\compute_tangents_operator.hpp" />
+    <ClInclude Include="include\rigel\geometry\operator.hpp" />
+    <ClInclude Include="include\rigel\geometry\pipeline.hpp" />
     <ClInclude Include="include\rigel\graphics\blit_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\color_render_target.hpp" />
     <ClInclude Include="include\rigel\graphics\deferred_renderer.hpp" />
@@ -36,8 +42,6 @@
     <ClInclude Include="include\rigel\math\vec2.hpp" />
     <ClInclude Include="include\rigel\math\vec3.hpp" />
     <ClInclude Include="include\rigel\math\vec4.hpp" />
-    <ClInclude Include="include\rigel\geometry\attribute.hpp" />
-    <ClInclude Include="include\rigel\geometry\attribute_id.hpp" />
     <ClInclude Include="include\rigel\geometry\parametric_geometry_builder.hpp" />
     <ClInclude Include="include\rigel\geometry\geometry.hpp" />
     <ClInclude Include="include\rigel\geometry\geometry_builder.hpp" />
@@ -52,8 +56,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="include\rigel\geometry\topology.hpp" />
+    <ClCompile Include="src\compute_tangents_operator.cpp" />
     <ClCompile Include="src\geometry_importer.cpp" />
     <ClCompile Include="src\obj_importer.cpp" />
+    <ClCompile Include="src\pipeline.cpp" />
     <ClCompile Include="src\ply_stream.cpp" />
     <ClCompile Include="src\application.cpp" />
     <ClCompile Include="src\blit_renderer.cpp" />
@@ -71,6 +77,7 @@
     <ClCompile Include="src\geometry.cpp" />
     <ClCompile Include="src\ppm_exporter.cpp" />
     <ClCompile Include="src\render_targets.cpp" />
+    <ClCompile Include="src\sphere.cpp" />
     <ClCompile Include="src\string.cpp" />
     <ClCompile Include="src\texture2d_builder.cpp" />
     <ClCompile Include="src\texture2d.cpp" />

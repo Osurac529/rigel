@@ -18,18 +18,19 @@ public:
 
   void Resize(const webgpu::Device &device, std::uint32_t width, std::uint32_t height);
 
-  webgpu::RenderPassEncoder CreateRenderPassEncoder(const webgpu::CommandEncoder &command_encoder);
+  [[nodiscard]] webgpu::RenderPassEncoder
+  CreateRenderPassEncoder(const webgpu::CommandEncoder &command_encoder);
 
   void SetWorldToCamera(webgpu::Queue &queue, const math::mat4x4f &world_to_camera);
 
   void SetCameraToProjection(webgpu::Queue &queue, const math::mat4x4f &camera_to_projection);
 
-  const webgpu::BindGroupLayout &material_bind_group_layout() const;
+  [[nodiscard]] const webgpu::BindGroupLayout &material_bind_group_layout() const;
 
-  const webgpu::BindGroupLayout &per_draw_bind_group_layout() const;
+  [[nodiscard]] const webgpu::BindGroupLayout &per_draw_bind_group_layout() const;
 
   // todo: remove this when lighting pass is added
-  const webgpu::TextureView &GetAlbedoView() const;
+  [[nodiscard]] const webgpu::TextureView &GetAlbedoView() const;
 
 private:
   void UpdateRenderPassEncoderBuilder();

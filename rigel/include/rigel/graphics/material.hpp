@@ -2,8 +2,8 @@
 
 #include <filesystem>
 
-#include "webgpu/webgpu.hpp"
 #include "rigel/image/image2d.hpp"
+#include "webgpu/webgpu.hpp"
 
 namespace rigel::graphics {
 
@@ -16,7 +16,7 @@ public:
       const webgpu::TextureView &normal,
       const webgpu::TextureView &roughness_metallic);
 
-  const webgpu::BindGroup &bind_group() const;
+  [[nodiscard]] const webgpu::BindGroup &bind_group() const;
 
 private:
   webgpu::BindGroup bind_group_;
@@ -32,7 +32,7 @@ public:
 
   MaterialBuilder &SetBindGroupLayout(const webgpu::BindGroupLayout &bind_group_layout);
 
-  Material Build(const webgpu::Device &device) const;
+  [[nodiscard]] Material Build(const webgpu::Device &device) const;
 
 private:
   image::Image2DRGBA8 albedo_;
@@ -40,6 +40,5 @@ private:
   image::Image2DRG8 roughness_metallic_;
   webgpu::BindGroupLayout bind_group_layout_;
 };
-
 
 } // namespace rigel::graphics

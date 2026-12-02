@@ -20,7 +20,9 @@ public:
 
   void Save(const std::filesystem::path &path) const;
 
-  std::uint32_t current_index() const { return static_cast<std::uint32_t>(positions_.size()); }
+  [[nodiscard]] std::uint32_t current_index() const {
+    return static_cast<std::uint32_t>(positions_.size());
+  }
 
 private:
   Topology topology_;

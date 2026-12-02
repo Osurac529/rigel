@@ -34,19 +34,19 @@ public:
 
   ~Application() = default;
 
-  bool IsRunning() const;
+  [[nodiscard]] bool IsRunning() const;
 
   void PollEvents(std::function<void(int key, float mouse_x, float mouse_y)> input_handler = {});
 
-  webgpu::Texture GetCurrentTexture();
+  [[nodiscard]] webgpu::Texture GetCurrentTexture();
 
-  WGPUStatus Present();
+  [[nodiscard]] WGPUStatus Present();
 
   void SetOnResize(std::function<void(std::uint32_t, std::uint32_t)> on_resize);
 
-  webgpu::Device &device();
+  [[nodiscard]] webgpu::Device &device();
 
-  const Window &window() const;
+  [[nodiscard]] const Window &window() const;
 
 private:
   struct Console {

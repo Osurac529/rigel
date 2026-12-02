@@ -25,7 +25,7 @@ public:
 
   GeometryBuilder &Add(const Vertex &vertex);
 
-  Geometry Build(const Options &options = {});
+  [[nodiscard]] Geometry Build(const Options &options = {});
 
 private:
   std::uint32_t next_index_ = 0;

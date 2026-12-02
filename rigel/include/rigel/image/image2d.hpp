@@ -41,9 +41,11 @@ public:
     data_[y * width_ + x] = pixel;
   }
 
-  Pixel &Get(const std::uint32_t x, std::uint32_t y) { return data_[y * width_ + x]; }
+  [[nodiscard]] Pixel &Get(const std::uint32_t x, std::uint32_t y) { return data_[y * width_ + x]; }
 
-  const Pixel &Get(const std::uint32_t x, std::uint32_t y) const { return data_[y * width_ + x]; }
+  [[nodiscard]] const Pixel &Get(const std::uint32_t x, std::uint32_t y) const {
+    return data_[y * width_ + x];
+  }
 
   void
   Visit(const std::function<bool(std::uint32_t, std::uint32_t, const Pixel &)> &function) const {
@@ -93,19 +95,19 @@ public:
   void Load(const std::filesystem::path &path) { // todo
   }
 
-  std::uint32_t BytesPerRow() const { return sizeof(Pixel) * width_; }
+  [[nodiscard]] std::uint32_t BytesPerRow() const { return sizeof(Pixel) * width_; }
 
-  const std::size_t BytesSize() const { return sizeof(Pixel) * width_ * height_; }
+  [[nodiscard]] const std::size_t BytesSize() const { return sizeof(Pixel) * width_ * height_; }
 
-  const Pixel *data() const { return data_.data(); }
+  [[nodiscard]] const Pixel *data() const { return data_.data(); }
 
-  std::size_t size() const { return data_.size(); }
+  [[nodiscard]] std::size_t size() const { return data_.size(); }
 
-  std::uint32_t width() const { return width_; }
+  [[nodiscard]] std::uint32_t width() const { return width_; }
 
-  std::uint32_t height() const { return height_; }
+  [[nodiscard]] std::uint32_t height() const { return height_; }
 
-  std::uint32_t channels() const { return NumChannels; }
+  [[nodiscard]] std::uint32_t channels() const { return NumChannels; }
 
 private:
   std::uint32_t width_ = 0;
