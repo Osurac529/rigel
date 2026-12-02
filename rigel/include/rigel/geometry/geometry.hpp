@@ -5,20 +5,20 @@
 #include <variant>
 #include <vector>
 
+#include "rigel/geometry/attribute.hpp"
+#include "rigel/geometry/attribute_id.hpp"
+#include "rigel/geometry/topology.hpp"
 #include "rigel/math/math.hpp"
-#include "rigel/mesh/attribute.hpp"
-#include "rigel/mesh/attribute_id.hpp"
-#include "rigel/mesh/topology.hpp"
 
 namespace rigel::mesh {
 
 using Indices = std::variant<std::vector<std::uint16_t>, std::vector<std::uint32_t>>;
 
-class Mesh {
+class Geometry {
 public:
-  Mesh() = default;
+  Geometry() = default;
 
-  explicit Mesh(Topology topology);
+  explicit Geometry(Topology topology);
 
   void Set(AttributeID attribute_id, std::vector<math::vec2f> &&attribute);
 

@@ -6,23 +6,23 @@
 
 namespace rigel::mesh {
 
-class Mesh;
+class Geometry;
 
-struct GeometryBuilder {
+struct ParametricGeometryBuilder {
   struct Options {
     bool texture_coordinates = false;
     bool normals = false;
     bool tangents = false; // requires texture_coordinates and normals
   };
 
-  GeometryBuilder() = delete;
+  ParametricGeometryBuilder() = delete;
 
   // static Mesh BuildSphere(float radius, std::uint32_t subdivisions);
 
-  static Mesh
+  static Geometry
   BuildCube(const math::vec3f &size = math::vec3f{1, 1, 1}, const Options &options = {});
 
-  static Mesh BuildCube(const Options &options);
+  static Geometry BuildCube(const Options &options);
 };
 
 } // namespace rigel::mesh

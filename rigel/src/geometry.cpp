@@ -1,4 +1,4 @@
-#include "rigel/mesh/mesh.hpp"
+#include "rigel/geometry/geometry.hpp"
 
 #include <unordered_set>
 
@@ -189,42 +189,42 @@ void SetAttribute(
 
 } // namespace
 
-Mesh::Mesh(const Topology topology) : topology_(topology) {}
+Geometry::Geometry(const Topology topology) : topology_(topology) {}
 
-void Mesh::Set(const AttributeID attribute_id, std::vector<math::vec2f> &&attribute) {
+void Geometry::Set(const AttributeID attribute_id, std::vector<math::vec2f> &&attribute) {
   attributes_[attribute_id] = std::move(attribute);
 }
 
-void Mesh::Set(
+void Geometry::Set(
     const AttributeID attribute_id,
     const std::uint32_t index,
     const math::vec2f &attribute) {
   SetAttribute(attributes_, attribute_id, index, attribute);
 }
 
-void Mesh::Set(const AttributeID attribute_id, std::vector<math::vec3f> &&attribute) {
+void Geometry::Set(const AttributeID attribute_id, std::vector<math::vec3f> &&attribute) {
   attributes_[attribute_id] = std::move(attribute);
 }
 
-void Mesh::Set(
+void Geometry::Set(
     const AttributeID attribute_id,
     const std::uint32_t index,
     const math::vec3f &attribute) {
   SetAttribute(attributes_, attribute_id, index, attribute);
 }
 
-void Mesh::Set(const AttributeID attribute_id, std::vector<math::vec4f> &&attribute) {
+void Geometry::Set(const AttributeID attribute_id, std::vector<math::vec4f> &&attribute) {
   attributes_[attribute_id] = std::move(attribute);
 }
 
-void Mesh::Set(
+void Geometry::Set(
     const AttributeID attribute_id,
     const std::uint32_t index,
     const math::vec4f &attribute) {
   SetAttribute(attributes_, attribute_id, index, attribute);
 }
 
-void Mesh::Reserve(
+void Geometry::Reserve(
     const std::unordered_map<AttributeID, Attribute> &attributes,
     const std::size_t size) {
   for (const auto &[attribute_id, attribute] : attributes) {
@@ -232,7 +232,7 @@ void Mesh::Reserve(
   }
 }
 
-void Mesh::Resize(
+void Geometry::Resize(
     const std::unordered_map<AttributeID, Attribute> &attributes,
     const std::size_t size) {
   for (const auto &[attribute_id, attribute] : attributes) {
@@ -240,27 +240,27 @@ void Mesh::Resize(
   }
 }
 
-void Mesh::SetIndices(std::vector<std::uint16_t> &&indices) {
+void Geometry::SetIndices(std::vector<std::uint16_t> &&indices) {
   indices_ = std::move(indices);
 }
 
-void Mesh::SetIndices(const std::vector<std::uint16_t> &indices) {
+void Geometry::SetIndices(const std::vector<std::uint16_t> &indices) {
   indices_ = indices;
 }
 
-void Mesh::SetIndices(std::vector<std::uint32_t> &&indices) {
+void Geometry::SetIndices(std::vector<std::uint32_t> &&indices) {
   indices_ = std::move(indices);
 }
 
-void Mesh::SetIndices(const std::vector<std::uint32_t> &indices) {
+void Geometry::SetIndices(const std::vector<std::uint32_t> &indices) {
   indices_ = indices;
 }
 
-const AttributeVector &Mesh::GetAttribute(const AttributeID attribute_id) const {
+const AttributeVector &Geometry::GetAttribute(const AttributeID attribute_id) const {
   return attributes_.at(attribute_id);
 }
 
-std::vector<AttributeID> Mesh::GetAttributeIDs() const {
+std::vector<AttributeID> Geometry::GetAttributeIDs() const {
   std::vector<AttributeID> attribute_ids;
   attribute_ids.reserve(attributes_.size());
 
@@ -271,7 +271,7 @@ std::vector<AttributeID> Mesh::GetAttributeIDs() const {
   return attribute_ids;
 }
 
-std::uint32_t Mesh::GetVertexCount() const {
+std::uint32_t Geometry::GetVertexCount() const {
   if (!attributes_.empty()) {
     return GetSize(attributes_.begin()->second);
   }
@@ -279,19 +279,19 @@ std::uint32_t Mesh::GetVertexCount() const {
   return 0;
 }
 
-std::uint32_t Mesh::GetAttributeCount() const {
+std::uint32_t Geometry::GetAttributeCount() const {
   return static_cast<std::uint32_t>(attributes_.size());
 }
 
-std::uint32_t Mesh::GetPrimitiveCount() const {
+std::uint32_t Geometry::GetPrimitiveCount() const {
   return GetIndexCount() / 3;
 }
 
-std::uint32_t Mesh::GetIndexCount() const {
+std::uint32_t Geometry::GetIndexCount() const {
   return GetSize(indices_);
 }
 
-void Mesh::Validate() const {
+void Geometry::Validate() const {
   if (attributes_.empty()) {
     throw Exception("Attributes are missing.");
   }
@@ -326,11 +326,11 @@ void Mesh::Validate() const {
   }
 }
 
-const Indices &Mesh::indices() const {
+const Indices &Geometry::indices() const {
   return indices_;
 }
 
-void Mesh::VisitTriangleIndices(
+void Geometry::VisitTriangleIndices(
     const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function) const {
   if (Topology::TRIANGLE_LIST != topology_) {
     throw Exception("Not a triangle topology.");
@@ -339,7 +339,7 @@ void Mesh::VisitTriangleIndices(
   std::visit(TriangleIndicesVisitor(function), indices_);
 }
 
-void Mesh::VisitAttribute(
+void Geometry::VisitAttribute(
     const AttributeID attribute_id,
     const std::function<void(std::uint32_t, const math::vec2f &)> &function) const {
   const auto iter = attributes_.find(attribute_id);
@@ -351,7 +351,7 @@ void Mesh::VisitAttribute(
   std::visit(AttributeVisitor(function), iter->second);
 }
 
-void Mesh::VisitAttribute(
+void Geometry::VisitAttribute(
     const AttributeID attribute_id,
     const std::function<void(std::uint32_t, const math::vec3f &)> &function) const {
   const auto iter = attributes_.find(attribute_id);
@@ -363,7 +363,7 @@ void Mesh::VisitAttribute(
   std::visit(AttributeVisitor(function), iter->second);
 }
 
-void Mesh::VisitAttribute(
+void Geometry::VisitAttribute(
     const AttributeID attribute_id,
     const std::function<void(std::uint32_t, const math::vec4f &)> &function) const {
   const auto iter = attributes_.find(attribute_id);
@@ -375,11 +375,11 @@ void Mesh::VisitAttribute(
   std::visit(AttributeVisitor(function), iter->second);
 }
 
-bool Mesh::HasAttribute(const AttributeID attribute_id) const {
+bool Geometry::HasAttribute(const AttributeID attribute_id) const {
   return attributes_.contains(attribute_id);
 }
 
-Topology Mesh::topology() const {
+Topology Geometry::topology() const {
   return topology_;
 }
 

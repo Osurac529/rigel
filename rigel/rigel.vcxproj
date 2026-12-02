@@ -36,13 +36,13 @@
     <ClInclude Include="include\rigel\math\vec2.hpp" />
     <ClInclude Include="include\rigel\math\vec3.hpp" />
     <ClInclude Include="include\rigel\math\vec4.hpp" />
-    <ClInclude Include="include\rigel\mesh\attribute.hpp" />
-    <ClInclude Include="include\rigel\mesh\attribute_id.hpp" />
-    <ClInclude Include="include\rigel\mesh\geometry_builder.hpp" />
-    <ClInclude Include="include\rigel\mesh\mesh.hpp" />
-    <ClInclude Include="include\rigel\mesh\mesh_builder.hpp" />
-    <ClInclude Include="include\rigel\mesh\mesh_importer.hpp" />
-    <ClInclude Include="include\rigel\mesh\vertex.hpp" />
+    <ClInclude Include="include\rigel\geometry\attribute.hpp" />
+    <ClInclude Include="include\rigel\geometry\attribute_id.hpp" />
+    <ClInclude Include="include\rigel\geometry\parametric_geometry_builder.hpp" />
+    <ClInclude Include="include\rigel\geometry\geometry.hpp" />
+    <ClInclude Include="include\rigel\geometry\geometry_builder.hpp" />
+    <ClInclude Include="include\rigel\geometry\mesh_importer.hpp" />
+    <ClInclude Include="include\rigel\geometry\vertex.hpp" />
     <ClInclude Include="include\rigel\ply\ply_stream.hpp" />
     <ClInclude Include="include\rigel\rigel.hpp" />
     <ClInclude Include="include\rigel\utilities\string.hpp" />
@@ -51,7 +51,7 @@
     <ClInclude Include="src\ppm_exporter.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="include\rigel\mesh\topology.hpp" />
+    <ClCompile Include="include\rigel\geometry\topology.hpp" />
     <ClCompile Include="src\mesh_importer.cpp" />
     <ClCompile Include="src\obj_importer.cpp" />
     <ClCompile Include="src\ply_stream.cpp" />
@@ -65,10 +65,10 @@
     <ClCompile Include="src\image_exporter.cpp" />
     <ClCompile Include="src\index_buffer_builder.cpp" />
     <ClCompile Include="src\material.cpp" />
-    <ClCompile Include="src\mesh_builder.cpp" />
-    <ClCompile Include="src\exception.cpp" />
     <ClCompile Include="src\geometry_builder.cpp" />
-    <ClCompile Include="src\mesh.cpp" />
+    <ClCompile Include="src\exception.cpp" />
+    <ClCompile Include="src\parametric_geometry_builder.cpp" />
+    <ClCompile Include="src\geometry.cpp" />
     <ClCompile Include="src\ppm_exporter.cpp" />
     <ClCompile Include="src\render_targets.cpp" />
     <ClCompile Include="src\string.cpp" />

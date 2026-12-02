@@ -31,7 +31,7 @@ int main() {
     const auto texture_view_checker_board = texture_checker_board.View();
     const auto sampler = SamplerBuilder().Build(device);
 
-    const auto mesh = mesh::GeometryBuilder::BuildCube(
+    const auto mesh = mesh::ParametricGeometryBuilder::BuildCube(
         {.texture_coordinates = true, .normals = true, .tangents = true});
     mesh.Validate();
 

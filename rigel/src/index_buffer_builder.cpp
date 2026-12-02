@@ -1,7 +1,7 @@
 #include "rigel/graphics/index_buffer_builder.hpp"
 
 #include "rigel/exception.hpp"
-#include "rigel/mesh/mesh.hpp"
+#include "rigel/geometry/geometry.hpp"
 
 namespace rigel::graphics {
 
@@ -51,7 +51,7 @@ private:
 
 } // namespace
 
-IndexBufferBuilder &IndexBufferBuilder::Add(const mesh::Mesh &mesh) {
+IndexBufferBuilder &IndexBufferBuilder::Add(const mesh::Geometry &mesh) {
   WGPUIndexFormat format = WGPUIndexFormat_Undefined;
   std::visit(FormatMapper(format), mesh.indices());
 

@@ -4,13 +4,13 @@
 
 namespace rigel::mesh {
 
-class Mesh;
+class Geometry;
 
 class MeshImporter {
 public:
   MeshImporter() = delete;
 
-  static Mesh Import(const std::filesystem::path &path);
+  static Geometry Import(const std::filesystem::path &path);
 };
 
 } // namespace rigel::mesh

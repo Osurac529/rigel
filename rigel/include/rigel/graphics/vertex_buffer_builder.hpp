@@ -3,14 +3,14 @@
 #include <cstdint>
 #include <unordered_map>
 
-#include "rigel/mesh/attribute_id.hpp"
+#include "rigel/geometry/attribute_id.hpp"
 #include "webgpu/webgpu.hpp"
 
 namespace rigel {
 
 namespace mesh {
 
-class Mesh;
+class Geometry;
 
 } // namespace mesh
 
@@ -43,7 +43,7 @@ public:
 
   ~VertexBufferBuilder() = default;
 
-  VertexBufferBuilder &Add(const mesh::Mesh &mesh);
+  VertexBufferBuilder &Add(const mesh::Geometry &mesh);
 
   VertexBuffer Build(webgpu::Device &device);
 

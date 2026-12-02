@@ -1,7 +1,7 @@
 #include "rigel/graphics/vertex_buffer_builder.hpp"
 
 #include "rigel/exception.hpp"
-#include "rigel/mesh/mesh.hpp"
+#include "rigel/geometry/geometry.hpp"
 
 namespace rigel::graphics {
 
@@ -70,12 +70,12 @@ private:
 };
 
 std::unordered_map<mesh::AttributeID, WGPUVertexFormat>
-BuildAttributeIdToFormat(const mesh::Mesh &mesh, const bool half_float) {
+BuildAttributeIdToFormat(const mesh::Geometry &geometry, const bool half_float) {
   std::unordered_map<mesh::AttributeID, WGPUVertexFormat> attribute_id_to_format;
 
-  for (const auto attribute_id : mesh.GetAttributeIDs()) {
+  for (const auto attribute_id : geometry.GetAttributeIDs()) {
     WGPUVertexFormat format;
-    std::visit(FormatMapper(format, half_float), mesh.GetAttribute(attribute_id));
+    std::visit(FormatMapper(format, half_float), geometry.GetAttribute(attribute_id));
     attribute_id_to_format.try_emplace(attribute_id, format);
   }
 
@@ -91,8 +91,8 @@ VertexBufferBuilder::VertexBufferBuilder(
     const Options &options)
     : attribute_id_to_location_(attribute_id_to_location), options_(options) {}
 
-VertexBufferBuilder &VertexBufferBuilder::Add(const mesh::Mesh &mesh) {
-  auto attribute_id_to_format = BuildAttributeIdToFormat(mesh, options_.half_float);
+VertexBufferBuilder &VertexBufferBuilder::Add(const mesh::Geometry &geometry) {
+  auto attribute_id_to_format = BuildAttributeIdToFormat(geometry, options_.half_float);
 
   if (attribute_id_to_format_.empty()) {
     webgpu::VertexBufferLayoutBuilder builder;
@@ -127,15 +127,15 @@ VertexBufferBuilder &VertexBufferBuilder::Add(const mesh::Mesh &mesh) {
     throw Exception("Vertex layouts do not match.");
   }
 
-  const auto vertex_count = mesh.GetVertexCount();
+  const auto vertex_count = geometry.GetVertexCount();
   const auto begin = buffer_.size();
   buffer_.resize(buffer_.size() + vertex_count * stride_);
   auto *data_ptr = &buffer_[begin];
 
   // todo: this might able to be done faster
   for (std::uint32_t index = 0; index < vertex_count; ++index) {
-    for (const auto attribute_id : mesh.GetAttributeIDs()) {
-      std::visit(Serializer(data_ptr, index), mesh.GetAttribute(attribute_id));
+    for (const auto attribute_id : geometry.GetAttributeIDs()) {
+      std::visit(Serializer(data_ptr, index), geometry.GetAttribute(attribute_id));
     }
   }
 

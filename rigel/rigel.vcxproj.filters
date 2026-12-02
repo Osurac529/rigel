@@ -36,13 +36,13 @@
     <ClInclude Include="include\rigel\math\mat4x4.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\mesh\mesh.hpp">
+    <ClInclude Include="include\rigel\geometry\geometry.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\mesh\geometry_builder.hpp">
+    <ClInclude Include="include\rigel\geometry\parametric_geometry_builder.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\mesh\mesh_builder.hpp">
+    <ClInclude Include="include\rigel\geometry\geometry_builder.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\math\math.hpp">
@@ -54,7 +54,7 @@
     <ClInclude Include="include\rigel\graphics\vertex_buffer_builder.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\mesh\attribute_id.hpp">
+    <ClInclude Include="include\rigel\geometry\attribute_id.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\graphics\index_buffer_builder.hpp">
@@ -78,10 +78,10 @@
     <ClInclude Include="include\rigel\image\image2d_fwd.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\mesh\vertex.hpp">
+    <ClInclude Include="include\rigel\geometry\vertex.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\mesh\attribute.hpp">
+    <ClInclude Include="include\rigel\geometry\attribute.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\image\convert.hpp">
@@ -123,7 +123,7 @@
     <ClInclude Include="include\rigel\ply\ply_stream.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\mesh\mesh_importer.hpp">
+    <ClInclude Include="include\rigel\geometry\mesh_importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\obj_importer.hpp">
@@ -140,10 +140,10 @@
     <ClCompile Include="src\string.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\geometry_builder.cpp">
+    <ClCompile Include="src\parametric_geometry_builder.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\mesh.cpp">
+    <ClCompile Include="src\geometry.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\exception.cpp">
@@ -167,7 +167,7 @@
     <ClCompile Include="src\vertex.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\mesh_builder.cpp">
+    <ClCompile Include="src\geometry_builder.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\texture2d_builder.cpp">
@@ -206,7 +206,7 @@
     <ClCompile Include="src\obj_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="include\rigel\mesh\topology.hpp">
+    <ClCompile Include="include\rigel\geometry\topology.hpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

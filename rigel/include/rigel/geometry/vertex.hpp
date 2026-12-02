@@ -4,9 +4,9 @@
 #include <unordered_map>
 #include <variant>
 
+#include "rigel/geometry/attribute.hpp"
+#include "rigel/geometry/attribute_id.hpp"
 #include "rigel/math/math.hpp"
-#include "rigel/mesh/attribute.hpp"
-#include "rigel/mesh/attribute_id.hpp"
 
 namespace rigel::mesh {
 

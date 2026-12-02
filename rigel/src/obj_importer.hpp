@@ -4,8 +4,8 @@
 
 namespace rigel::mesh {
 
-class Mesh;
+class Geometry;
 
-Mesh ImportOBJ(const std::filesystem::path &path);
+Geometry ImportOBJ(const std::filesystem::path &path);
 
 } // namespace rigel::mesh

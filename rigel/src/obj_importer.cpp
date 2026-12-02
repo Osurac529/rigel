@@ -6,8 +6,8 @@
 #include <vector>
 
 #include "rigel/exception.hpp"
-#include "rigel/mesh/mesh.hpp"
-#include "rigel/mesh/mesh_builder.hpp"
+#include "rigel/geometry/geometry.hpp"
+#include "rigel/geometry/geometry_builder.hpp"
 #include "rigel/utilities/string.hpp"
 
 namespace rigel::mesh {
@@ -28,7 +28,7 @@ namespace {
 
 } // namespace
 
-Mesh ImportOBJ(const std::filesystem::path &path) {
+Geometry ImportOBJ(const std::filesystem::path &path) {
   try {
     std::ifstream stream(path);
 
@@ -39,7 +39,7 @@ Mesh ImportOBJ(const std::filesystem::path &path) {
     std::vector<math::vec3f> positions;
     std::vector<math::vec2f> texture_coordinates;
     std::vector<math::vec3f> normals;
-    MeshBuilder builder;
+    GeometryBuilder builder;
     std::vector<Vertex> vertices;
 
     vertices.reserve(3);

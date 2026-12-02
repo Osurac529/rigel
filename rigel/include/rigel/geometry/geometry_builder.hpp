@@ -4,14 +4,14 @@
 #include <unordered_map>
 #include <vector>
 
-#include "rigel/mesh/vertex.hpp"
-#include "rigel/mesh/topology.hpp"
+#include "rigel/geometry/topology.hpp"
+#include "rigel/geometry/vertex.hpp"
 
 namespace rigel::mesh {
 
-class Mesh;
+class Geometry;
 
-class MeshBuilder {
+class GeometryBuilder {
 public:
   enum class IndexMode {
     AUTO, // use 16-bit indices if they fit
@@ -23,9 +23,9 @@ public:
     Topology topology = Topology::TRIANGLE_LIST;
   };
 
-  MeshBuilder &Add(const Vertex &vertex);
+  GeometryBuilder &Add(const Vertex &vertex);
 
-  Mesh Build(const Options &options = {});
+  Geometry Build(const Options &options = {});
 
 private:
   std::uint32_t next_index_ = 0;
