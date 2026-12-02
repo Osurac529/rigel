@@ -4,7 +4,7 @@
 #include "rigel/geometry/geometry_builder.hpp"
 #include "rigel/math/math.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 namespace {
 
@@ -220,4 +220,4 @@ Geometry ParametricGeometryBuilder::BuildCube(const Options &options) {
   return BuildCube(math::vec3f{1, 1, 1}, options);
 }
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

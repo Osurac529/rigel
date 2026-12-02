@@ -1,6 +1,6 @@
-#include "rigel/mesh/vertex.hpp"
+#include "rigel/geometry/vertex.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 namespace {
 
@@ -70,4 +70,4 @@ bool Vertex::operator==(const Vertex &other) const {
   return attributes_ == other.attributes_;
 }
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

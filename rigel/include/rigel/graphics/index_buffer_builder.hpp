@@ -6,7 +6,7 @@
 
 namespace rigel {
 
-namespace mesh {
+namespace geometry {
 
 class Geometry;
 
@@ -21,7 +21,7 @@ struct IndexBuffer {
 
 class IndexBufferBuilder {
 public:
-  IndexBufferBuilder &Add(const mesh::Geometry &mesh);
+  IndexBufferBuilder &Add(const geometry::Geometry &mesh);
 
   IndexBuffer Build(webgpu::Device &device);
 

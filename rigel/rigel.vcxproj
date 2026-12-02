@@ -41,7 +41,7 @@
     <ClInclude Include="include\rigel\geometry\parametric_geometry_builder.hpp" />
     <ClInclude Include="include\rigel\geometry\geometry.hpp" />
     <ClInclude Include="include\rigel\geometry\geometry_builder.hpp" />
-    <ClInclude Include="include\rigel\geometry\mesh_importer.hpp" />
+    <ClInclude Include="include\rigel\geometry\geometry_importer.hpp" />
     <ClInclude Include="include\rigel\geometry\vertex.hpp" />
     <ClInclude Include="include\rigel\ply\ply_stream.hpp" />
     <ClInclude Include="include\rigel\rigel.hpp" />
@@ -52,7 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="include\rigel\geometry\topology.hpp" />
-    <ClCompile Include="src\mesh_importer.cpp" />
+    <ClCompile Include="src\geometry_importer.cpp" />
     <ClCompile Include="src\obj_importer.cpp" />
     <ClCompile Include="src\ply_stream.cpp" />
     <ClCompile Include="src\application.cpp" />

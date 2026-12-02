@@ -7,7 +7,7 @@
 #include "rigel/geometry/topology.hpp"
 #include "rigel/geometry/vertex.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 class Geometry;
 
@@ -33,4 +33,4 @@ private:
   std::vector<std::uint32_t> indices_;
 };
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

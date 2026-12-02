@@ -8,7 +8,7 @@
 
 namespace rigel {
 
-namespace mesh {
+namespace geometry {
 
 class Geometry;
 
@@ -32,7 +32,7 @@ public:
   explicit VertexBufferBuilder(const Options &options = {});
 
   explicit VertexBufferBuilder(
-      const std::unordered_map<mesh::AttributeID, std::uint32_t> &attribute_id_to_location,
+      const std::unordered_map<geometry::AttributeID, std::uint32_t> &attribute_id_to_location,
       const Options &options = {});
 
   VertexBufferBuilder(const VertexBufferBuilder &) = delete;
@@ -43,13 +43,13 @@ public:
 
   ~VertexBufferBuilder() = default;
 
-  VertexBufferBuilder &Add(const mesh::Geometry &mesh);
+  VertexBufferBuilder &Add(const geometry::Geometry &mesh);
 
   VertexBuffer Build(webgpu::Device &device);
 
 private:
-  std::unordered_map<mesh::AttributeID, std::uint32_t> attribute_id_to_location_;
-  std::unordered_map<mesh::AttributeID, WGPUVertexFormat> attribute_id_to_format_;
+  std::unordered_map<geometry::AttributeID, std::uint32_t> attribute_id_to_location_;
+  std::unordered_map<geometry::AttributeID, WGPUVertexFormat> attribute_id_to_format_;
   webgpu::VertexBufferLayout layout_;
   std::vector<std::byte> buffer_;
   Options options_;

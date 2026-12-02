@@ -51,7 +51,7 @@ private:
 
 } // namespace
 
-IndexBufferBuilder &IndexBufferBuilder::Add(const mesh::Geometry &mesh) {
+IndexBufferBuilder &IndexBufferBuilder::Add(const geometry::Geometry &mesh) {
   WGPUIndexFormat format = WGPUIndexFormat_Undefined;
   std::visit(FormatMapper(format), mesh.indices());
 

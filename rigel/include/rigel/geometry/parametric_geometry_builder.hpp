@@ -4,7 +4,7 @@
 
 #include "rigel/math/math.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 class Geometry;
 
@@ -25,4 +25,4 @@ struct ParametricGeometryBuilder {
   static Geometry BuildCube(const Options &options);
 };
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

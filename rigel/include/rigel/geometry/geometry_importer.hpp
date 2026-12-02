@@ -2,15 +2,15 @@
 
 #include <filesystem>
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 class Geometry;
 
-class MeshImporter {
+class GeometryImporter {
 public:
-  MeshImporter() = delete;
+  GeometryImporter() = delete;
 
   static Geometry Import(const std::filesystem::path &path);
 };
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

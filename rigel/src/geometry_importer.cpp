@@ -1,13 +1,13 @@
-#include "rigel/geometry/mesh_importer.hpp"
+#include "rigel/geometry/geometry_importer.hpp"
 
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 
 #include "obj_importer.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
-Geometry MeshImporter::Import(const std::filesystem::path &path) {
+Geometry GeometryImporter::Import(const std::filesystem::path &path) {
   const auto extension = path.extension();
 
   if (".obj" == extension) {
@@ -17,4 +17,4 @@ Geometry MeshImporter::Import(const std::filesystem::path &path) {
   }
 }
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

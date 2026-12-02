@@ -6,7 +6,7 @@
 #include "rigel/geometry/attribute_id.hpp"
 #include "rigel/geometry/geometry.hpp"
 #include "rigel/geometry/geometry_builder.hpp"
-#include "rigel/geometry/mesh_importer.hpp"
+#include "rigel/geometry/geometry_importer.hpp"
 #include "rigel/geometry/parametric_geometry_builder.hpp"
 #include "rigel/geometry/topology.hpp"
 #include "rigel/geometry/vertex.hpp"

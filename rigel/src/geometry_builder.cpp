@@ -2,7 +2,7 @@
 
 #include "rigel/geometry/geometry.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 namespace {
 
@@ -85,4 +85,4 @@ Geometry GeometryBuilder::Build(const Options &options) {
   return geometry;
 }
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

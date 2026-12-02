@@ -69,9 +69,9 @@ private:
   bool half_float_;
 };
 
-std::unordered_map<mesh::AttributeID, WGPUVertexFormat>
-BuildAttributeIdToFormat(const mesh::Geometry &geometry, const bool half_float) {
-  std::unordered_map<mesh::AttributeID, WGPUVertexFormat> attribute_id_to_format;
+std::unordered_map<geometry::AttributeID, WGPUVertexFormat>
+BuildAttributeIdToFormat(const geometry::Geometry &geometry, const bool half_float) {
+  std::unordered_map<geometry::AttributeID, WGPUVertexFormat> attribute_id_to_format;
 
   for (const auto attribute_id : geometry.GetAttributeIDs()) {
     WGPUVertexFormat format;
@@ -87,11 +87,11 @@ BuildAttributeIdToFormat(const mesh::Geometry &geometry, const bool half_float) 
 VertexBufferBuilder::VertexBufferBuilder(const Options &options) : options_(options) {}
 
 VertexBufferBuilder::VertexBufferBuilder(
-    const std::unordered_map<mesh::AttributeID, std::uint32_t> &attribute_id_to_location,
+    const std::unordered_map<geometry::AttributeID, std::uint32_t> &attribute_id_to_location,
     const Options &options)
     : attribute_id_to_location_(attribute_id_to_location), options_(options) {}
 
-VertexBufferBuilder &VertexBufferBuilder::Add(const mesh::Geometry &geometry) {
+VertexBufferBuilder &VertexBufferBuilder::Add(const geometry::Geometry &geometry) {
   auto attribute_id_to_format = BuildAttributeIdToFormat(geometry, options_.half_float);
 
   if (attribute_id_to_format_.empty()) {

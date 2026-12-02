@@ -12,7 +12,7 @@ struct PerDrawUniforms
 
 struct VertexInput
 {
-    // locations match mesh::AttributeIDs
+    // locations match geometry::AttributeIDs
     @location(0) position: vec3f,
     @location(1) normal: vec3f,
     @location(2) texture_coordinate: vec2f,

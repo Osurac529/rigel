@@ -123,7 +123,7 @@
     <ClInclude Include="include\rigel\ply\ply_stream.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\geometry\mesh_importer.hpp">
+    <ClInclude Include="include\rigel\geometry\geometry_importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\obj_importer.hpp">
@@ -200,7 +200,7 @@
     <ClCompile Include="src\ply_stream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\mesh_importer.cpp">
+    <ClCompile Include="src\geometry_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\obj_importer.cpp">

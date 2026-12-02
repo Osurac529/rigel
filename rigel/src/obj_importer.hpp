@@ -2,10 +2,10 @@
 
 #include <filesystem>
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 class Geometry;
 
 Geometry ImportOBJ(const std::filesystem::path &path);
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 using AttributeID = std::uint32_t;
 constexpr inline std::uint32_t POSITION_ATTRIBUTE = 0;
@@ -17,4 +17,4 @@ constexpr inline std::uint32_t COLOR_ATTRIBUTE_BEGIN = 10;
 constexpr inline std::uint32_t COLOR_ATTRIBUTE = TEXTURE_ATTRIBUTE_BEGIN;
 constexpr inline std::uint32_t COLOR_ATTRIBUTE_END = 11;
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

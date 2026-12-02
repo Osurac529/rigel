@@ -4,7 +4,7 @@
 
 #include "rigel/exception.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 namespace {
 
@@ -383,4 +383,4 @@ Topology Geometry::topology() const {
   return topology_;
 }
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

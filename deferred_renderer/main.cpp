@@ -21,7 +21,7 @@ int main() {
     auto queue = device.GetQueue();
 
     const auto loaded_mesh =
-        mesh::MeshImporter::Import("C:\\Users\\miker\\Downloads\\Rocky_Asteroid_5.obj");
+        geometry::GeometryImporter::Import("C:\\Users\\miker\\Downloads\\Rocky_Asteroid_5.obj");
 
     auto image_checker_board = image::ImageBuilder::BuildCheckerBoardWithAlpha(2048, 2048, 64);
     image_checker_board.Write("checker_board.ppm");
@@ -31,16 +31,16 @@ int main() {
     const auto texture_view_checker_board = texture_checker_board.View();
     const auto sampler = SamplerBuilder().Build(device);
 
-    const auto mesh = mesh::ParametricGeometryBuilder::BuildCube(
+    const auto mesh = geometry::ParametricGeometryBuilder::BuildCube(
         {.texture_coordinates = true, .normals = true, .tangents = true});
     mesh.Validate();
 
     ply::PlyStream ply_stream(ply::Topology::LINE);
 
     mesh.VisitAttribute(
-        mesh::TANGENT_ATTRIBUTE,
+        geometry::TANGENT_ATTRIBUTE,
         [&ply_stream, &mesh](const std::uint32_t index, const math::vec4f &tangent) {
-          const auto position = mesh.Get<math::vec3f>(mesh::POSITION_ATTRIBUTE, index);
+          const auto position = mesh.Get<math::vec3f>(geometry::POSITION_ATTRIBUTE, index);
 
           ply_stream << ply_stream.current_index();
           ply_stream << position;

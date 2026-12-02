@@ -8,7 +8,7 @@
 #include "rigel/geometry/attribute_id.hpp"
 #include "rigel/math/math.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 class Vertex {
 public:
@@ -35,11 +35,13 @@ private:
   std::unordered_map<AttributeID, Attribute> attributes_;
 };
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry
 
 namespace std {
-template <> struct hash<rigel::mesh::Vertex> {
-  std::size_t operator()(const rigel::mesh::Vertex &vertex) const noexcept { return vertex.hash(); }
+template <> struct hash<rigel::geometry::Vertex> {
+  std::size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
+    return vertex.hash();
+  }
 };
 
 } // namespace std

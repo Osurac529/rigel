@@ -10,7 +10,7 @@
 #include "rigel/geometry/topology.hpp"
 #include "rigel/math/math.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 using Indices = std::variant<std::vector<std::uint16_t>, std::vector<std::uint32_t>>;
 
@@ -96,4 +96,4 @@ private:
   Topology topology_ = Topology::UNKNOWN;
 };
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry

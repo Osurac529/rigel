@@ -10,7 +10,7 @@
 #include "rigel/geometry/geometry_builder.hpp"
 #include "rigel/utilities/string.hpp"
 
-namespace rigel::mesh {
+namespace rigel::geometry {
 
 namespace {
 
@@ -120,4 +120,4 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
   }
 }
 
-} // namespace rigel::mesh
+} // namespace rigel::geometry
