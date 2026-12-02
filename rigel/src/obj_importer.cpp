@@ -15,7 +15,7 @@ namespace rigel::mesh {
 namespace {
 
 [[nodiscard]] std::size_t ToIndex(const std::string_view &string, const std::size_t size) {
-  const auto index = utilities::ToInteger<std::int64_t>(string);
+  const auto index = utilities::FromString<std::int64_t>(string);
 
   // obj indices can be negative, relative to the end
   if (index < 0) {
@@ -68,19 +68,17 @@ Mesh ImportOBJ(const std::filesystem::path &path) {
         std::istringstream iss(line);
         iss.exceptions(std::ifstream::badbit | std::ifstream::eofbit | std::ifstream::failbit);
 
-        std::string index;
-
         vertices.clear();
 
         while (iss.rdbuf()->in_avail() > 0) {
-          iss >> index;
+          iss >> word;
 
-          if ('#' == index.front()) {
+          if ('#' == word.front()) {
             stream.ignore(max_size, '\n');
             continue;
           }
 
-          utilities::Split(split, index, '/');
+          utilities::Split(split, word, '/');
           Vertex vertex;
 
           switch (split.size()) {
@@ -95,9 +93,15 @@ Mesh ImportOBJ(const std::filesystem::path &path) {
           case 1:
             vertex.Set(POSITION_ATTRIBUTE, positions[ToIndex(split[0], positions.size())]);
             break;
+          default:
+            throw Exception("Face index split size invalid: " + std::to_string(split.size()));
           }
 
           vertices.push_back(std::move(vertex));
+        }
+
+        if (vertices.size() < 3) {
+          throw Exception("Face must have at least three vertices.");
         }
 
         for (std::size_t i = 0; i < vertices.size() - 2; ++i) {

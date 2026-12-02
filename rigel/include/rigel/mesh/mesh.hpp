@@ -8,6 +8,7 @@
 #include "rigel/math/math.hpp"
 #include "rigel/mesh/attribute.hpp"
 #include "rigel/mesh/attribute_id.hpp"
+#include "rigel/mesh/topology.hpp"
 
 namespace rigel::mesh {
 
@@ -16,6 +17,8 @@ using Indices = std::variant<std::vector<std::uint16_t>, std::vector<std::uint32
 class Mesh {
 public:
   Mesh() = default;
+
+  explicit Mesh(Topology topology);
 
   void Set(AttributeID attribute_id, std::vector<math::vec2f> &&attribute);
 
@@ -60,7 +63,7 @@ public:
 
   std::uint32_t GetVertexCount() const;
 
-  std::uint32_t GetTriangleCount() const;
+  std::uint32_t GetPrimitiveCount() const;
 
   std::uint32_t GetIndexCount() const;
 
@@ -85,9 +88,12 @@ public:
 
   const Indices &indices() const;
 
+  Topology topology() const;
+
 private:
   std::unordered_map<AttributeID, AttributeVector> attributes_;
   Indices indices_;
+  Topology topology_ = Topology::UNKNOWN;
 };
 
 } // namespace rigel::mesh

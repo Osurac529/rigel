@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "rigel/mesh/vertex.hpp"
+#include "rigel/mesh/topology.hpp"
 
 namespace rigel::mesh {
 
@@ -19,6 +20,7 @@ public:
 
   struct Options {
     IndexMode index_mode = IndexMode::AUTO;
+    Topology topology = Topology::TRIANGLE_LIST;
   };
 
   MeshBuilder &Add(const Vertex &vertex);

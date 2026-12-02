@@ -51,6 +51,7 @@
     <ClInclude Include="src\ppm_exporter.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="include\rigel\mesh\topology.hpp" />
     <ClCompile Include="src\mesh_importer.cpp" />
     <ClCompile Include="src\obj_importer.cpp" />
     <ClCompile Include="src\ply_stream.cpp" />

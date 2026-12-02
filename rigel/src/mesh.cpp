@@ -93,7 +93,8 @@ std::uint32_t GetSize(const Indices &indices) {
 
 class IndicesValidator {
 public:
-  explicit IndicesValidator(const std::uint32_t vertex_count) : vertex_count_(vertex_count) {}
+  explicit IndicesValidator(const std::uint32_t vertex_count, const Topology topology)
+      : vertex_count_(vertex_count), topology_(topology) {}
 
   template <typename T> void operator()(const std::vector<T> &indices) const {
     for (const auto index : indices) {
@@ -102,21 +103,26 @@ public:
       }
     }
 
-    for (std::size_t i = 0; i < indices.size(); i += 3) {
-      if (indices[i] == indices[i + 1] || indices[i] == indices[i + 2] ||
-          indices[i + 1] == indices[i + 2]) {
-        throw Exception("Degenerate by indices.");
+    if (Topology::TRIANGLE_LIST == topology_) {
+      for (std::size_t i = 0; i < indices.size(); i += 3) {
+        if (indices[i] == indices[i + 1] || indices[i] == indices[i + 2] ||
+            indices[i + 1] == indices[i + 2]) {
+          throw Exception("Degenerate by indices.");
+        }
+      }
+    } else if (Topology::LINE_LIST == topology_) {
+      for (std::size_t i = 0; i < indices.size(); i += 2) {
+        if (indices[i] == indices[i + 1]) {
+          throw Exception("Degenerate by indices.");
+        }
       }
     }
   }
 
 private:
   std::uint32_t vertex_count_;
+  Topology topology_;
 };
-
-void ValidateIndices(const Indices &indices, const std::uint32_t vertex_count) {
-  std::visit(IndicesValidator(vertex_count), indices);
-}
 
 class Reserver {
 public:
@@ -182,6 +188,8 @@ void SetAttribute(
 }
 
 } // namespace
+
+Mesh::Mesh(const Topology topology) : topology_(topology) {}
 
 void Mesh::Set(const AttributeID attribute_id, std::vector<math::vec2f> &&attribute) {
   attributes_[attribute_id] = std::move(attribute);
@@ -275,7 +283,7 @@ std::uint32_t Mesh::GetAttributeCount() const {
   return static_cast<std::uint32_t>(attributes_.size());
 }
 
-std::uint32_t Mesh::GetTriangleCount() const {
+std::uint32_t Mesh::GetPrimitiveCount() const {
   return GetIndexCount() / 3;
 }
 
@@ -288,12 +296,20 @@ void Mesh::Validate() const {
     throw Exception("Attributes are missing.");
   }
 
+  if (Topology::UNKNOWN == topology_) {
+    throw Exception("Topology unknown.");
+  }
+
   // empty indices could be allowed for non indexed meshes
-  if (0 != GetIndexCount() % 3) {
+  if (Topology::TRIANGLE_LIST == topology_ && 0 != GetIndexCount() % 3) {
     throw Exception("Indices size is not a multiple of three.");
   }
 
-  ValidateIndices(indices_, GetVertexCount());
+  if (Topology::LINE_LIST == topology_ && 0 != GetIndexCount() % 2) {
+    throw Exception("Indices size is not a multiple of three.");
+  }
+
+  std::visit(IndicesValidator(GetVertexCount(), topology_), indices_);
 
   std::unordered_set<std::uint32_t> sizes;
 
@@ -316,6 +332,10 @@ const Indices &Mesh::indices() const {
 
 void Mesh::VisitTriangleIndices(
     const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function) const {
+  if (Topology::TRIANGLE_LIST != topology_) {
+    throw Exception("Not a triangle topology.");
+  }
+
   std::visit(TriangleIndicesVisitor(function), indices_);
 }
 
@@ -357,6 +377,10 @@ void Mesh::VisitAttribute(
 
 bool Mesh::HasAttribute(const AttributeID attribute_id) const {
   return attributes_.contains(attribute_id);
+}
+
+Topology Mesh::topology() const {
+  return topology_;
 }
 
 } // namespace rigel::mesh

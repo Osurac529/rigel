@@ -46,7 +46,7 @@ Mesh MeshBuilder::Build(const Options &options) {
   }
 
   // All vertices should have the same attributes, so get them from the first one.
-  Mesh mesh;
+  Mesh mesh(options.topology);
   mesh.Resize(vertex_to_index_.begin()->first.attributes(), vertex_to_index_.size());
 
   AttributeSetter attribute_setter(mesh);

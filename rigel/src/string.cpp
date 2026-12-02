@@ -35,7 +35,9 @@ void Split(
     previous_index = index + 1;
   }
 
-  split.emplace_back(string.substr(previous_index));
+  if (!string.empty()) {
+    split.emplace_back(string.substr(previous_index));
+  }
 }
 
 } // namespace rigel::utilities
