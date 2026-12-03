@@ -35,7 +35,17 @@ MaterialBuilder &MaterialBuilder::SetAlbedo(image::Image2DRGBA8 &&albedo) {
   return *this;
 }
 
-MaterialBuilder &MaterialBuilder::SetNormal(image::Image2DRGBA8 &&normal) {
+MaterialBuilder &MaterialBuilder::SetAlbedo(const math::vec3f &albedo) {
+  SetAlbedo(
+      image::Image2DRGBA8(
+          1, 1,
+          image::Image2DRGBA8::Pixel(
+              (albedo * 255).Cast<typename image::Image2DRGBA8::Type>(), 255)));
+
+  return *this;
+}
+
+MaterialBuilder &MaterialBuilder::SetNormal(image::Image2DRGB8 &&normal) {
   normal_ = std::move(normal);
 
   return *this;
@@ -43,6 +53,38 @@ MaterialBuilder &MaterialBuilder::SetNormal(image::Image2DRGBA8 &&normal) {
 
 MaterialBuilder &MaterialBuilder::SetRoughnessMetallic(image::Image2DRG8 &&roughness_metallic) {
   roughness_metallic_ = std::move(roughness_metallic);
+
+  return *this;
+}
+
+MaterialBuilder &
+MaterialBuilder::SetRoughnessMetallic(const float roughness, const float metallic) {
+  SetRoughnessMetallic(
+      image::Image2DRG8(
+          1, 1,
+          image::Image2DRG8::Pixel(
+              (math::vec2f(roughness, metallic) * 255).Cast<image::Image2DRG8::Type>())));
+
+  return *this;
+}
+
+MaterialBuilder &MaterialBuilder::SetEmissive(image::Image2DRGB8 &&emissive) {
+  emissive_ = std::move(emissive);
+
+  return *this;
+}
+
+MaterialBuilder &MaterialBuilder::SetEmissive(const math::vec3f &emissive) {
+  SetEmissive(
+      image::Image2DRGB8(
+          1, 1,
+          image::Image2DRGB8::Pixel((emissive * 255).Cast<typename image::Image2DRGB8::Type>())));
+
+  return *this;
+}
+
+MaterialBuilder &MaterialBuilder::SetOcclusion(image::Image2DR8 &&occlusion) {
+  occlusion_ = std::move(occlusion);
 
   return *this;
 }

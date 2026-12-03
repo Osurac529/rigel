@@ -128,9 +128,9 @@ VertexBufferBuilder &VertexBufferBuilder::Add(const geometry::Geometry &geometry
   }
 
   const auto vertex_count = geometry.GetVertexCount();
-  const auto begin = buffer_.size();
-  buffer_.resize(buffer_.size() + vertex_count * stride_);
-  auto *data_ptr = &buffer_[begin];
+  const auto begin = buffer_->size();
+  buffer_->resize(buffer_->size() + vertex_count * stride_);
+  auto *data_ptr = &(*buffer_)[begin];
 
   // todo: this might able to be done faster
   for (std::uint32_t index = 0; index < vertex_count; ++index) {
@@ -143,18 +143,26 @@ VertexBufferBuilder &VertexBufferBuilder::Add(const geometry::Geometry &geometry
 }
 
 VertexBuffer VertexBufferBuilder::Build(webgpu::Device &device) {
-  if (buffer_.empty()) {
+  if (buffer_->empty()) {
     throw Exception("Vertex buffer is empty.");
   }
 
   VertexBuffer vertex_buffer;
   vertex_buffer.buffer =
-      webgpu::Buffer(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Vertex, buffer_.size());
+      webgpu::Buffer(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Vertex, buffer_->size());
   vertex_buffer.layout = layout_;
 
-  device.GetQueue().WriteBuffer(vertex_buffer.buffer, buffer_.data());
+  device.GetQueue().WriteBuffer(vertex_buffer.buffer, buffer_->data());
 
   return vertex_buffer;
+}
+
+CPUVertexBuffer VertexBufferBuilder::Build() {
+  if (buffer_->empty()) {
+    throw Exception("Vertex buffer is empty.");
+  }
+
+  return {layout_, buffer_};
 }
 
 } // namespace rigel::graphics

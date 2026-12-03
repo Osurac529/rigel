@@ -61,27 +61,35 @@ IndexBufferBuilder &IndexBufferBuilder::Add(const geometry::Geometry &mesh) {
     throw Exception("Index layouts do not match.");
   }
 
-  const auto begin = buffer_.size();
-  buffer_.resize(buffer_.size() + mesh.GetIndexCount() * FormatByteSize(format_));
+  const auto begin = buffer_->size();
+  buffer_->resize(buffer_->size() + mesh.GetIndexCount() * FormatByteSize(format_));
 
-  std::visit(Serializer(&buffer_[begin]), mesh.indices());
+  std::visit(Serializer(&(*buffer_)[begin]), mesh.indices());
 
   return *this;
 }
 
 IndexBuffer IndexBufferBuilder::Build(webgpu::Device &device) {
-  if (buffer_.empty()) {
+  if (buffer_->empty()) {
     throw Exception("Index buffer is empty.");
   }
 
   IndexBuffer index_buffer;
   index_buffer.buffer =
-      webgpu::Buffer(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Index, buffer_.size());
+      webgpu::Buffer(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Index, buffer_->size());
   index_buffer.format = format_;
 
-  device.GetQueue().WriteBuffer(index_buffer.buffer, buffer_.data());
+  device.GetQueue().WriteBuffer(index_buffer.buffer, buffer_->data());
 
   return index_buffer;
+}
+
+CPUIndexBuffer IndexBufferBuilder::Build() {
+  if (buffer_->empty()) {
+    throw Exception("Index buffer is empty.");
+  }
+
+  return {format_, buffer_};
 }
 
 } // namespace rigel::graphics

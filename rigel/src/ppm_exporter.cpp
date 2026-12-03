@@ -8,7 +8,7 @@ namespace rigel::image {
 
 namespace {
 
-void WriteASCII(const Image2DRGB8 &image, const std::filesystem::path &path) {
+void WriteASCII(const std::filesystem::path &path, const Image2DRGB8 &image) {
   std::ofstream stream(path);
 
   stream.exceptions(std::ofstream::badbit | std::ofstream::eofbit | std::ofstream::failbit);
@@ -26,7 +26,7 @@ void WriteASCII(const Image2DRGB8 &image, const std::filesystem::path &path) {
   }
 }
 
-void WriteBinary(const Image2DRGB8 &image, const std::filesystem::path &path) {
+void WriteBinary(const std::filesystem::path &path, const Image2DRGB8 &image) {
   std::ofstream stream(path, std::ofstream::binary);
 
   stream.exceptions(std::ofstream::badbit | std::ofstream::eofbit | std::ofstream::failbit);
@@ -39,14 +39,14 @@ void WriteBinary(const Image2DRGB8 &image, const std::filesystem::path &path) {
 } // namespace
 
 void ExportPPM(
-    const Image2DRGB8 &image,
     const std::filesystem::path &path,
+    const Image2DRGB8 &image,
     const PPMFormat format) {
   try {
     if (PPMFormat::ASCII == format) {
-      WriteASCII(image, path);
+      WriteASCII(path, image);
     } else {
-      WriteBinary(image, path);
+      WriteBinary(path, image);
     }
   } catch (const std::ofstream::failure &failure) {
     throw Exception("Failed to write: " + path.generic_string() + " :" + failure.what());

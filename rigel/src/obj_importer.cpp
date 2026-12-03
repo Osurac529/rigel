@@ -26,11 +26,34 @@ namespace {
   return index - 1;
 }
 
+void IgnoreWhiteSpace(std::istream &stream) {
+  while (std::isspace(stream.rdbuf()->sgetc())) {
+    stream.get();
+  }
+}
+
+void GetLine(std::istream &stream, std::string &line) {
+  // leave EOF in the stream
+  while (EOF != stream.rdbuf()->sgetc()) {
+    const char character = static_cast<char>(stream.get());
+
+    if ('\n' == character) {
+      break;
+    }
+
+    line += character;
+  }
+}
+
 } // namespace
 
 Geometry ImportOBJ(const std::filesystem::path &path) {
   try {
     std::ifstream stream(path);
+
+    if (!stream.is_open()) {
+      throw Exception("Failed to open file: " + path.generic_string());
+    }
 
     stream.exceptions(std::ifstream::badbit | std::ifstream::eofbit | std::ifstream::failbit);
     constexpr auto max_size = std::numeric_limits<std::streamsize>::max();
@@ -44,7 +67,7 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
 
     vertices.reserve(3);
 
-    while (stream.rdbuf()->in_avail() > 0) {
+    while (EOF != stream.rdbuf()->sgetc()) {
       stream >> word;
 
       if ('#' == word.front()) {
@@ -63,19 +86,15 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
         normals.push_back(normal);
       } else if ("f" == word) {
         std::string line;
-        std::getline(stream, line);
+        GetLine(stream, line);
 
         std::istringstream iss(line);
-        iss.exceptions(std::ifstream::badbit | std::ifstream::eofbit | std::ifstream::failbit);
 
         vertices.clear();
 
-        while (iss.rdbuf()->in_avail() > 0) {
-          iss >> word;
-
+        while (iss >> word) {
           if ('#' == word.front()) {
-            stream.ignore(max_size, '\n');
-            continue;
+            break;
           }
 
           utilities::Split(split, word, '/');
@@ -109,9 +128,9 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
           builder.Add(vertices[i + 2]);
           builder.Add(vertices[0]);
         }
-      } else {
-        stream.ignore(max_size, '\n');
       }
+
+      IgnoreWhiteSpace(stream);
     }
 
     return builder.Build();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <unordered_map>
 
 #include "rigel/geometry/attribute_id.hpp"
@@ -19,6 +20,11 @@ namespace graphics {
 struct VertexBuffer {
   webgpu::VertexBufferLayout layout;
   webgpu::Buffer buffer;
+};
+
+struct CPUVertexBuffer {
+  webgpu::VertexBufferLayout layout;
+  std::shared_ptr<std::vector<std::byte>> buffer;
 };
 
 class VertexBufferBuilder {
@@ -47,11 +53,13 @@ public:
 
   [[nodiscard]] VertexBuffer Build(webgpu::Device &device);
 
+  [[nodiscard]] CPUVertexBuffer Build();
+
 private:
   std::unordered_map<geometry::AttributeID, std::uint32_t> attribute_id_to_location_;
   std::unordered_map<geometry::AttributeID, WGPUVertexFormat> attribute_id_to_format_;
   webgpu::VertexBufferLayout layout_;
-  std::vector<std::byte> buffer_;
+  std::shared_ptr<std::vector<std::byte>> buffer_ = std::make_shared<std::vector<std::byte>>();
   Options options_;
   std::uint64_t stride_ = 0;
 };

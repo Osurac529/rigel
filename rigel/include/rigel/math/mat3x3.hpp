@@ -82,6 +82,8 @@ public:
 
   const std::size_t size() const { return matrix_.size(); }
 
+  std::size_t BytesSize() const { return size() * sizeof(T); }
+
   mat3x3 Transposed() const {
     // clang-format off
     return mat3x3(matrix_[0], matrix_[1], matrix_[2], 

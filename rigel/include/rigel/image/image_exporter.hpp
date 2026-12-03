@@ -15,10 +15,10 @@ struct ImageExporter {
   ImageExporter() = delete;
 
   static void
-  Export(const Image2DRGB8 &image, const std::filesystem::path &path, const Options &options = {});
+  Export(const std::filesystem::path &path, const Image2DRGB8 &image, const Options &options = {});
 
   static void
-  Export(const Image2DRGBA8 &image, const std::filesystem::path &path, const Options &options = {});
+  Export(const std::filesystem::path &path, const Image2DRGBA8 &image, const Options &options = {});
 };
 
 } // namespace rigel::image

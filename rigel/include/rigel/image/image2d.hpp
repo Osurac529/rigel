@@ -35,8 +35,6 @@ public:
     Resize(width, height, pixel);
   }
 
-  explicit Image2D(const std::filesystem::path &path) { Load(path); }
-
   void Set(const std::uint32_t x, std::uint32_t y, const Pixel &pixel) {
     data_[y * width_ + x] = pixel;
   }
@@ -86,13 +84,6 @@ public:
     data_.resize(static_cast<std::size_t>(width * height), pixel);
     width_ = width;
     height_ = height;
-  }
-
-  void Write(const std::filesystem::path &path, const ImageExporter::Options &options = {}) const {
-    ImageExporter::Export(*this, path, options);
-  }
-
-  void Load(const std::filesystem::path &path) { // todo
   }
 
   [[nodiscard]] std::uint32_t BytesPerRow() const { return sizeof(Pixel) * width_; }

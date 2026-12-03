@@ -12,30 +12,64 @@ class TriangleIndicesVisitor {
 public:
   explicit TriangleIndicesVisitor(
       const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function)
-      : function_(function) {}
+      : const_function_(&function) {}
+
+  explicit TriangleIndicesVisitor(
+      const std::function<void(std::uint32_t &, std::uint32_t &, std::uint32_t &)> &function)
+      : function_(&function) {}
 
   template <typename T> void operator()(const std::vector<T> &indices) const {
     for (std::size_t i = 0; i < indices.size(); i += 3) {
-      function_(indices[i], indices[i + 1], indices[i + 2]);
+      (*const_function_)(indices[i], indices[i + 1], indices[i + 2]);
+    }
+  }
+
+  void operator()(std::vector<std::uint32_t> &indices) {
+    for (std::size_t i = 0; i < indices.size(); i += 3) {
+      (*function_)(indices[i], indices[i + 1], indices[i + 2]);
+    }
+  }
+
+  void operator()(std::vector<std::uint16_t> &indices) {
+    for (std::size_t i = 0; i < indices.size(); i += 3) {
+      std::uint32_t index_a = indices[i];
+      std::uint32_t index_b = indices[i + 1];
+      std::uint32_t index_c = indices[i + 2];
+
+      (*function_)(index_a, index_b, index_c);
+
+      indices[i] = static_cast<std::uint16_t>(index_a);
+      indices[i + 1] = static_cast<std::uint16_t>(index_b);
+      indices[i + 2] = static_cast<std::uint16_t>(index_c);
     }
   }
 
 private:
-  const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function_;
+  const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> *const_function_ = nullptr;
+  const std::function<void(std::uint32_t &, std::uint32_t &, std::uint32_t &)> *function_ = nullptr;
 };
 
 class AttributeVisitor {
 public:
   explicit AttributeVisitor(const std::function<void(std::uint32_t, const math::vec2f &)> &function)
-      : function_vec2f_(&function) {}
+      : const_function_vec2f_(&function) {}
 
   explicit AttributeVisitor(const std::function<void(std::uint32_t, const math::vec3f &)> &function)
-      : function_vec3f_(&function) {}
+      : const_function_vec3f_(&function) {}
 
   explicit AttributeVisitor(const std::function<void(std::uint32_t, const math::vec4f &)> &function)
+      : const_function_vec4f_(&function) {}
+
+  explicit AttributeVisitor(const std::function<void(std::uint32_t, math::vec2f &)> &function)
+      : function_vec2f_(&function) {}
+
+  explicit AttributeVisitor(const std::function<void(std::uint32_t, math::vec3f &)> &function)
+      : function_vec3f_(&function) {}
+
+  explicit AttributeVisitor(const std::function<void(std::uint32_t, math::vec4f &)> &function)
       : function_vec4f_(&function) {}
 
-  void operator()(const std::vector<math::vec2f> &attribute_vector) const {
+  void operator()(std::vector<math::vec2f> &attribute_vector) const {
     const auto size = static_cast<std::uint32_t>(attribute_vector.size());
 
     for (std::uint32_t i = 0; i < size; ++i) {
@@ -43,7 +77,7 @@ public:
     }
   }
 
-  void operator()(const std::vector<math::vec3f> &attribute_vector) const {
+  void operator()(std::vector<math::vec3f> &attribute_vector) const {
     const auto size = static_cast<std::uint32_t>(attribute_vector.size());
 
     for (std::uint32_t i = 0; i < size; ++i) {
@@ -51,7 +85,7 @@ public:
     }
   }
 
-  void operator()(const std::vector<math::vec4f> &attribute_vector) const {
+  void operator()(std::vector<math::vec4f> &attribute_vector) const {
     const auto size = static_cast<std::uint32_t>(attribute_vector.size());
 
     for (std::uint32_t i = 0; i < size; ++i) {
@@ -59,10 +93,37 @@ public:
     }
   }
 
+  void operator()(const std::vector<math::vec2f> &attribute_vector) const {
+    const auto size = static_cast<std::uint32_t>(attribute_vector.size());
+
+    for (std::uint32_t i = 0; i < size; ++i) {
+      (*const_function_vec2f_)(i, attribute_vector[i]);
+    }
+  }
+
+  void operator()(const std::vector<math::vec3f> &attribute_vector) const {
+    const auto size = static_cast<std::uint32_t>(attribute_vector.size());
+
+    for (std::uint32_t i = 0; i < size; ++i) {
+      (*const_function_vec3f_)(i, attribute_vector[i]);
+    }
+  }
+
+  void operator()(const std::vector<math::vec4f> &attribute_vector) const {
+    const auto size = static_cast<std::uint32_t>(attribute_vector.size());
+
+    for (std::uint32_t i = 0; i < size; ++i) {
+      (*const_function_vec4f_)(i, attribute_vector[i]);
+    }
+  }
+
 private:
-  const std::function<void(std::uint32_t, const math::vec2f &)> *function_vec2f_ = nullptr;
-  const std::function<void(std::uint32_t, const math::vec3f &)> *function_vec3f_ = nullptr;
-  const std::function<void(std::uint32_t, const math::vec4f &)> *function_vec4f_ = nullptr;
+  const std::function<void(std::uint32_t, const math::vec2f &)> *const_function_vec2f_ = nullptr;
+  const std::function<void(std::uint32_t, const math::vec3f &)> *const_function_vec3f_ = nullptr;
+  const std::function<void(std::uint32_t, const math::vec4f &)> *const_function_vec4f_ = nullptr;
+  const std::function<void(std::uint32_t, math::vec2f &)> *function_vec2f_ = nullptr;
+  const std::function<void(std::uint32_t, math::vec3f &)> *function_vec3f_ = nullptr;
+  const std::function<void(std::uint32_t, math::vec4f &)> *function_vec4f_ = nullptr;
 };
 
 class SizeVisitor {
@@ -339,9 +400,30 @@ void Geometry::VisitTriangleIndices(
   std::visit(TriangleIndicesVisitor(function), indices_);
 }
 
+void Geometry::VisitTriangleIndices(
+    const std::function<void(std::uint32_t &, std::uint32_t &, std::uint32_t &)> &function) {
+  if (Topology::TRIANGLE_LIST != topology_) {
+    throw Exception("Not a triangle topology.");
+  }
+
+  std::visit(TriangleIndicesVisitor(function), indices_);
+}
+
 void Geometry::VisitAttribute(
     const AttributeID attribute_id,
     const std::function<void(std::uint32_t, const math::vec2f &)> &function) const {
+  const auto iter = attributes_.find(attribute_id);
+
+  if (attributes_.end() == iter) {
+    return;
+  }
+
+  std::visit(AttributeVisitor(function), iter->second);
+}
+
+void Geometry::VisitAttribute(
+    const AttributeID attribute_id,
+    const std::function<void(std::uint32_t, math::vec2f &)> &function) {
   const auto iter = attributes_.find(attribute_id);
 
   if (attributes_.end() == iter) {
@@ -365,7 +447,31 @@ void Geometry::VisitAttribute(
 
 void Geometry::VisitAttribute(
     const AttributeID attribute_id,
+    const std::function<void(std::uint32_t, math::vec3f &)> &function) {
+  const auto iter = attributes_.find(attribute_id);
+
+  if (attributes_.end() == iter) {
+    return;
+  }
+
+  std::visit(AttributeVisitor(function), iter->second);
+}
+
+void Geometry::VisitAttribute(
+    const AttributeID attribute_id,
     const std::function<void(std::uint32_t, const math::vec4f &)> &function) const {
+  const auto iter = attributes_.find(attribute_id);
+
+  if (attributes_.end() == iter) {
+    return;
+  }
+
+  std::visit(AttributeVisitor(function), iter->second);
+}
+
+void Geometry::VisitAttribute(
+    const AttributeID attribute_id,
+    const std::function<void(std::uint32_t, math::vec4f &)> &function) {
   const auto iter = attributes_.find(attribute_id);
 
   if (attributes_.end() == iter) {
@@ -377,6 +483,10 @@ void Geometry::VisitAttribute(
 
 bool Geometry::HasAttribute(const AttributeID attribute_id) const {
   return attributes_.contains(attribute_id);
+}
+
+bool Geometry::HasIndices() const {
+  return !indices_.valueless_by_exception();
 }
 
 Topology Geometry::topology() const {

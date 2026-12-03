@@ -134,6 +134,8 @@ public:
 
   const std::size_t size() const { return matrix_.size(); }
 
+  std::size_t BytesSize() const { return size() * sizeof(T); }
+
   mat4x4 Transposed() const {
     // clang-format off
     return mat4x4(matrix_[0], matrix_[4], matrix_[8],  matrix_[12],

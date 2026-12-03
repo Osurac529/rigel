@@ -17,21 +17,23 @@ int main() {
     device_limits.maxColorAttachmentBytesPerSample = 36;
     Application application({.device_limits = device_limits});
 
-    auto &device = application.device();
-    auto queue = device.GetQueue();
+    Device &device = application.device();
+    Queue queue = device.GetQueue();
 
-    const auto loaded_mesh =
+    geometry::Geometry loaded_mesh =
         geometry::GeometryImporter::Import("C:\\Users\\miker\\Downloads\\Rocky_Asteroid_5.obj");
 
-    auto image_checker_board = image::ImageBuilder::BuildCheckerBoardWithAlpha(2048, 2048, 64);
-    image_checker_board.Write("checker_board.ppm");
-    const auto texture_checker_board = graphics::Texture2DBuilder()
-                                           .SetUsage(WGPUTextureUsage_TextureBinding)
-                                           .Build(device, image_checker_board);
-    const auto texture_view_checker_board = texture_checker_board.View();
-    const auto sampler = SamplerBuilder().Build(device);
+    image::Image2DRGBA8 image_checker_board =
+        image::ImageBuilder::BuildCheckerBoardWithAlpha(2048, 2048, 64);
+    image::ImageExporter::Export("checker_board.ppm", image_checker_board);
 
-    const auto mesh = geometry::ParametricGeometryBuilder::BuildCube(
+    const graphics::Texture2D texture_checker_board = graphics::Texture2DBuilder()
+                                                          .SetUsage(WGPUTextureUsage_TextureBinding)
+                                                          .Build(device, image_checker_board);
+    const webgpu::TextureView texture_view_checker_board = texture_checker_board.View();
+    const webgpu::Sampler sampler = SamplerBuilder().Build(device);
+
+    const geometry::Geometry mesh = geometry::ParametricGeometryBuilder::BuildCube(
         {.texture_coordinates = true, .normals = true, .tangents = true});
     mesh.Validate();
 
@@ -51,8 +53,10 @@ int main() {
 
     ply_stream.Save("tangents.ply");
 
-    const auto vertex_buffer = graphics::VertexBufferBuilder().Add(mesh).Build(device);
-    const auto index_buffer = graphics::IndexBufferBuilder().Add(mesh).Build(device);
+    const graphics::VertexBuffer vertex_buffer =
+        graphics::VertexBufferBuilder().Add(mesh).Build(device);
+    const graphics::IndexBuffer index_buffer =
+        graphics::IndexBufferBuilder().Add(mesh).Build(device);
 
     float time = 0;
     const std::uint32_t render_scale = 1;
@@ -64,23 +68,23 @@ int main() {
 
     generated::per_draw_uniforms per_draw_uniforms(device);
 
-    const auto material =
+    const graphics::Material material =
         graphics::MaterialBuilder()
             .SetAlbedo(std::move(image_checker_board))
-            .SetNormal(
-                image::Image2DRGBA8(2048, 2048, image::Image2DRGBA8::Pixel(128, 64, 200, 255)))
+            .SetNormal(image::Image2DRGB8(2048, 2048, image::Image2DRGB8::Pixel(128, 64, 200)))
             .SetRoughnessMetallic(image::Image2DRG8(2048, 2048, image::Image2DRG8::Pixel(128, 0)))
             .SetBindGroupLayout(deferred_renderer.material_bind_group_layout())
             .Build(device);
 
-    const auto per_draw_bind_group = webgpu::BindGroupBuilder()
-                                         .AddBinding(
-                                             webgpu::BindingBuilder()
-                                                 .SetBinding(0)
-                                                 .SetBuffer(per_draw_uniforms.buffer())
-                                                 .Build())
-                                         .SetLayout(deferred_renderer.per_draw_bind_group_layout())
-                                         .Build(device);
+    const webgpu::BindGroup per_draw_bind_group =
+        webgpu::BindGroupBuilder()
+            .AddBinding(
+                webgpu::BindingBuilder()
+                    .SetBinding(0)
+                    .SetBuffer(per_draw_uniforms.buffer())
+                    .Build())
+            .SetLayout(deferred_renderer.per_draw_bind_group_layout())
+            .Build(device);
 
     application.SetOnResize(
         [&device, &deferred_renderer](const std::uint32_t width, const std::uint32_t height) {
@@ -118,7 +122,8 @@ int main() {
 
       CommandEncoder command_encoder(device);
 
-      auto render_pass = deferred_renderer.CreateRenderPassEncoder(command_encoder);
+      webgpu::RenderPassEncoder render_pass =
+          deferred_renderer.CreateRenderPassEncoder(command_encoder);
 
       render_pass.SetIndexBuffer(index_buffer.buffer, index_buffer.format);
       render_pass.SetVertexBuffer(0, vertex_buffer.buffer);
@@ -130,12 +135,12 @@ int main() {
       // todo: lighting pass
 
       // blit to output
-      const auto texture = application.GetCurrentTexture();
+      const webgpu::Texture texture = application.GetCurrentTexture();
       blit_renderer.Blit(
           TextureViewBuilder().Build(texture), deferred_renderer.GetAlbedoView(), device,
           command_encoder);
 
-      auto command_buffer = command_encoder.Finish();
+      webgpu::CommandBuffer command_buffer = command_encoder.Finish();
 
       device.GetQueue().Submit(command_buffer);
 

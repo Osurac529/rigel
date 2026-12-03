@@ -36,6 +36,12 @@ public:
 
   std::size_t size() const { return 2; }
 
+  std::size_t BytesSize() const { return size() * sizeof(T); }
+
+  template <typename U> vec2<U> Cast() const {
+    return vec2<U>(static_cast<U>(x_), static_cast<U>(y_));
+  }
+
   T LengthSquared() const { return x_ * x_ + y_ * y_; }
 
   T Length() const { return std::sqrt(LengthSquared()); }

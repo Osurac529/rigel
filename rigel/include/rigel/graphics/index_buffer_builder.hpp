@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <vector>
 
 #include "webgpu/webgpu.hpp"
@@ -19,15 +20,22 @@ struct IndexBuffer {
   webgpu::Buffer buffer;
 };
 
+struct CPUIndexBuffer {
+  WGPUIndexFormat format;
+  std::shared_ptr<std::vector<std::byte>> buffer;
+};
+
 class IndexBufferBuilder {
 public:
   IndexBufferBuilder &Add(const geometry::Geometry &mesh);
 
   [[nodiscard]] IndexBuffer Build(webgpu::Device &device);
 
+  [[nodiscard]] CPUIndexBuffer Build();
+
 private:
   WGPUIndexFormat format_ = WGPUIndexFormat_Undefined;
-  std::vector<std::byte> buffer_;
+  std::shared_ptr<std::vector<std::byte>> buffer_ = std::make_shared<std::vector<std::byte>>();
 };
 
 } // namespace graphics

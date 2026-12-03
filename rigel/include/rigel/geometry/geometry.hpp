@@ -63,6 +63,8 @@ public:
 
   [[nodiscard]] bool HasAttribute(AttributeID atribute_id) const;
 
+  [[nodiscard]] bool HasIndices() const;
+
   template <typename T> [[nodiscard]] bool IsAttributeType(const AttributeID attribute_id) const {
     const auto iter = attributes_.find(attribute_id);
 
@@ -76,9 +78,16 @@ public:
   void VisitTriangleIndices(
       const std::function<void(std::uint32_t, std::uint32_t, std::uint32_t)> &function) const;
 
+  void VisitTriangleIndices(
+      const std::function<void(std::uint32_t &, std::uint32_t &, std::uint32_t &)> &function);
+
   void VisitAttribute(
       AttributeID attribute_id,
       const std::function<void(std::uint32_t, const math::vec2f &)> &function) const;
+
+  void VisitAttribute(
+      AttributeID attribute_id,
+      const std::function<void(std::uint32_t, math::vec2f &)> &function);
 
   void VisitAttribute(
       AttributeID attribute_id,
@@ -86,7 +95,17 @@ public:
 
   void VisitAttribute(
       AttributeID attribute_id,
+      const std::function<void(std::uint32_t, math::vec3f &)> &function);
+
+  void VisitAttribute(
+      AttributeID attribute_id,
       const std::function<void(std::uint32_t, const math::vec4f &)> &function) const;
+
+  void VisitAttribute(
+      AttributeID attribute_id,
+      const std::function<void(std::uint32_t, math::vec4f &)> &function);
+
+  void VisitAttribute(AttributeID attribute_id, const std::function<void(math::vec4f &)> &function);
 
   void Validate() const;
 
