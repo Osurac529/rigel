@@ -24,6 +24,33 @@ private:
   webgpu::BindGroup bind_group_;
 };
 
+class CPUMaterial {
+public:
+  explicit CPUMaterial(
+      image::Image2DRGBA8 &&albedo,
+      image::Image2DRGB8 &&normal,
+      image::Image2DR8 &&occlusion,
+      image::Image2DRG8 &&roughness_metallic,
+      image::Image2DRGB8 &&emissive);
+
+  const image::Image2DRGBA8 &albedo() const;
+
+  const image::Image2DRGB8 &normal() const;
+
+  const image::Image2DR8 &occlusion() const;
+
+  const image::Image2DRG8 &roughness_metallic() const;
+
+  const image::Image2DRGB8 &emissive() const;
+
+private:
+  image::Image2DRGBA8 albedo_;
+  image::Image2DRGB8 normal_;
+  image::Image2DR8 occlusion_;
+  image::Image2DRG8 roughness_metallic_;
+  image::Image2DRGB8 emissive_;
+};
+
 class MaterialBuilder {
 public:
   MaterialBuilder &SetAlbedo(image::Image2DRGBA8 &&albedo);
@@ -45,6 +72,8 @@ public:
   MaterialBuilder &SetBindGroupLayout(const webgpu::BindGroupLayout &bind_group_layout);
 
   [[nodiscard]] Material Build(const webgpu::Device &device) const;
+
+  [[nodiscard]] CPUMaterial Build();
 
 private:
   // todo: handle fields that can have a value instead of a texture, for now use a 1x1 texture when

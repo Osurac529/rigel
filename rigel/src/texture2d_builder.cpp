@@ -26,7 +26,7 @@ Texture2DBuilder &Texture2DBuilder::SetSampleCount(const std::uint32_t value) {
 
 Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DRGB8 &image) {
   // need to convert RGB to RGBA because there is no texture format for RGB
-  return Build(device, image::Convert(image));
+  return Build(device, image::ConvertRGBToRGBA(image));
 }
 
 Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DRGBA8 &image) {

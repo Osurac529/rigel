@@ -16,12 +16,6 @@ RenderPipelineBuilder::SetDepthStencilState(const WGPUDepthStencilState &state) 
   return *this;
 }
 
-RenderPipelineBuilder::RenderPipelineBuilder() {
-  descriptor_.primitive.cullMode = WGPUCullMode_None;
-  descriptor_.primitive.frontFace = WGPUFrontFace_CCW;
-  descriptor_.primitive.topology = WGPUPrimitiveTopology_TriangleList;
-}
-
 RenderPipelineBuilder &RenderPipelineBuilder::SetVertexState(const VertexState &vertex_state) {
   vertex_state_ = vertex_state;
 

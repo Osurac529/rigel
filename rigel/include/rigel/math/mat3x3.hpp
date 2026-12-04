@@ -84,6 +84,15 @@ public:
 
   std::size_t BytesSize() const { return size() * sizeof(T); }
 
+  template <typename U> mat3x3<U> Cast() const {
+    // clang-format off
+    return mat3x3<U>(
+        static_cast<U>(matrix_[0]),  static_cast<U>(matrix_[1]),  static_cast<U>(matrix_[2]),  
+        static_cast<U>(matrix_[3]),  static_cast<U>(matrix_[4]),  static_cast<U>(matrix_[5]),  
+        static_cast<U>(matrix_[6]),  static_cast<U>(matrix_[7]),  static_cast<U>(matrix_[8]));
+    // clang-format on
+  }
+
   mat3x3 Transposed() const {
     // clang-format off
     return mat3x3(matrix_[0], matrix_[1], matrix_[2], 

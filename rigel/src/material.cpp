@@ -29,6 +29,35 @@ const webgpu::BindGroup &Material::bind_group() const {
   return bind_group_;
 }
 
+CPUMaterial::CPUMaterial(
+    image::Image2DRGBA8 &&albedo,
+    image::Image2DRGB8 &&normal,
+    image::Image2DR8 &&occlusion,
+    image::Image2DRG8 &&roughness_metallic,
+    image::Image2DRGB8 &&emissive)
+    : albedo_(std::move(albedo)), normal_(std::move(normal)), occlusion_(std::move(occlusion)),
+      roughness_metallic_(std::move(roughness_metallic)), emissive_(std::move(emissive)) {}
+
+const image::Image2DRGBA8 &CPUMaterial::albedo() const {
+  return albedo_;
+}
+
+const image::Image2DRGB8 &CPUMaterial::normal() const {
+  return normal_;
+}
+
+const image::Image2DR8 &CPUMaterial::occlusion() const {
+  return occlusion_;
+}
+
+const image::Image2DRG8 &CPUMaterial::roughness_metallic() const {
+  return roughness_metallic_;
+}
+
+const image::Image2DRGB8 &CPUMaterial::emissive() const {
+  return emissive_;
+}
+
 MaterialBuilder &MaterialBuilder::SetAlbedo(image::Image2DRGBA8 &&albedo) {
   albedo_ = std::move(albedo);
 
@@ -107,6 +136,12 @@ Material MaterialBuilder::Build(const webgpu::Device &device) const {
                                      .View();
 
   return Material(device, bind_group_layout_, albedo_view, normal_view, roughness_metallic_view);
+}
+
+CPUMaterial MaterialBuilder::Build() {
+  return CPUMaterial{
+      std::move(albedo_), std::move(normal_), std::move(occlusion_), std::move(roughness_metallic_),
+      std::move(emissive_)};
 }
 
 } // namespace rigel::graphics

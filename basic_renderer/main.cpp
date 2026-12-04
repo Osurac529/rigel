@@ -18,7 +18,7 @@ int main() {
     auto queue = device.GetQueue();
 
     const auto image_checker_board = image::ImageBuilder::BuildCheckerBoard(1024, 1024, 64);
-    image::ImageExporter::Export("checker_board.ppm", image_checker_board);
+    image_checker_board.Save("checker_board.ppm");
 
     const auto texture_checker_board = graphics::Texture2DBuilder()
                                            .SetUsage(WGPUTextureUsage_TextureBinding)

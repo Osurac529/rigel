@@ -12,8 +12,9 @@ Todo:
 |byte|8 bits|
 |uint8|1 byte [0,255]|
 |uint16|2 bytes [0,32767]|
-|uint32|4 bytes [0, 2^32]|
-|uint64|8 bytes [0, 2^64]|
+|int32|4 bytes [-2^31, 2^31]|
+|uint32|4 bytes [0, 2^32-1]|
+|uint64|8 bytes [0, 2^64-1]|
 |float|4 bytes single precision float|
 |string|uint16 length followed by length bytes|
 
@@ -41,6 +42,7 @@ A chunk will have a size, type, and version. This is meant so that chunks can be
 |Sphere Bounding Volume|4|
 |AABB Bounding Volume|5|
 |OBB Bounding Volume|6|
+|Material|7|
 
 ### Vertex Buffer
 
@@ -51,6 +53,7 @@ A chunk will have a size, type, and version. This is meant so that chunks can be
 |size|uint64|dynamic|
 |buffer_size|uint64|Size in bytes of the following buffer field.|
 |buffer|byte[buffer_size]||
+|topology|WGPUPrimitiveTopology||
 
 ### Vertex Layout
 
@@ -81,6 +84,7 @@ Attribute
 |format|WGPUIndexFormat||
 |buffer_size|uint64|Size in bytes of the following buffer field.|
 |buffer|byte[buffer_size]|
+|index_count|uint32||
 
 ### Sphere Bounding Volume
 |Field|Type|Value|
@@ -129,44 +133,44 @@ Albedo
 
 |Field|Type|Value|
 |---|---|---|
-|source|uint8|0 = none, 1 = embedded, 2 = file When none is used only the factor will be applied.|
-|embedded|EmebddedTexture|Only present if source = 1 Format will be RGBA8|
-|file|string|Only present if source = 2|
-|factor|float[4]|r,g,b,a [0,1]|
+|source|int32|1 = none, 2 = embedded, 3 = file When none is used only the factor will be applied.|
+|embedded|EmebddedTexture|Only present if source = 2 Format will be RGBA8|
+|file|string|Only present if source = 3|
+|factor|float[4]|r,g,b,a [0,1] Only present if source = 1|
 
 RoughnessMetallic
 
 |Field|Type|Value|
 |---|---|---|
-|source|uint8|0 = none, 1 = embedded, 2 = file When none is used only the factor will be applied.|
-|embedded|EmebddedTexture|Only present if source = 1 Format will be RG8|
-|file|string|Only present if source = 2|
-|factor|float[2]|metallic, roughness [0,1]|
+|source|int32|1 = none, 2 = embedded, 3  = file When none is used only the factor will be applied.|
+|embedded|EmebddedTexture|Only present if source = 2 Format will be RG8|
+|file|string|Only present if source = 3|
+|factor|float[2]|metallic, roughness [0,1] Only present if source = 1|
 
 Emissive
 
 |Field|Type|Value|
 |---|---|---|
-|source|uint8|0 = none, 1 = embedded, 2 = file When none is used only the factor will be applied.|
-|embedded|EmebddedTexture|Only present if source = 1 Format will be RGB8|
-|file|string|Only present if source = 2|
-|factor|float[3]|r,g,b [0,1]|
+|source|int32|1 = none, 2 = embedded, 3  = file When none is used only the factor will be applied.|
+|embedded|EmebddedTexture|Only present if source = 2 Format will be RGB8|
+|file|string|Only present if source = 3|
+|factor|float[3]|r,g,b [0,1] Only present if source = 1|
 
 Normal
 
 |Field|Type|Value|
 |---|---|---|
-|source|uint8|0 = none, 1 = embedded, 2 = file When none is used only the factor will be applied.|
-|embedded|EmebddedTexture|Only present if source = 1 Format will be RGB8|
-|file|string|Only present if source = 2|
+|source|int32|1 = none, 2 = embedded, 3  = file When none is used only the factor will be applied.|
+|embedded|EmebddedTexture|Only present if source = 2 Format will be RGB8|
+|file|string|Only present if source = 3|
 
 Occlusion
 
 |Field|Type|Value|
 |---|---|---|
-|source|uint8|0 = none, 1 = embedded, 2 = file When none is used only the factor will be applied.|
-|embedded|EmebddedTexture|Only present if source = 1 Format will be R8|
-|file|string|Only present if source = 2|
+|source|int32|1 = none, 2 = embedded, 3  = file When none is used only the factor will be applied.|
+|embedded|EmebddedTexture|Only present if source = 2 Format will be R8|
+|file|string|Only present if source = 3|
 
 EmebddedTexture
 

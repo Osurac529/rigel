@@ -2,7 +2,15 @@
 
 #include <filesystem>
 
-namespace rigel::geometry {
+namespace rigel {
+
+namespace graphics {
+
+class CPUMaterial;
+
+}
+
+namespace geometry {
 
 class Geometry;
 
@@ -16,6 +24,14 @@ struct GeometryExporter {
 
   static void
   Export(const std::filesystem::path &path, const Geometry &geometry, const Options &options = {});
+
+  static void Export(
+      const std::filesystem::path &path,
+      const Geometry &geometry,
+      const graphics::CPUMaterial &material,
+      const Options &options = {});
 };
 
-} // namespace rigel::geometry
+} // namespace geometry
+
+} // namespace rigel

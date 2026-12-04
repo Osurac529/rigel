@@ -25,7 +25,7 @@ int main() {
 
     image::Image2DRGBA8 image_checker_board =
         image::ImageBuilder::BuildCheckerBoardWithAlpha(2048, 2048, 64);
-    image::ImageExporter::Export("checker_board.ppm", image_checker_board);
+    image_checker_board.Save("checker_board.ppm");
 
     const graphics::Texture2D texture_checker_board = graphics::Texture2DBuilder()
                                                           .SetUsage(WGPUTextureUsage_TextureBinding)

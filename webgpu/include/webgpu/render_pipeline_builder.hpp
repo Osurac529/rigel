@@ -17,8 +17,6 @@ class Device;
 
 class RenderPipelineBuilder {
 public:
-  RenderPipelineBuilder();
-
   RenderPipelineBuilder &SetDepthStencilState(const WGPUDepthStencilState &state);
 
   RenderPipelineBuilder &SetVertexState(const VertexState &vertex_state);

@@ -108,6 +108,7 @@ DeferredRenderer::DeferredRenderer(
 
   render_pipeline_ =
       webgpu::RenderPipelineBuilder()
+          .SetTopology(WGPUPrimitiveTopology_TriangleList)
           .SetFrontFace(WGPUFrontFace_CW)
           .SetCullMode(WGPUCullMode_Back)
           .SetLayout(

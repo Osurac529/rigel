@@ -16,6 +16,7 @@
     <ProjectGuid>{d39c07ce-c2ce-4e20-a3dc-1417d24c3006}</ProjectGuid>
     <RootNamespace>torigelgeometry</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>to_rigel_geometry</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
@@ -87,7 +88,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
+    <ClCompile Include="rigel_asset_builder.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\rigel\rigel.vcxproj">

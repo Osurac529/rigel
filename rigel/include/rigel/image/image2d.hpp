@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "rigel/image/image_exporter.hpp"
+#include "rigel/image/image_importer.hpp"
 #include "rigel/math/math.hpp"
 
 namespace rigel::image {
@@ -28,6 +29,8 @@ public:
   using Type = T;
 
   Image2D() = default;
+
+  explicit Image2D(const std::filesystem::path &path) { Load(path); }
 
   explicit Image2D(const std::uint32_t width, const std::uint32_t height) { Resize(width, height); }
 
@@ -74,6 +77,12 @@ public:
     }
   }
 
+  void Load(const std::filesystem::path &path) { ImageImporter::Import(*this, path); }
+
+  void Save(const std::filesystem::path &path, const ImageExporter::Options &options = {}) const {
+    ImageExporter::Export(path, *this, options);
+  }
+
   void Resize(const std::uint32_t width, const std::uint32_t height) {
     data_.resize(width * height);
     width_ = width;
@@ -91,6 +100,8 @@ public:
   [[nodiscard]] const std::size_t BytesSize() const { return sizeof(Pixel) * width_ * height_; }
 
   [[nodiscard]] const Pixel *data() const { return data_.data(); }
+
+  [[nodiscard]] Pixel *data() { return data_.data(); }
 
   [[nodiscard]] std::size_t size() const { return data_.size(); }
 

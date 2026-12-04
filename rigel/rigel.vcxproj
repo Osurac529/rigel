@@ -11,6 +11,8 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="ext\miniz\miniz.h" />
+    <ClInclude Include="ext\spng\spng.h" />
     <ClInclude Include="include\rigel\application.hpp" />
     <ClInclude Include="include\rigel\boundingvolume\sphere.hpp" />
     <ClInclude Include="include\rigel\exception.hpp" />
@@ -21,6 +23,7 @@
     <ClInclude Include="include\rigel\geometry\operator.hpp" />
     <ClInclude Include="include\rigel\geometry\pipeline.hpp" />
     <ClInclude Include="include\rigel\geometry\invert_handedness_operator.hpp" />
+    <ClInclude Include="include\rigel\geometry\topology.hpp" />
     <ClInclude Include="include\rigel\graphics\blit_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\color_render_target.hpp" />
     <ClInclude Include="include\rigel\graphics\deferred_renderer.hpp" />
@@ -36,6 +39,7 @@
     <ClInclude Include="include\rigel\image\image_builder.hpp" />
     <ClInclude Include="include\rigel\image\image_exporter.hpp" />
     <ClInclude Include="include\rigel\image\image2d_fwd.hpp" />
+    <ClInclude Include="include\rigel\image\image_importer.hpp" />
     <ClInclude Include="include\rigel\math\mat3x3.hpp" />
     <ClInclude Include="include\rigel\math\mat4x4.hpp" />
     <ClInclude Include="include\rigel\math\math.hpp" />
@@ -52,18 +56,24 @@
     <ClInclude Include="include\rigel\ply\ply_stream.hpp" />
     <ClInclude Include="include\rigel\rigel.hpp" />
     <ClInclude Include="include\rigel\utilities\argument_parser.hpp" />
+    <ClInclude Include="include\rigel\utilities\binary_output_stream.hpp" />
+    <ClInclude Include="include\rigel\utilities\byte_suffix.hpp" />
     <ClInclude Include="include\rigel\utilities\string.hpp" />
     <ClInclude Include="include\rigel\window.hpp" />
     <ClInclude Include="src\obj_importer.hpp" />
+    <ClInclude Include="src\png_importer.hpp" />
     <ClInclude Include="src\ppm_exporter.hpp" />
     <ClInclude Include="src\rm_exporter.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="include\rigel\geometry\topology.hpp" />
+    <ClCompile Include="ext\miniz\miniz.c" />
+    <ClCompile Include="ext\spng\spng.c" />
     <ClCompile Include="src\argument_parser.cpp" />
+    <ClCompile Include="src\binary_output_stream.cpp" />
     <ClCompile Include="src\compute_tangents_operator.cpp" />
     <ClCompile Include="src\geometry_exporter.cpp" />
     <ClCompile Include="src\geometry_importer.cpp" />
+    <ClCompile Include="src\image_importer.cpp" />
     <ClCompile Include="src\obj_importer.cpp" />
     <ClCompile Include="src\pipeline.cpp" />
     <ClCompile Include="src\ply_stream.cpp" />
@@ -81,6 +91,7 @@
     <ClCompile Include="src\exception.cpp" />
     <ClCompile Include="src\parametric_geometry_builder.cpp" />
     <ClCompile Include="src\geometry.cpp" />
+    <ClCompile Include="src\png_importer.cpp" />
     <ClCompile Include="src\ppm_exporter.cpp" />
     <ClCompile Include="src\render_targets.cpp" />
     <ClCompile Include="src\rm_exporter.cpp" />
@@ -146,14 +157,14 @@
     <ClCompile>
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>SPNG_STATIC;SPNG_USE_MINIZ;NOMINMAX;WIN32_LEAN_AND_MEAN;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
       </PrecompiledHeaderFile>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-debug\include;include;src</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-debug\include;include;src;ext\miniz;ext</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -170,14 +181,14 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>SPNG_STATIC;SPNG_USE_MINIZ;NOMINMAX;WIN32_LEAN_AND_MEAN;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
       </PrecompiledHeaderFile>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-release\include;include;src</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-release\include;include;src;ext\miniz;ext</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
