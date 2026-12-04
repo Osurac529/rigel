@@ -68,8 +68,7 @@ MaterialBuilder &MaterialBuilder::SetAlbedo(const math::vec4f &albedo) {
   SetAlbedo(
       image::Image2DRGBA8(
           1, 1,
-          image::Image2DRGBA8::Pixel(
-              (albedo * 255).Cast<typename image::Image2DRGBA8::Type>())));
+          image::Image2DRGBA8::Pixel((albedo * 255).Cast<typename image::Image2DRGBA8::Type>())));
 
   return *this;
 }
@@ -114,6 +113,13 @@ MaterialBuilder &MaterialBuilder::SetEmissive(const math::vec3f &emissive) {
 
 MaterialBuilder &MaterialBuilder::SetOcclusion(image::Image2DR8 &&occlusion) {
   occlusion_ = std::move(occlusion);
+
+  return *this;
+}
+
+MaterialBuilder &MaterialBuilder::SetOcclusion(const float occlusion) {
+  SetOcclusion(
+      image::Image2DR8(1, 1, static_cast<typename image::Image2DRGB8::Type>(occlusion * 255)));
 
   return *this;
 }

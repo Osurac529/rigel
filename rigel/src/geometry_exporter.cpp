@@ -16,7 +16,8 @@ void GeometryExporter::Export(
   if (".rm" == extension) {
     ExportRigelMesh(path, geometry, material);
   } else {
-    throw Exception("Unknown geometry export extension: " + extension);
+    throw Exception(
+        "Unknown geometry export extension: " + extension + " from path: " + path.generic_string());
   }
 }
 

@@ -6,15 +6,37 @@
 #include <unordered_set>
 #include <variant>
 
+#include <functional>
+
 #include "rigel/argument_parser/argument_value.hpp"
 
 namespace rigel::argument_parser {
 
 class Argument;
 
+class ArgumentValues {
+public:
+  explicit ArgumentValues(std::unordered_map<std::string, ArgumentValue> &&argument_values)
+      : argument_values_(std::move(argument_values)) {}
+
+  bool
+  Run(const std::string &argument_name,
+      const std::function<void(const ArgumentValue &)> &function) const {
+    if (const auto iter = argument_values_.find(argument_name); argument_values_.end() != iter) {
+      function(iter->second);
+      return true;
+    }
+
+    return false;
+  }
+
+private:
+  std::unordered_map<std::string, ArgumentValue> argument_values_;
+};
+
 class ArgumentParser {
 public:
-  using ArgumentValues = std::unordered_map<std::string, ArgumentValue>;
+  //  using ArgumentValues = std::unordered_map<std::string, ArgumentValue>;
 
   explicit ArgumentParser(std::string help = {});
 
@@ -26,6 +48,10 @@ public:
 
 private:
   void ShowHelpAndExit() const;
+
+  [[nodiscard]] bool HasMutuallyExclusiveCounterPart(
+      const std::string &name,
+      const std::unordered_map<std::string, ArgumentValue> &argument_values) const;
 
   std::unordered_map<std::string, std::unordered_set<std::string>> mutually_exclusive_;
   std::unordered_map<std::string, std::unique_ptr<Argument>> arguments_;

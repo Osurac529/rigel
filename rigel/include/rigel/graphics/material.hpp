@@ -69,6 +69,8 @@ public:
 
   MaterialBuilder &SetOcclusion(image::Image2DR8 &&occlusion);
 
+  MaterialBuilder &SetOcclusion(float occlusion);
+
   MaterialBuilder &SetBindGroupLayout(const webgpu::BindGroupLayout &bind_group_layout);
 
   [[nodiscard]] Material Build(const webgpu::Device &device) const;

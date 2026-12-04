@@ -31,11 +31,30 @@ void ArgumentParser::SetMutuallyExclusive(
     std::unordered_set<std::string> others = mutually_exclusive;
     others.erase(name);
 
-    mutually_exclusive_[name] = std::move(others);
+    mutually_exclusive_[name].insert(others.begin(), others.end());
   }
 }
-ArgumentParser::ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
-  ArgumentValues argument_values;
+
+bool ArgumentParser::HasMutuallyExclusiveCounterPart(
+    const std::string &name,
+    const std::unordered_map<std::string, ArgumentValue> &argument_values) const {
+  const auto iter = mutually_exclusive_.find(name);
+
+  if (mutually_exclusive_.end() == iter) {
+    return false;
+  }
+
+  for (const auto &counter_part : iter->second) {
+    if (argument_values.contains(counter_part)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
+  std::unordered_map<std::string, ArgumentValue> argument_values;
 
   for (const auto &[name, argument] : arguments_) {
     const auto &default_value = argument->default_value();
@@ -83,12 +102,20 @@ ArgumentParser::ArgumentValues ArgumentParser::Parse(const int argc, const char 
   }
 
   for (const auto &[name, argument] : arguments_) {
-    if (argument->required() && !argument_values.contains(name)) {
+    if (!argument->required()) {
+      continue;
+    }
+
+    if (HasMutuallyExclusiveCounterPart(name, argument_values)) {
+      continue;
+    }
+
+    if (!argument_values.contains(name)) {
       throw std::runtime_error("Required argument missing: " + name);
     }
   }
 
-  return argument_values;
+  return ArgumentValues{std::move(argument_values)};
 }
 
 void ArgumentParser::ShowHelpAndExit() const {

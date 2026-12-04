@@ -18,7 +18,8 @@ void ImportInternal(T &image, const std::filesystem::path &path, const ImageImpo
     return ImportPNG(image, path);
   }
 
-  throw Exception("No importer for image extension: " + extension);
+  throw Exception(
+      "No importer for image extension: " + extension + " from path: " + path.generic_string());
 }
 
 } // namespace
@@ -58,7 +59,8 @@ Header ImageImporter::ReadHeader(const std::filesystem::path &path) {
     return ReadHeaderPNG(path);
   }
 
-  throw Exception("No importer for image extension: " + extension);
+  throw Exception(
+      "No importer for image extension: " + extension + " from path: " + path.generic_string());
 }
 
 } // namespace rigel::image
