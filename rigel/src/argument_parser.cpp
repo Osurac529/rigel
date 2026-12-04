@@ -25,6 +25,15 @@ void ArgumentParser::Add(std::unique_ptr<Argument> &&argument) {
   }
 }
 
+void ArgumentParser::SetMutuallyExclusive(
+    const std::unordered_set<std::string> &mutually_exclusive) {
+  for (const std::string &name : mutually_exclusive) {
+    std::unordered_set<std::string> others = mutually_exclusive;
+    others.erase(name);
+
+    mutually_exclusive_[name] = std::move(others);
+  }
+}
 ArgumentParser::ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
   ArgumentValues argument_values;
 
@@ -36,6 +45,7 @@ ArgumentParser::ArgumentValues ArgumentParser::Parse(const int argc, const char 
     }
   }
 
+  std::unordered_set<std::string> disallowed;
   std::unordered_map<std::string, std::unique_ptr<Argument>>::const_iterator iter;
   ArgumentIterator argument_iterator(argc, argv);
 
@@ -53,6 +63,17 @@ ArgumentParser::ArgumentValues ArgumentParser::Parse(const int argc, const char 
 
       if (arguments_.end() == iter) {
         throw std::runtime_error("Unknown command line argument: " + name);
+      }
+
+      // check if this argument has mutually exclusive arguments
+      if (disallowed.contains(name)) {
+        throw Exception("Mutually exclusive " + name);
+      }
+
+      if (const auto mutually_exclusive_iter = mutually_exclusive_.find(name);
+          mutually_exclusive_.end() != mutually_exclusive_iter) {
+        disallowed.insert(
+            mutually_exclusive_iter->second.begin(), mutually_exclusive_iter->second.end());
       }
 
       argument_values[name] = iter->second->Parse(argument_iterator);

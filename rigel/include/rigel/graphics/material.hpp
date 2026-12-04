@@ -55,7 +55,7 @@ class MaterialBuilder {
 public:
   MaterialBuilder &SetAlbedo(image::Image2DRGBA8 &&albedo);
 
-  MaterialBuilder &SetAlbedo(const math::vec3f &albedo);
+  MaterialBuilder &SetAlbedo(const math::vec4f &albedo);
 
   MaterialBuilder &SetNormal(image::Image2DRGB8 &&normal);
 

@@ -16,7 +16,7 @@ public:
       const bool required,
       const std::size_t quantity,
       const std::optional<T> &min,
-      const std::optional<T> max,
+      const std::optional<T> &max,
       const std::optional<std::vector<T>> &default_value)
       : Argument(std::move(name), std::move(description), required, quantity), min_(min), max_(max),
         default_value_(default_value) {}

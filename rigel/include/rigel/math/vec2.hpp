@@ -5,6 +5,7 @@
 #include <functional>
 #include <istream>
 #include <ostream>
+#include <vector>
 
 namespace rigel::math {
 
@@ -21,6 +22,8 @@ public:
   explicit vec2(const vec3<T> &xy) : vec2(xy.x(), xy.y()) {}
 
   explicit vec2(const vec4<T> &xy) : vec2(xy.x(), xy.y()) {}
+
+  explicit vec2(const std::vector<T> &data) : vec2(data[0], data[1]) {}
 
   const T &operator[](const std::size_t index) const { return (&x_)[index]; }
 

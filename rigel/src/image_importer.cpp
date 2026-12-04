@@ -51,4 +51,14 @@ void ImageImporter::Import(
   ImportInternal(image, path, options);
 }
 
+Header ImageImporter::ReadHeader(const std::filesystem::path &path) {
+  const std::string extension = path.extension().generic_string();
+
+  if (".png" == extension) {
+    return ReadHeaderPNG(path);
+  }
+
+  throw Exception("No importer for image extension: " + extension);
+}
+
 } // namespace rigel::image

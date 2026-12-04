@@ -15,7 +15,7 @@ namespace rigel::image {
 
 namespace {
 
-[[nodiscard]] const char *color_type_str(enum spng_color_type color_type) {
+[[nodiscard]] const char *color_type_str(const spng_color_type color_type) {
   switch (color_type) {
   case SPNG_COLOR_TYPE_GRAYSCALE:
     return "grayscale";
@@ -29,6 +29,22 @@ namespace {
     return "truecolor with alpha";
   default:
     return "(invalid)";
+  }
+}
+
+[[nodiscard]] std::uint32_t GetNumChannels(const spng_color_type color_type) {
+  switch (color_type) {
+  case SPNG_COLOR_TYPE_GRAYSCALE:
+    return 1;
+  case SPNG_COLOR_TYPE_TRUECOLOR:
+    return 3;
+  case SPNG_COLOR_TYPE_GRAYSCALE_ALPHA:
+    return 2;
+  case SPNG_COLOR_TYPE_TRUECOLOR_ALPHA:
+    return 4;
+  case SPNG_COLOR_TYPE_INDEXED:
+  default:
+    throw Exception("Unsupported color type.");
   }
 }
 
@@ -136,9 +152,19 @@ private:
 } // namespace
 
 void ImportPNG(Image2DR8 &image, const std::filesystem::path &path) {
-  Image2DRGBA8 full_image;
-  ImportPNG(full_image, path);
-  image = ConvertRGBAToR(full_image);
+  PNGContext context(path);
+
+  const spng_ihdr header = context.GetIHDR();
+  const int format = SPNG_FMT_G8;
+  const std::size_t image_size_bytes = context.GetImageSize(format);
+
+  image.Resize(header.width, header.height);
+
+  if (image_size_bytes != image.BytesSize()) {
+    throw Exception("size mismatch");
+  }
+
+  context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
 }
 
 void ImportPNG(Image2DRG8 &image, const std::filesystem::path &path) {
@@ -148,9 +174,19 @@ void ImportPNG(Image2DRG8 &image, const std::filesystem::path &path) {
 }
 
 void ImportPNG(Image2DRGB8 &image, const std::filesystem::path &path) {
-  Image2DRGBA8 full_image;
-  ImportPNG(full_image, path);
-  image = ConvertRGBAToRGB(full_image);
+  PNGContext context(path);
+
+  const spng_ihdr header = context.GetIHDR();
+  const int format = SPNG_FMT_RGB8;
+  const std::size_t image_size_bytes = context.GetImageSize(format);
+
+  image.Resize(header.width, header.height);
+
+  if (image_size_bytes != image.BytesSize()) {
+    throw Exception("size mismatch");
+  }
+
+  context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
 }
 
 void ImportPNG(Image2DRGBA8 &image, const std::filesystem::path &path) {
@@ -181,6 +217,16 @@ void ImportPNG(Image2DRGBA8 &image, const std::filesystem::path &path) {
   }
 
   context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
+}
+
+Header ReadHeaderPNG(const std::filesystem::path &path) {
+  const spng_ihdr header = PNGContext(path).GetIHDR();
+
+  return {
+      .width = header.width,
+      .height = header.height,
+      .bit_depth = header.bit_depth,
+      .channels = GetNumChannels(static_cast<spng_color_type>(header.color_type))};
 }
 
 } // namespace rigel::image

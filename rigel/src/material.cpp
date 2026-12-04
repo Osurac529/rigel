@@ -64,12 +64,12 @@ MaterialBuilder &MaterialBuilder::SetAlbedo(image::Image2DRGBA8 &&albedo) {
   return *this;
 }
 
-MaterialBuilder &MaterialBuilder::SetAlbedo(const math::vec3f &albedo) {
+MaterialBuilder &MaterialBuilder::SetAlbedo(const math::vec4f &albedo) {
   SetAlbedo(
       image::Image2DRGBA8(
           1, 1,
           image::Image2DRGBA8::Pixel(
-              (albedo * 255).Cast<typename image::Image2DRGBA8::Type>(), 255)));
+              (albedo * 255).Cast<typename image::Image2DRGBA8::Type>())));
 
   return *this;
 }
