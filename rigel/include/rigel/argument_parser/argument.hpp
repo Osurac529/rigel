@@ -21,6 +21,8 @@ public:
 
   [[nodiscard]] virtual ArgumentValue Parse(ArgumentIterator &argument_iterator) const = 0;
 
+  [[nodiscard]] virtual std::string GetHelp() const;
+
   [[nodiscard]] virtual ArgumentValue default_value() const = 0;
 
   [[nodiscard]] const std::string &name() const;

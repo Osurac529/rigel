@@ -21,7 +21,7 @@
     <ClInclude Include="include\rigel\argument_parser\argument_value.hpp" />
     <ClInclude Include="include\rigel\argument_parser\choice_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\float_argument.hpp" />
-    <ClCompile Include="include\rigel\argument_parser\path_argument.hpp" />
+    <ClInclude Include="include\rigel\argument_parser\path_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\primitive_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\uint32_argument.hpp" />
     <ClInclude Include="include\rigel\bounding_volume\sphere.hpp" />

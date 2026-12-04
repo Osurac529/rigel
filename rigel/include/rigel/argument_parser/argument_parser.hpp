@@ -20,10 +20,10 @@ public:
   void Add(std::unique_ptr<Argument> &&argument);
 
   [[nodiscard]] ArgumentValues Parse(int argc, const char **argv) const;
-
-  [[nodiscard]] std::string GetHelp() const;
-
+ 
 private:
+  void ShowHelpAndExit() const;
+
   std::unordered_map<std::string, std::unique_ptr<Argument>> arguments_;
   std::string help_;
 };

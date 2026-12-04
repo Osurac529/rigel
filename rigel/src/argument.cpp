@@ -9,6 +9,10 @@ Argument::Argument(
     const std::size_t quantity)
     : name_(name), description_(description), required_(required), quantity_(quantity) {}
 
+std::string Argument::GetHelp() const {
+  return description_;
+}
+
 const std::string &Argument::name() const {
   return name_;
 }

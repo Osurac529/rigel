@@ -110,6 +110,6 @@
   </Target>
   <Target Name="Copy Shaders" BeforeTargets="PreBuildEvent">
     <Message Importance="High" Text="Copying shaders" />
-    <Exec Command="copy ..\rigel\shaders\* shaders" />
+    <Exec Command="xcopy /D ..\rigel\shaders\* shaders" />
   </Target>
 </Project>

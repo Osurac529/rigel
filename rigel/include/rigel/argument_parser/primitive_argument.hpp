@@ -1,5 +1,7 @@
 #pragma once
 
+#include <sstream>
+
 #include "rigel/argument_parser/argument.hpp"
 #include "rigel/argument_parser/argument_iterator.hpp"
 #include "rigel/utilities/string.hpp"
@@ -31,6 +33,30 @@ public:
     }
 
     return values;
+  }
+
+  std::string GetHelp() const override {
+    std::ostringstream stream;
+
+    stream << description();
+
+    if (min_ && max_) {
+      stream << " Must be within range [" << *min_ << ", " << *max_ << "].";
+    } else if (min_) {
+      stream << " Must be greater than or equal to" << *min_ << '.';
+    } else if (max_) {
+      stream << " Must be less than or equal to" << *max_ << '.';
+    }
+
+    if (default_value_) {
+      stream << " Defaults to:";
+
+      for (const auto value : *default_value_) {
+        stream << ' ' << value;
+      }
+    }
+
+    return stream.str();
   }
 
   [[nodiscard]] ArgumentValue default_value() const override {

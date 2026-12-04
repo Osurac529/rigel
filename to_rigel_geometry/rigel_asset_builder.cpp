@@ -12,10 +12,13 @@ int main(int argc, const char **argv) {
     const std::string ALBEDO_COLOR = "albedo_color";
     const std::string NORMAL_TEXTURE = "normal";
     const std::string ROUGHNESS_METALLIC_TEXTURE = "roughness_metallic";
+    const std::string ROUGHNESS = "roughness_value";
+    const std::string METALLIC = "metallic_value";
     const std::string OCCLUSION_TEXTURE = "occlusion";
     const std::string EMISSIVE_TEXTURE = "emissive";
+    const std::string EMISSIVE_COLOR = "emissive_color";
 
-    argument_parser::ArgumentParser argument_parser("Convert mesh formats into Rigel mesh format.");
+    argument_parser::ArgumentParser argument_parser("Rigel asset builder.");
 
     argument_parser.Add(
         argument_parser::PathArgumentBuilder()
@@ -40,7 +43,7 @@ int main(int argc, const char **argv) {
     argument_parser.Add(
         argument_parser::FloatArgumentBuilder()
             .SetName(ALBEDO_COLOR)
-            .SetDescription("Set the albedo by color instead of an image.")
+            .SetDescription("Set albedo by color instead of an image.")
             .SetQuantity(4)
             .SetMin(0.0f)
             .SetMax(1.0f)
@@ -59,6 +62,22 @@ int main(int argc, const char **argv) {
             .Build());
 
     argument_parser.Add(
+        argument_parser::FloatArgumentBuilder()
+            .SetName(ROUGHNESS)
+            .SetDescription("Set roughness by value instead of an image.")
+            .SetMin(0.0f)
+            .SetMin(1.0f)
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::FloatArgumentBuilder()
+            .SetName(METALLIC)
+            .SetDescription("Set metallic by value instead of an image.")
+            .SetMin(0.0f)
+            .SetMin(1.0f)
+            .Build());
+
+    argument_parser.Add(
         argument_parser::PathArgumentBuilder()
             .SetName(OCCLUSION_TEXTURE)
             .SetDescription("Path to occlusion image.")
@@ -68,6 +87,15 @@ int main(int argc, const char **argv) {
         argument_parser::PathArgumentBuilder()
             .SetName(EMISSIVE_TEXTURE)
             .SetDescription("Path to emissive image.")
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::FloatArgumentBuilder()
+            .SetName(EMISSIVE_COLOR)
+            .SetDescription("Set emissive by color instead of an image.")
+            .SetQuantity(3)
+            .SetMin(0.0f)
+            .SetMax(1.0f)
             .Build());
 
     argument_parser::ArgumentParser::ArgumentValues arguments = argument_parser.Parse(argc, argv);

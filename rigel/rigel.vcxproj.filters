@@ -195,10 +195,10 @@
     <ClInclude Include="include\rigel\argument_parser\uint32_argument.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClCompile Include="include\rigel\argument_parser\path_argument.hpp">
-      <Filter>Header Files</Filter>
-    </ClCompile>
     <ClInclude Include="include\rigel\argument_parser\primitive_argument.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rigel\argument_parser\path_argument.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
