@@ -21,7 +21,8 @@
     <ClInclude Include="include\rigel\argument_parser\argument_value.hpp" />
     <ClInclude Include="include\rigel\argument_parser\choice_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\float_argument.hpp" />
-	<ClCompile Include="include\rigel\argument_parser\path_argument.hpp" />
+    <ClCompile Include="include\rigel\argument_parser\path_argument.hpp" />
+    <ClInclude Include="include\rigel\argument_parser\primitive_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\uint32_argument.hpp" />
     <ClInclude Include="include\rigel\bounding_volume\sphere.hpp" />
     <ClInclude Include="include\rigel\exception.hpp" />
@@ -81,7 +82,6 @@
     <ClCompile Include="src\binary_output_stream.cpp" />
     <ClCompile Include="src\choice_argument.cpp" />
     <ClCompile Include="src\compute_tangents_operator.cpp" />
-    <ClCompile Include="src\float_argument.cpp" />
     <ClCompile Include="src\geometry_exporter.cpp" />
     <ClCompile Include="src\geometry_importer.cpp" />
     <ClCompile Include="src\image_importer.cpp" />
@@ -112,7 +112,6 @@
     <ClCompile Include="src\texture2d_builder.cpp" />
     <ClCompile Include="src\texture2d.cpp" />
     <ClCompile Include="src\invert_handedness_operator.cpp" />
-    <ClCompile Include="src\uint32_argument.cpp" />
     <ClCompile Include="src\vertex.cpp" />
     <ClCompile Include="src\vertex_buffer_builder.cpp" />
     <ClCompile Include="src\window.cpp" />

@@ -42,6 +42,8 @@ int main(int argc, const char **argv) {
             .SetName(ALBEDO_COLOR)
             .SetDescription("Set the albedo by color instead of an image.")
             .SetQuantity(4)
+            .SetMin(0.0f)
+            .SetMax(1.0f)
             .Build());
 
     argument_parser.Add(

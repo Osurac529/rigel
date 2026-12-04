@@ -9,6 +9,7 @@
 #include "rigel/argument_parser/choice_argument.hpp"
 #include "rigel/argument_parser/float_argument.hpp"
 #include "rigel/argument_parser/path_argument.hpp"
+#include "rigel/argument_parser/primitive_argument.hpp"
 #include "rigel/argument_parser/uint32_argument.hpp"
 #include "rigel/bounding_volume/sphere.hpp"
 #include "rigel/exception.hpp"

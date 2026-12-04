@@ -197,7 +197,10 @@
     </ClInclude>
     <ClCompile Include="include\rigel\argument_parser\path_argument.hpp">
       <Filter>Header Files</Filter>
-    </ClCompile>	
+    </ClCompile>
+    <ClInclude Include="include\rigel\argument_parser\primitive_argument.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\application.cpp">
@@ -311,16 +314,10 @@
     <ClCompile Include="src\image_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\float_argument.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\choice_argument.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\argument.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\uint32_argument.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\path_argument.cpp">

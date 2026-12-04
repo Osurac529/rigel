@@ -78,51 +78,47 @@ private:
   std::optional<std::string> default_value_;
 };
 
-class FloatArgumentBuilder : public ArgumentBuilderWithQuantity<FloatArgumentBuilder> {
+template <typename T>
+class PrimitiveArgumentBuilder : public ArgumentBuilderWithQuantity<PrimitiveArgumentBuilder<T>> {
 public:
-  FloatArgumentBuilder &SetDefault(const float default_value) {
+  PrimitiveArgumentBuilder &SetMin(const T min) {
+    min_ = min;
+
+    return *this;
+  }
+
+  PrimitiveArgumentBuilder &SetMax(const T max) {
+    max_ = max;
+
+    return *this;
+  }
+
+  PrimitiveArgumentBuilder &SetDefault(const T default_value) {
     default_value_ = std::make_optional<std::vector<float>>(1, default_value);
 
     return *this;
   }
 
-  FloatArgumentBuilder &SetDefault(const std::vector<float> &default_value) {
+  PrimitiveArgumentBuilder &SetDefault(const std::vector<T> &default_value) {
     default_value_ = default_value;
 
     return *this;
   }
 
   [[nodiscard]] std::unique_ptr<Argument> Build() {
-    return std::make_unique<FloatArgument>(
-        name_, description_, required_, quantity_, default_value_);
+    return std::make_unique<PrimitiveArgument<T>>(
+        this->name_, this->description_, this->required_, this->quantity_, min_, max_,
+        default_value_);
   }
 
 private:
-  std::optional<std::vector<float>> default_value_;
+  std::optional<std::vector<T>> default_value_;
+  std::optional<T> min_;
+  std::optional<T> max_;
 };
 
-class Uint32ArgumentBuilder : public ArgumentBuilderWithQuantity<Uint32ArgumentBuilder> {
-public:
-  Uint32ArgumentBuilder &SetDefault(const std::uint32_t default_value) {
-    default_value_ = std::make_optional<std::vector<std::uint32_t>>(1, default_value);
-
-    return *this;
-  }
-
-  Uint32ArgumentBuilder &SetDefault(const std::vector<std::uint32_t> &default_value) {
-    default_value_ = default_value;
-
-    return *this;
-  }
-
-  [[nodiscard]] std::unique_ptr<Argument> Build() {
-    return std::make_unique<Uint32Argument>(
-        name_, description_, required_, quantity_, default_value_);
-  }
-
-private:
-  std::optional<std::vector<std::uint32_t>> default_value_;
-};
+using FloatArgumentBuilder = PrimitiveArgumentBuilder<float>;
+using UIint32ArgumentBuilder = PrimitiveArgumentBuilder<std::uint32_t>;
 
 class PathArgumentBuilder : public ArgumentBuilderWithQuantity<PathArgumentBuilder> {
 public:
