@@ -1,112 +1,31 @@
-#include "rigel/utilities/argument_parser.hpp"
+#include "rigel/argument_parser/argument_parser.hpp"
 
-#include "rigel/utilities/string.hpp"
+#include "rigel/argument_parser/argument.hpp"
+#include "rigel/argument_parser/argument_iterator.hpp"
+#include "rigel/exception.hpp"
 
-namespace rigel::utilities {
+namespace rigel::argument_parser {
 
-ArgumentParser::ArgumentParser(std::string help) : help_(help) {}
+ArgumentParser::ArgumentParser(std::string help) : help_(std::move(help)) {}
 
-void ArgumentParser::AddPath(
-    const std::string &name,
-    const bool required,
-    const std::filesystem::path &default_path) {
-  AddPath(name, default_path);
-
-  if (required) {
-    required_.emplace(name);
+void ArgumentParser::Add(std::unique_ptr<Argument> &&argument) {
+  if (!arguments_.try_emplace(argument->name(), std::move(argument)).second) {
+    throw Exception("Duplicate argument: " + argument->name());
   }
 }
 
-void ArgumentParser::AddPath(const std::string &name, const std::filesystem::path &default_path) {
-  if (!arguments_.try_emplace(name, default_path).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
-  }
-}
+ArgumentParser::ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
+  ArgumentValues argument_values;
 
-void ArgumentParser::AddChoice(
-    const std::string &name,
-    const std::vector<std::string> &choices,
-    const bool required,
-    const std::string &default_choice) {
-  AddChoice(name, choices, default_choice);
+  for (const auto &[name, argument] : arguments_) {
+    const auto &default_value = argument->default_value();
 
-  if (required) {
-    required_.emplace(name);
-  }
-}
-
-void ArgumentParser::AddChoice(
-    const std::string &name,
-    const std::vector<std::string> &choices,
-    const std::string &default_choice) {
-  if (!arguments_.try_emplace(name, Choice{choices, default_choice}).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
-  }
-}
-
-void ArgumentParser::AddUint32(const std::string &name, const std::uint32_t default_value) {
-  if (!arguments_.try_emplace(name, Uint32{default_value}).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
-  }
-}
-
-void ArgumentParser::AddUint32(const std::string &name, const bool required) {
-  if (!arguments_.try_emplace(name, Uint32()).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
+    if (!std::holds_alternative<std::monostate>(default_value)) {
+      argument_values.try_emplace(name, default_value);
+    }
   }
 
-  if (required) {
-    required_.emplace(name);
-  }
-}
-
-void ArgumentParser::AddFloat(
-    const std::string &name,
-    const std::uint32_t quantity,
-    const bool required) {
-  if (0 == quantity) {
-    throw Exception("quantity cannot be zero.");
-  }
-
-  if (!arguments_.try_emplace(name, Float{quantity}).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
-  }
-
-  if (required) {
-    required_.emplace(name);
-  }
-}
-
-void ArgumentParser::AddFloat(const std::string &name, const float default_value) {
-  if (!arguments_.try_emplace(name, Float{default_value}).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
-  }
-}
-
-void ArgumentParser::AddFloat(const std::string &name, const std::vector<float> &default_value) {
-  if (!arguments_.try_emplace(name, Float{default_value}).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
-  }
-}
-
-void ArgumentParser::AddFloat(const std::string &name, const bool required) {
-  if (!arguments_.try_emplace(name, Float{}).second) {
-    throw std::runtime_error("Duplicate argument: " + name);
-  }
-
-  if (required) {
-    required_.emplace(name);
-  }
-}
-
-ArgumentParser::Arguments ArgumentParser::Parse(const int argc, const char **argv) const {
-  Arguments arguments;
-
-  for (const auto &[name, value] : arguments_) {
-    std::visit(FillDefault(arguments, name), value);
-  }
-
-  std::unordered_map<std::string, ArgumentDefinition>::const_iterator iter;
+  std::unordered_map<std::string, std::unique_ptr<Argument>>::const_iterator iter;
   ArgumentIterator argument_iterator(argc, argv);
 
   while (argument_iterator.HasNext()) {
@@ -114,119 +33,36 @@ ArgumentParser::Arguments ArgumentParser::Parse(const int argc, const char **arg
 
     if (0 == argument.find("--")) {
       const std::string name = argument.substr(2);
-      iter = arguments_.find(std::string{name});
+      iter = arguments_.find(name);
 
       if (arguments_.end() == iter) {
         throw std::runtime_error("Unknown command line argument: " + name);
       }
 
-      std::visit(ParseArgument(arguments, argument_iterator, name), iter->second);
+      argument_values[name] = iter->second->Parse(argument_iterator);
     } else {
       throw std::runtime_error("Expected argument with --");
     }
   }
 
-  for (const std::string &argument_name : required_) {
-    if (arguments.end() == arguments.find(argument_name)) {
-      throw std::runtime_error("Required argument missing: " + argument_name);
+  for (const auto &[name, argument] : arguments_) {
+    if (argument->required() && !argument_values.contains(name)) {
+      throw std::runtime_error("Required argument missing: " + name);
     }
   }
 
-  return arguments;
+  return argument_values;
 }
 
-const std::string &ArgumentParser::help() const {
-  return help_;
-}
+std::string ArgumentParser::GetHelp() const {
+  std::ostringstream oss;
+  oss << help_ << 'n';
 
-ArgumentParser::FillDefault::FillDefault(Arguments &arguments, const std::string &name)
-    : arguments(arguments), name(name) {}
-
-void ArgumentParser::FillDefault::operator()(const Float &argument) {
-  if (argument.has_default) {
-    if (1 == argument.quantity) {
-      arguments.try_emplace(name, argument.default_value.front());
-    } else {
-      arguments.try_emplace(name, argument.default_value);
-    }
-  }
-}
-
-void ArgumentParser::FillDefault::operator()(const Uint32 &argument) {
-  if (argument.has_default) {
-    arguments.try_emplace(name, argument.default_value);
-  }
-}
-
-void ArgumentParser::FillDefault::operator()(const ArgumentParser::Choice &argument) {
-  if (!argument.default_value.empty()) {
-    arguments.try_emplace(name, argument.default_value);
-  }
-}
-
-void ArgumentParser::FillDefault::operator()(const std::filesystem::path &argument) {
-  if (!argument.empty()) {
-    arguments.try_emplace(name, argument);
-  }
-}
-
-void ArgumentParser::FillDefault::operator()(const std::string &argument) {
-  if (!argument.empty()) {
-    arguments.try_emplace(name, argument);
-  }
-}
-
-ArgumentParser::ParseArgument::ParseArgument(
-    ArgumentParser::Arguments &arguments,
-    ArgumentIterator &argument_iterator,
-    const std::string &name)
-    : arguments(arguments), name(name), argument_iterator(argument_iterator) {}
-
-void ArgumentParser::ParseArgument::operator()(const ArgumentParser::Float &argument) {
-  if (1 == argument.quantity) {
-    arguments.try_emplace(name, FromString<float>(argument_iterator.Next()));
-
-    return;
+  for (const auto &[name, argument] : arguments_) {
+    oss << name << ": " << argument->description() << '\n';
   }
 
-  std::vector<float> values(argument.quantity);
-
-  for (std::uint32_t i = 0; i < argument.quantity; ++i) {
-    values[i] = FromString<float>(argument_iterator.Next());
-  }
-
-  arguments.try_emplace(name, std::move(values));
+  return oss.str();
 }
 
-void ArgumentParser::ParseArgument::operator()(const ArgumentParser::Uint32 &) {
-  arguments.try_emplace(name, FromString<std::uint32_t>(argument_iterator.Next()));
-}
-
-void ArgumentParser::ParseArgument::operator()(const ArgumentParser::Choice &) {
-  arguments.try_emplace(name, argument_iterator.Next());
-}
-
-void ArgumentParser::ParseArgument::operator()(const std::filesystem::path &) {
-  arguments.try_emplace(name, std::filesystem::path{argument_iterator.Next()});
-}
-
-void ArgumentParser::ParseArgument::operator()(const std::string &) {
-  arguments.try_emplace(name, argument_iterator.Next());
-}
-
-ArgumentParser::ArgumentIterator::ArgumentIterator(const int argc, const char **argv)
-    : argc_(argc), argv_(argv) {}
-
-bool ArgumentParser::ArgumentIterator::HasNext() const {
-  return index_ < argc_;
-}
-
-std::string ArgumentParser::ArgumentIterator::Next() {
-  if (index_ >= argc_) {
-    throw Exception("Expected argument");
-  }
-
-  return argv_[index_++];
-}
-
-} // namespace rigel::utilities
+} // namespace rigel::argument_parser

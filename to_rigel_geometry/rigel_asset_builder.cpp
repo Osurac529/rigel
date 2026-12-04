@@ -15,18 +15,60 @@ int main(int argc, const char **argv) {
     const std::string OCCLUSION_TEXTURE = "occlusion";
     const std::string EMISSIVE_TEXTURE = "emissive";
 
-    utilities::ArgumentParser argument_parser("Convert mesh formats into Rigel mesh format.");
+    argument_parser::ArgumentParser argument_parser("Convert mesh formats into Rigel mesh format.");
 
-    argument_parser.AddPath(INPUT_MESH, true);
-    argument_parser.AddPath(OUTPUT_MESH, true);
-    argument_parser.AddPath(ALBEDO_TEXTURE);
-    argument_parser.AddFloat(ALBEDO_COLOR, std::uint32_t{4});
-    argument_parser.AddPath(NORMAL_TEXTURE);
-    argument_parser.AddPath(ROUGHNESS_METALLIC_TEXTURE);
-    argument_parser.AddPath(OCCLUSION_TEXTURE);
-    argument_parser.AddPath(EMISSIVE_TEXTURE);
+    argument_parser.Add(
+        argument_parser::PathArgumentBuilder()
+            .SetName(INPUT_MESH)
+            .SetDescription("Path to input mesh.")
+            .SetRequired(true)
+            .Build());
 
-    utilities::ArgumentParser::Arguments arguments = argument_parser.Parse(argc, argv);
+    argument_parser.Add(
+        argument_parser::PathArgumentBuilder()
+            .SetName(OUTPUT_MESH)
+            .SetDescription("Path to output asset.")
+            .SetRequired(true)
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::PathArgumentBuilder()
+            .SetName(ALBEDO_TEXTURE)
+            .SetDescription("Path to albedo image.")
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::FloatArgumentBuilder()
+            .SetName(ALBEDO_COLOR)
+            .SetDescription("Set the albedo by color instead of an image.")
+            .SetQuantity(4)
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::PathArgumentBuilder()
+            .SetName(NORMAL_TEXTURE)
+            .SetDescription("Path to normal image.")
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::PathArgumentBuilder()
+            .SetName(ROUGHNESS_METALLIC_TEXTURE)
+            .SetDescription("Path to roughness/metallic image.")
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::PathArgumentBuilder()
+            .SetName(OCCLUSION_TEXTURE)
+            .SetDescription("Path to occlusion image.")
+            .Build());
+
+    argument_parser.Add(
+        argument_parser::PathArgumentBuilder()
+            .SetName(EMISSIVE_TEXTURE)
+            .SetDescription("Path to emissive image.")
+            .Build());
+
+    argument_parser::ArgumentParser::ArgumentValues arguments = argument_parser.Parse(argc, argv);
 
     geometry::Geometry geometry =
         geometry::GeometryImporter::Import(std::get<std::filesystem::path>(arguments[INPUT_MESH]));

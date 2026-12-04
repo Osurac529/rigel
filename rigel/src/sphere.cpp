@@ -1,4 +1,4 @@
-#include "rigel/boundingvolume/sphere.hpp"
+#include "rigel/bounding_volume/sphere.hpp"
 
 #include <algorithm>
 

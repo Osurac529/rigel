@@ -2,7 +2,7 @@
 
 #include <fstream>
 
-#include "rigel/boundingvolume/sphere.hpp"
+#include "rigel/bounding_volume/sphere.hpp"
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 #include "rigel/graphics/index_buffer_builder.hpp"
