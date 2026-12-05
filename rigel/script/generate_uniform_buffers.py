@@ -38,7 +38,7 @@ DATA_TYPES = {
     "vec4u": DataTypeSizeAligment(16, 16),
     "vec4f": DataTypeSizeAligment(16, 16),
     "mat2x2f": DataTypeSizeAligment(16, 8),
-    "mat3x3f": DataTypeSizeAligment(54, 16),
+    "mat3x3f": DataTypeSizeAligment(48, 16),
     "mat4x4f": DataTypeSizeAligment(64, 16),
 }
 
@@ -196,12 +196,35 @@ def generate_uniform_buffer(
                 source_stream.write(
                     f"\nvoid {uniform.name}::{field.name}(webgpu::Queue& queue, const math::{field.type}& value) {{\n"
                 )
-                source_stream.write(
-                    f"  queue.WriteBuffer(buffer_, value.data(), sizeof(value), {structure.get_offset(field.name)});\n"
-                )
+
+                if "mat3x3f" == field.type:
+                    offset = structure.get_offset(field.name)
+
+                    source_stream.write(
+                        f"  queue.WriteBuffer(buffer_, value.data(), 12, {offset});\n"
+                    )
+
+                    offset += 16
+
+                    source_stream.write(
+                        f"  queue.WriteBuffer(buffer_, value.data() + 3, 12, {offset});\n"
+                    )
+
+                    offset += 16
+
+                    source_stream.write(
+                        f"  queue.WriteBuffer(buffer_, value.data() + 6, 12, {offset});\n"
+                    )
+                else:
+                    source_stream.write(
+                        f"  queue.WriteBuffer(buffer_, value.data(), sizeof(value), {structure.get_offset(field.name)});\n"
+                    )
+
                 source_stream.write("}\n")
-        
-        header_stream.write("\n  const webgpu::Buffer &buffer() const { return buffer_; }\n")
+
+        header_stream.write(
+            "\n  const webgpu::Buffer &buffer() const { return buffer_; }\n"
+        )
         header_stream.write("private:\n")
         header_stream.write("  webgpu::Buffer buffer_;\n")
         header_stream.write("};\n")

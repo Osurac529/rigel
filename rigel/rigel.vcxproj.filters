@@ -222,6 +222,9 @@
     <ClInclude Include="include\rigel\geometry\texture_coordinate_vertical_flip_operator.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\rigel\graphics\light_renderer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\application.cpp">
@@ -359,6 +362,9 @@
     <ClCompile Include="src\texture_coordinate_vertical_flip_operator.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\light_renderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" />
@@ -369,5 +375,8 @@
     <None Include="script\to_rigel_mesh.py" />
     <None Include="script\to_rigel_material.py" />
     <None Include="include\rigel\geometry\README.md" />
+    <None Include="shaders\blit.wgsl" />
+    <None Include="shaders\deferred_shader.wgsl" />
+    <None Include="shaders\lighting.wgsl" />
   </ItemGroup>
 </Project>

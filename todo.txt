@@ -18,6 +18,20 @@
 https://learnopengl.com/PBR/Lighting
 
 Normal.z = sqrt(1.0f - Normal.x 2 - Normal.y 2)
+https://vec3f.github.io/2014/09/24/deferred-shading-part-2/
+float dynamic_radius_for_point_light(const Light& light)
+{
+    // Finds the optimal radius for a point light, allowing the maximum
+    // channel of the light color to drop below 1/256 right at the edge
+
+    const float maxChannel = Mathf::Max(Mathf::Max(light.DiffuseColor.x, light.DiffuseColor.y), light.DiffuseColor.z);
+    const float c = light.ConstantAttenuation;
+    const float l = light.LinearAttenuation;
+    const float e = light.QuadraticAttenuation;
+    const float i = light.Intensity;
+
+    return (-l + Mathf::Sqrt(l * l - 4 * e * (c - 256 * maxChannel * i))) / (2 * e);
+}
 
 // C++ Reference Implementation
 struct Vertex {

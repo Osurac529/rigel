@@ -3,6 +3,7 @@
 #include <fstream>
 
 #include "webgpu/device.hpp"
+#include "webgpu/exception.hpp"
 
 namespace webgpu {
 
@@ -21,14 +22,18 @@ WGPUShaderModule CreateFromCode(const Device &device, std::string_view code) {
 }
 
 WGPUShaderModule CreateFromPath(const Device &device, const std::filesystem::path &path) {
-  std::ifstream stream(path);
-  stream.exceptions(std::ifstream::failbit | std::ifstream::eofbit | std::ifstream::badbit);
+  try {
+    std::ifstream stream(path);
+    stream.exceptions(std::ifstream::failbit | std::ifstream::eofbit | std::ifstream::badbit);
 
-  std::stringstream buffer;
-  buffer << stream.rdbuf();
-  const auto contents = buffer.str();
+    std::stringstream buffer;
+    buffer << stream.rdbuf();
+    const auto contents = buffer.str();
 
-  return CreateFromCode(device, contents);
+    return CreateFromCode(device, contents);
+  } catch (const std::ifstream::failure &exception) {
+    throw Exception("Failed to read: " + path.generic_string() + " error: " + exception.what());
+  }
 }
 
 } // namespace

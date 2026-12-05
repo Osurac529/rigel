@@ -175,8 +175,20 @@ const webgpu::BindGroupLayout &DeferredRenderer::per_draw_bind_group_layout() co
   return per_draw_bind_group_layout_;
 }
 
+const webgpu::TextureView &DeferredRenderer::GetWorldPositionView() const {
+  return render_targets_.color_targets()[0].view();
+}
+
+const webgpu::TextureView &DeferredRenderer::GetNormalView() const {
+  return render_targets_.color_targets()[1].view();
+}
+
 const webgpu::TextureView &DeferredRenderer::GetAlbedoView() const {
   return render_targets_.color_targets()[2].view();
+}
+
+const webgpu::TextureView &DeferredRenderer::GetRoughnessMetallicView() const {
+  return render_targets_.color_targets()[3].view();
 }
 
 } // namespace rigel::graphics

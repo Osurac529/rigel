@@ -35,6 +35,7 @@
 #include "rigel/graphics/deferred_renderer.hpp"
 #include "rigel/graphics/depth_stencil_render_target.hpp"
 #include "rigel/graphics/index_buffer_builder.hpp"
+#include "rigel/graphics/light_renderer.hpp"
 #include "rigel/graphics/material.hpp"
 #include "rigel/graphics/render_targets.hpp"
 #include "rigel/graphics/texture2d.hpp"

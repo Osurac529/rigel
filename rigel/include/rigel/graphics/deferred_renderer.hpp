@@ -29,8 +29,13 @@ public:
 
   [[nodiscard]] const webgpu::BindGroupLayout &per_draw_bind_group_layout() const;
 
-  // todo: remove this when lighting pass is added
+  [[nodiscard]] const webgpu::TextureView &GetWorldPositionView() const;
+
+  [[nodiscard]] const webgpu::TextureView &GetNormalView() const;
+
   [[nodiscard]] const webgpu::TextureView &GetAlbedoView() const;
+
+  [[nodiscard]] const webgpu::TextureView &GetRoughnessMetallicView() const;
 
 private:
   void UpdateRenderPassEncoderBuilder();

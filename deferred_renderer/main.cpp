@@ -23,21 +23,8 @@ int main() {
     asset::Asset asteroid_asset =
         asset::AssetImporter::Import("c:\\Users\\miker\\to_rigel_mesh\\asteroid.rm", device);
 
-    // ply::PlyStream ply_stream(ply::Topology::LINE);
-
-    // mesh.VisitAttribute(
-    //     geometry::TANGENT_ATTRIBUTE,
-    //     [&ply_stream, &mesh](const std::uint32_t index, const math::vec4f &tangent) {
-    //       const auto position = mesh.Get<math::vec3f>(geometry::POSITION_ATTRIBUTE, index);
-
-    //      ply_stream << ply_stream.current_index();
-    //      ply_stream << position;
-
-    //      ply_stream << ply_stream.current_index();
-    //      ply_stream << (position + math::vec3f(tangent));
-    //    });
-
-    // ply_stream.Save("tangents.ply");
+    std::cout << asteroid_asset.sphere.center() << " " << asteroid_asset.sphere.radius()
+              << std::endl;
 
     float time = 0;
     const std::uint32_t render_scale = 1;
@@ -45,6 +32,10 @@ int main() {
         device, {asteroid_asset.vertex_buffer.layout},
         application.window().GetWidth() / render_scale,
         application.window().GetHeight() / render_scale);
+
+    graphics::LightRenderer light_renderer(
+        device, application.window().GetWidth() / render_scale,
+        application.window().GetHeight() / render_scale, WGPUTextureFormat_RGBA8Unorm);
 
     graphics::BlitRenderer blit_renderer(device, application.GetCurrentTexture().GetFormat());
 
@@ -60,23 +51,26 @@ int main() {
             .SetLayout(deferred_renderer.per_draw_bind_group_layout())
             .Build(device);
 
-    application.SetOnResize(
-        [&device, &deferred_renderer](const std::uint32_t width, const std::uint32_t height) {
-          deferred_renderer.Resize(device, width / render_scale, height / render_scale);
-        });
+    application.SetOnResize([&device, &deferred_renderer, &light_renderer](
+                                const std::uint32_t width, const std::uint32_t height) {
+      deferred_renderer.Resize(device, width / render_scale, height / render_scale);
+      light_renderer.Resize(device, width / render_scale, height / render_scale);
+    });
 
     const float vertical_field_of_view = math::ToRadians(60.0f);
     float angle = 0;
     std::uint32_t frame_count = 0;
     auto last_time = std::chrono::steady_clock::now();
+    std::cout << -asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)
+              << std::endl;
 
     while (application.IsRunning()) {
       ++time;
-      angle += 0.01f;
+      angle += 0.005f;
 
       const math::mat4x4 world_to_camera(
           math::vec3f(
-              0, 0, asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)),
+              0, 0, -asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)),
           math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
 
       const math::mat4x4f camera_to_projection(
@@ -119,13 +113,16 @@ int main() {
       render_pass.DrawIndexed(asteroid_asset.index_count, 1, 0, 0, 0);
       render_pass.End();
 
-      // todo: lighting pass
+      // lighting pass
+      light_renderer.Light(
+          deferred_renderer.GetWorldPositionView(), deferred_renderer.GetAlbedoView(),
+          deferred_renderer.GetNormalView(), deferred_renderer.GetRoughnessMetallicView(), device,
+          command_encoder);
 
       // blit to output
       const webgpu::Texture texture = application.GetCurrentTexture();
       blit_renderer.Blit(
-          TextureViewBuilder().Build(texture), deferred_renderer.GetAlbedoView(), device,
-          command_encoder);
+          TextureViewBuilder().Build(texture), light_renderer.GetView(), device, command_encoder);
 
       webgpu::CommandBuffer command_buffer = command_encoder.Finish();
 

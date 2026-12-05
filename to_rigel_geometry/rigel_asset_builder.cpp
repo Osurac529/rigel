@@ -292,6 +292,42 @@ int main(int argc, const char **argv) {
       }
 
       geometry.Validate();
+
+      {
+        ply::PlyStream ply_stream(ply::Topology::LINE);
+
+        geometry.VisitAttribute(
+            geometry::TANGENT_ATTRIBUTE,
+            [&ply_stream, &geometry](const std::uint32_t index, const math::vec4f &tangent) {
+              const auto position = geometry.Get<math::vec3f>(geometry::POSITION_ATTRIBUTE, index);
+
+              ply_stream << ply_stream.current_index();
+              ply_stream << position;
+
+              ply_stream << ply_stream.current_index();
+              ply_stream << (position + math::vec3f(tangent));
+            });
+
+        ply_stream.Save("tangents.ply");
+      }
+
+      {
+        ply::PlyStream ply_stream(ply::Topology::LINE);
+
+        geometry.VisitAttribute(
+            geometry::NORMAL_ATTRIBUTE,
+            [&ply_stream, &geometry](const std::uint32_t index, const math::vec3f &normal) {
+              const auto position = geometry.Get<math::vec3f>(geometry::POSITION_ATTRIBUTE, index);
+
+              ply_stream << ply_stream.current_index();
+              ply_stream << position;
+
+              ply_stream << ply_stream.current_index();
+              ply_stream << (position + (normal * 0.1f));
+            });
+
+        ply_stream.Save("normals.ply");
+      }
     });
 
     graphics::MaterialBuilder material_builder;

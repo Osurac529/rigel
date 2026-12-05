@@ -150,11 +150,11 @@ public:
   }
 
   friend vec4 operator*(const T &lhs, const vec4 &rhs) {
-    return vec4(lhs * rhs.x_, lhs * rhs.y_, lhs + rhs.z_, lhs + rhs.w_);
+    return vec4(lhs * rhs.x_, lhs * rhs.y_, lhs * rhs.z_, lhs * rhs.w_);
   }
 
   friend vec4 operator*(const vec4 &lhs, const T &rhs) {
-    return vec4(lhs.x_ * rhs, lhs.y_ * rhs, lhs.z_ + rhs, lhs.w_ + rhs);
+    return vec4(lhs.x_ * rhs, lhs.y_ * rhs, lhs.z_ * rhs, lhs.w_ * rhs);
   }
 
   friend vec4 operator/(const vec4 &lhs, const vec4 &rhs) {

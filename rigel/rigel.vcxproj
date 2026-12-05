@@ -43,6 +43,7 @@
     <ClInclude Include="include\rigel\graphics\deferred_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\depth_stencil_render_target.hpp" />
     <ClInclude Include="include\rigel\graphics\index_buffer_builder.hpp" />
+    <ClInclude Include="include\rigel\graphics\light_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\material.hpp" />
     <ClInclude Include="include\rigel\graphics\render_targets.hpp" />
     <ClInclude Include="include\rigel\graphics\texture2d.hpp" />
@@ -95,6 +96,7 @@
     <ClCompile Include="src\geometry_exporter.cpp" />
     <ClCompile Include="src\geometry_importer.cpp" />
     <ClCompile Include="src\image_importer.cpp" />
+    <ClCompile Include="src\light_renderer.cpp" />
     <ClCompile Include="src\obj_importer.cpp" />
     <ClCompile Include="src\path_argument.cpp" />
     <ClCompile Include="src\pipeline.cpp" />
@@ -142,6 +144,9 @@
     <None Include="script\to_rigel_material.py" />
     <None Include="script\to_rigel_mesh.py" />
     <None Include="script\wgsl_tokenizer.py" />
+    <None Include="shaders\blit.wgsl" />
+    <None Include="shaders\deferred_shader.wgsl" />
+    <None Include="shaders\lighting.wgsl" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

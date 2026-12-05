@@ -137,11 +137,11 @@ public:
   }
 
   friend vec3 operator*(const T &lhs, const vec3 &rhs) {
-    return vec3(lhs * rhs.x_, lhs * rhs.y_, lhs + rhs.z_);
+    return vec3(lhs * rhs.x_, lhs * rhs.y_, lhs * rhs.z_);
   }
 
   friend vec3 operator*(const vec3 &lhs, const T &rhs) {
-    return vec3(lhs.x_ * rhs, lhs.y_ * rhs, lhs.z_ + rhs);
+    return vec3(lhs.x_ * rhs, lhs.y_ * rhs, lhs.z_ * rhs);
   }
 
   friend vec3 operator/(const vec3 &lhs, const vec3 &rhs) {
