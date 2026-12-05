@@ -43,6 +43,8 @@ public:
 
   const T *data() const { return &x_; }
 
+  T *data() { return &x_; }
+
   std::size_t size() const { return 3; }
 
   std::size_t BytesSize() const { return size() * sizeof(T); }

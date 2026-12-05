@@ -10,7 +10,7 @@ class Geometry;
 
 }
 
-namespace boundingvolume {
+namespace bounding_volume {
 
 class Sphere {
 public:
@@ -20,15 +20,15 @@ public:
 
   [[nodiscard]] bool Intersects(const Sphere &sphere) const;
 
-   [[nodiscard]] const math::vec3f &center() const;
+  [[nodiscard]] const math::vec3f &center() const;
 
-   [[nodiscard]] float radius() const;
+  [[nodiscard]] float radius() const;
 
 public:
   math::vec3f center_;
   float radius_ = 0;
 };
 
-} // namespace boundingvolume
+} // namespace bounding_volume
 
 } // namespace rigel

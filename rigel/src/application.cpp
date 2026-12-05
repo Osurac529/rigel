@@ -235,6 +235,10 @@ bool Application::IsRunning() const {
   return !done_;
 }
 
+void Application::Stop() {
+  done_ = true;
+}
+
 webgpu::Texture Application::GetCurrentTexture() {
   auto surface_texture = surface_.GetCurrentTexture();
 

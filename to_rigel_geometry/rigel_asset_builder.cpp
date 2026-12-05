@@ -282,8 +282,10 @@ int main(int argc, const char **argv) {
       geometry.Validate();
 
       geometry::Pipeline pipeline;
+
       pipeline.Register(std::make_unique<geometry::ComputeTangentsOperator>());
       pipeline.Register(std::make_unique<geometry::InvertHandednessOperator>());
+      pipeline.Register(std::make_unique<geometry::TextureCoordinateVerticalFlipOperator>());
 
       if (!pipeline.Run(geometry)) {
         throw Exception("Pipeline failed to run.");
@@ -340,7 +342,7 @@ int main(int argc, const char **argv) {
     arguments.Run(
         OUTPUT_MESH,
         [&geometry, &material_builder](const argument_parser::ArgumentValue &argument_value) {
-          geometry::GeometryExporter::Export(
+          asset::AssetExporter::Export(
               std::get<std::filesystem::path>(argument_value), geometry, material_builder.Build());
         });
   } catch (const std::exception &exception) {

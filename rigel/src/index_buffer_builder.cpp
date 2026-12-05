@@ -25,6 +25,8 @@ class Serializer {
 public:
   explicit Serializer(std::byte *data_ptr) : data_ptr_(data_ptr) {}
 
+  void operator()(std::monostate) {}
+
   void operator()(const std::vector<std::uint16_t> &indices) {
     std::memcpy(data_ptr_, indices.data(), indices.size() * sizeof(std::uint16_t));
   }
@@ -40,6 +42,8 @@ private:
 class FormatMapper {
 public:
   explicit FormatMapper(WGPUIndexFormat &format) : format_(format) {}
+
+  void operator()(std::monostate) {}
 
   void operator()(const std::vector<std::uint16_t> &) { format_ = WGPUIndexFormat_Uint16; }
 
@@ -69,7 +73,19 @@ IndexBufferBuilder &IndexBufferBuilder::Add(const geometry::Geometry &mesh) {
   return *this;
 }
 
-IndexBuffer IndexBufferBuilder::Build(webgpu::Device &device) {
+IndexBufferBuilder &IndexBufferBuilder::SetBuffer(std::vector<std::byte> &&buffer) {
+  *buffer_ = std::move(buffer);
+
+  return *this;
+}
+
+IndexBufferBuilder &IndexBufferBuilder::SetFormat(WGPUIndexFormat format) {
+  format_ = format;
+
+  return *this;
+}
+
+IndexBuffer IndexBufferBuilder::Build(const webgpu::Device &device) {
   if (buffer_->empty()) {
     throw Exception("Index buffer is empty.");
   }

@@ -34,12 +34,6 @@ public:
 
   BinaryOutputStream &Write(const float value);
 
-  template <typename T> BinaryOutputStream &Write(const math::vec3<T> &value) {
-    stream_.write(reinterpret_cast<const char *>(value.data()), value.BytesSize());
-
-    return *this;
-  }
-
   BinaryOutputStream &Write(const std::string &value);
 
   BinaryOutputStream &Write(const std::vector<std::byte> &value);

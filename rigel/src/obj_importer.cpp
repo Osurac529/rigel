@@ -124,9 +124,9 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
         }
 
         for (std::size_t i = 0; i < vertices.size() - 2; ++i) {
+          builder.Add(vertices[0]);
           builder.Add(vertices[i + 1]);
           builder.Add(vertices[i + 2]);
-          builder.Add(vertices[0]);
         }
       }
 

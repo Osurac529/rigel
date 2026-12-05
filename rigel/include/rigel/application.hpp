@@ -36,6 +36,8 @@ public:
 
   [[nodiscard]] bool IsRunning() const;
 
+  void Stop();
+
   void PollEvents(std::function<void(int key, float mouse_x, float mouse_y)> input_handler = {});
 
   [[nodiscard]] webgpu::Texture GetCurrentTexture();

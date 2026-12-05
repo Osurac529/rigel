@@ -6,39 +6,26 @@
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 #include "rigel/graphics/index_buffer_builder.hpp"
+#include "rigel/graphics/material.hpp"
 #include "rigel/graphics/vertex_buffer_builder.hpp"
 #include "rigel/utilities/binary_output_stream.hpp"
-#include "rigel/utilities/byte_suffix.hpp"
+#include "rm_common.hpp"
 
-using rigel::utilities::operator""_b;
-
-namespace rigel::geometry {
+namespace rigel::rm {
 
 namespace {
 
-enum class ChunkType : std::uint16_t {
-  VERTEX_BUFFER = 1,
-  VERTEX_BUFFER_LAYOUT = 2,
-  INDEX_BUFFER = 3,
-  SPHERE_BOUNDING_VOLUME = 4,
-  AABB_BOUNDING_VOLUME = 5,
-  OBB_BOUNDING_VOLUME = 6,
-  MATERIAL = 7,
-};
-
-enum class TextureSource : std::uint32_t { NONE = 1, EMBEDDED = 2, FILE = 3 };
-
-[[nodiscard]] WGPUPrimitiveTopology ToToplogy(const Topology topology) {
+[[nodiscard]] WGPUPrimitiveTopology ToToplogy(const geometry::Topology topology) {
   switch (topology) {
-  case Topology::LINE_LIST:
+  case geometry::Topology::LINE_LIST:
     return WGPUPrimitiveTopology_LineList;
-  case Topology::LINE_STRIP:
+  case geometry::Topology::LINE_STRIP:
     return WGPUPrimitiveTopology_LineStrip;
-  case Topology::POINT_LIST:
+  case geometry::Topology::POINT_LIST:
     return WGPUPrimitiveTopology_PointList;
-  case Topology::TRIANGLE_LIST:
+  case geometry::Topology::TRIANGLE_LIST:
     return WGPUPrimitiveTopology_TriangleList;
-  case Topology::TRIANGLE_STRIP:
+  case geometry::Topology::TRIANGLE_STRIP:
     return WGPUPrimitiveTopology_TriangleStrip;
   }
 
@@ -54,21 +41,22 @@ void WriteChunk(
   stream.Write(version);
 
   std::uint64_t chunk_size = 0;
-  stream.Write(chunk_size);
   const std::ofstream::pos_type chunk_size_position = stream.stream().tellp();
+  stream.Write(chunk_size);
 
   function(stream);
 
-  chunk_size = stream.stream().tellp() - chunk_size_position;
+  const std::ofstream::pos_type current_position = stream.stream().tellp();
+  chunk_size = current_position - chunk_size_position - sizeof(chunk_size);
   stream.stream().seekp(chunk_size_position);
   stream.Write(chunk_size);
-  stream.stream().seekp(0, std::ofstream::end);
+  stream.stream().seekp(current_position);
 }
 
 void WriteVertexBufferChunk(
     utilities::BinaryOutputStream &stream,
     const graphics::CPUVertexBuffer &vertex_buffer,
-    const Topology topology) {
+    const geometry::Topology topology) {
   WriteChunk(
       stream, ChunkType::VERTEX_BUFFER, 1,
       [&vertex_buffer, topology](utilities::BinaryOutputStream &stream) {
@@ -99,7 +87,7 @@ void WriteVertexBufferLayoutChunk(
 
 void WriteVertexBufferAndLayoutChunks(
     utilities::BinaryOutputStream &stream,
-    const Geometry &geometry) {
+    const geometry::Geometry &geometry) {
   graphics::CPUVertexBuffer vertex_buffer = graphics::VertexBufferBuilder().Add(geometry).Build();
 
   WriteVertexBufferChunk(stream, vertex_buffer, geometry.topology());
@@ -107,7 +95,9 @@ void WriteVertexBufferAndLayoutChunks(
   WriteVertexBufferLayoutChunk(stream, vertex_buffer);
 }
 
-void WriteIndexBufferChunk(utilities::BinaryOutputStream &stream, const Geometry &geometry) {
+void WriteIndexBufferChunk(
+    utilities::BinaryOutputStream &stream,
+    const geometry::Geometry &geometry) {
   if (!geometry.HasIndices()) {
     return;
   }
@@ -125,12 +115,14 @@ void WriteIndexBufferChunk(utilities::BinaryOutputStream &stream, const Geometry
 
 void WriteSphereBoundingVolumeChunk(
     utilities::BinaryOutputStream &stream,
-    const Geometry &geometry) {
+    const geometry::Geometry &geometry) {
   WriteChunk(
       stream, ChunkType::SPHERE_BOUNDING_VOLUME, 1,
       [&geometry](utilities::BinaryOutputStream &stream) {
-        const boundingvolume::Sphere sphere(geometry);
-        stream.Write(sphere.center());
+        const bounding_volume::Sphere sphere(geometry);
+        stream.Write(
+            reinterpret_cast<const std::byte *>(sphere.center().data()),
+            sphere.center().BytesSize());
         stream.Write(sphere.radius());
       });
 }
@@ -174,21 +166,21 @@ void WriteMaterial(utilities::BinaryOutputStream &stream, const graphics::CPUMat
   });
 }
 
+void WriteEnd(utilities::BinaryOutputStream &stream) {
+  WriteChunk(stream, ChunkType::END, 1, [](utilities::BinaryOutputStream &) {});
+}
+
 } // namespace
 
 void ExportRigelMesh(
     const std::filesystem::path &path,
-    const Geometry &geometry,
+    const geometry::Geometry &geometry,
     const graphics::CPUMaterial &material) {
   try {
     utilities::BinaryOutputStream stream(path);
 
-    const std::array UUID = {0x81_b, 0x87_b, 0xd9_b, 0x67_b, 0x24_b, 0x86_b, 0x49_b, 0xec_b,
-                             0xb8_b, 0x23_b, 0x80_b, 0x32_b, 0x8e_b, 0x9c_b, 0x9c_b, 0xb0_b};
-
     stream.stream().write(reinterpret_cast<const char *>(UUID.data()), UUID.size());
 
-    const std::uint16_t VERSION = 1;
     stream.Write(VERSION);
 
     WriteVertexBufferAndLayoutChunks(stream, geometry);
@@ -198,9 +190,11 @@ void ExportRigelMesh(
     WriteSphereBoundingVolumeChunk(stream, geometry);
 
     WriteMaterial(stream, material);
+
+    WriteEnd(stream);
   } catch (const std::ofstream::failure &failure) {
     throw Exception("Failed to write: " + path.generic_string() + " :" + failure.what());
   }
 }
 
-} // namespace rigel::geometry
+} // namespace rigel::rm

@@ -5,7 +5,7 @@
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 
-namespace rigel::boundingvolume {
+namespace rigel::bounding_volume {
 
 Sphere::Sphere(const math::vec3f &center, const float radius) : center_(center), radius_(radius) {}
 
@@ -41,4 +41,4 @@ float Sphere::radius() const {
   return radius_;
 }
 
-} // namespace rigel::boundingvolume
+} // namespace rigel::bounding_volume

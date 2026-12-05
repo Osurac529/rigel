@@ -6,26 +6,30 @@
 namespace rigel::graphics {
 
 Material::Material(
-    const webgpu::Device &device,
-    const webgpu::BindGroupLayout &bind_group_layout,
     const webgpu::TextureView &albedo,
     const webgpu::TextureView &normal,
     const webgpu::TextureView &roughness_metallic)
-    : bind_group_(
-          webgpu::BindGroupBuilder()
-              .AddBinding(webgpu::BindingBuilder().SetBinding(0).SetTextureView(albedo).Build())
-              .AddBinding(webgpu::BindingBuilder().SetBinding(1).SetTextureView(normal).Build())
-              .AddBinding(
-                  webgpu::BindingBuilder().SetBinding(2).SetTextureView(roughness_metallic).Build())
-              .AddBinding(
-                  webgpu::BindingBuilder()
-                      .SetBinding(3)
-                      .SetSampler(webgpu::SamplerBuilder().Build(device))
-                      .Build())
-              .SetLayout(bind_group_layout)
-              .Build(device)) {}
+    : albedo_(albedo), normal_(normal), roughness_metallic_(roughness_metallic) {}
 
-const webgpu::BindGroup &Material::bind_group() const {
+const webgpu::BindGroup &Material::bind_group(
+    const webgpu::BindGroupLayout &bind_group_layout,
+    const webgpu::Device &device) {
+  if (!bind_group_) {
+    bind_group_ =
+        webgpu::BindGroupBuilder()
+            .AddBinding(webgpu::BindingBuilder().SetBinding(0).SetTextureView(albedo_).Build())
+            .AddBinding(webgpu::BindingBuilder().SetBinding(1).SetTextureView(normal_).Build())
+            .AddBinding(
+                webgpu::BindingBuilder().SetBinding(2).SetTextureView(roughness_metallic_).Build())
+            .AddBinding(
+                webgpu::BindingBuilder()
+                    .SetBinding(3)
+                    .SetSampler(webgpu::SamplerBuilder().Build(device))
+                    .Build())
+            .SetLayout(bind_group_layout)
+            .Build(device);
+  }
+
   return bind_group_;
 }
 
@@ -124,13 +128,6 @@ MaterialBuilder &MaterialBuilder::SetOcclusion(const float occlusion) {
   return *this;
 }
 
-MaterialBuilder &
-MaterialBuilder::SetBindGroupLayout(const webgpu::BindGroupLayout &bind_group_layout) {
-  bind_group_layout_ = bind_group_layout;
-
-  return *this;
-}
-
 Material MaterialBuilder::Build(const webgpu::Device &device) const {
   auto albedo_view =
       Texture2DBuilder().SetUsage(WGPUTextureUsage_TextureBinding).Build(device, albedo_).View();
@@ -141,7 +138,7 @@ Material MaterialBuilder::Build(const webgpu::Device &device) const {
                                      .Build(device, roughness_metallic_)
                                      .View();
 
-  return Material(device, bind_group_layout_, albedo_view, normal_view, roughness_metallic_view);
+  return Material{albedo_view, normal_view, roughness_metallic_view};
 }
 
 CPUMaterial MaterialBuilder::Build() {

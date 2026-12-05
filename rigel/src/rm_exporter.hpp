@@ -2,15 +2,26 @@
 
 #include <filesystem>
 
-#include "rigel/graphics/material.hpp"
+namespace rigel {
 
-namespace rigel::geometry {
+namespace geometry {
 
 class Geometry;
 
+}
+
+namespace graphics {
+
+class CPUMaterial;
+
+}
+
+namespace rm {
 void ExportRigelMesh(
     const std::filesystem::path &path,
-    const Geometry &geometry,
+    const geometry::Geometry &geometry,
     const graphics::CPUMaterial &material);
 
-} // namespace rigel::geometry
+} // namespace rm
+
+} // namespace rigel

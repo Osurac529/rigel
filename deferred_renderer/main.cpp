@@ -20,61 +20,35 @@ int main() {
     Device &device = application.device();
     Queue queue = device.GetQueue();
 
-    geometry::Geometry loaded_mesh =
-        geometry::GeometryImporter::Import("C:\\Users\\miker\\Downloads\\Rocky_Asteroid_5.obj");
+    asset::Asset asteroid_asset =
+        asset::AssetImporter::Import("c:\\Users\\miker\\to_rigel_mesh\\asteroid.rm", device);
 
-    image::Image2DRGBA8 image_checker_board =
-        image::ImageBuilder::BuildCheckerBoardWithAlpha(2048, 2048, 64);
-    image_checker_board.Save("checker_board.ppm");
+    // ply::PlyStream ply_stream(ply::Topology::LINE);
 
-    const graphics::Texture2D texture_checker_board = graphics::Texture2DBuilder()
-                                                          .SetUsage(WGPUTextureUsage_TextureBinding)
-                                                          .Build(device, image_checker_board);
-    const webgpu::TextureView texture_view_checker_board = texture_checker_board.View();
-    const webgpu::Sampler sampler = SamplerBuilder().Build(device);
+    // mesh.VisitAttribute(
+    //     geometry::TANGENT_ATTRIBUTE,
+    //     [&ply_stream, &mesh](const std::uint32_t index, const math::vec4f &tangent) {
+    //       const auto position = mesh.Get<math::vec3f>(geometry::POSITION_ATTRIBUTE, index);
 
-    const geometry::Geometry mesh = geometry::ParametricGeometryBuilder::BuildCube(
-        {.texture_coordinates = true, .normals = true, .tangents = true});
-    mesh.Validate();
+    //      ply_stream << ply_stream.current_index();
+    //      ply_stream << position;
 
-    ply::PlyStream ply_stream(ply::Topology::LINE);
+    //      ply_stream << ply_stream.current_index();
+    //      ply_stream << (position + math::vec3f(tangent));
+    //    });
 
-    mesh.VisitAttribute(
-        geometry::TANGENT_ATTRIBUTE,
-        [&ply_stream, &mesh](const std::uint32_t index, const math::vec4f &tangent) {
-          const auto position = mesh.Get<math::vec3f>(geometry::POSITION_ATTRIBUTE, index);
-
-          ply_stream << ply_stream.current_index();
-          ply_stream << position;
-
-          ply_stream << ply_stream.current_index();
-          ply_stream << (position + math::vec3f(tangent));
-        });
-
-    ply_stream.Save("tangents.ply");
-
-    const graphics::VertexBuffer vertex_buffer =
-        graphics::VertexBufferBuilder().Add(mesh).Build(device);
-    const graphics::IndexBuffer index_buffer =
-        graphics::IndexBufferBuilder().Add(mesh).Build(device);
+    // ply_stream.Save("tangents.ply");
 
     float time = 0;
     const std::uint32_t render_scale = 1;
     graphics::DeferredRenderer deferred_renderer(
-        device, {vertex_buffer.layout}, application.window().GetWidth() / render_scale,
+        device, {asteroid_asset.vertex_buffer.layout},
+        application.window().GetWidth() / render_scale,
         application.window().GetHeight() / render_scale);
 
     graphics::BlitRenderer blit_renderer(device, application.GetCurrentTexture().GetFormat());
 
     generated::per_draw_uniforms per_draw_uniforms(device);
-
-    const graphics::Material material =
-        graphics::MaterialBuilder()
-            .SetAlbedo(std::move(image_checker_board))
-            .SetNormal(image::Image2DRGB8(2048, 2048, image::Image2DRGB8::Pixel(128, 64, 200)))
-            .SetRoughnessMetallic(image::Image2DRG8(2048, 2048, image::Image2DRG8::Pixel(128, 0)))
-            .SetBindGroupLayout(deferred_renderer.material_bind_group_layout())
-            .Build(device);
 
     const webgpu::BindGroup per_draw_bind_group =
         webgpu::BindGroupBuilder()
@@ -91,6 +65,7 @@ int main() {
           deferred_renderer.Resize(device, width / render_scale, height / render_scale);
         });
 
+    const float vertical_field_of_view = math::ToRadians(60.0f);
     float angle = 0;
     std::uint32_t frame_count = 0;
     auto last_time = std::chrono::steady_clock::now();
@@ -100,10 +75,12 @@ int main() {
       angle += 0.01f;
 
       const math::mat4x4 world_to_camera(
-          math::vec3f(0, 0, -3), math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
+          math::vec3f(
+              0, 0, asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)),
+          math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
 
       const math::mat4x4f camera_to_projection(
-          math::ToRadians(60.0f),
+          vertical_field_of_view,
           static_cast<float>(application.window().GetWidth()) / application.window().GetHeight(),
           0.1f, 10'000.0f);
 
@@ -117,19 +94,29 @@ int main() {
       per_draw_uniforms.normal_transform(
           queue, math::mat3x3f(transform_matrix).Transpose().Inverse());
 
-      application.PollEvents(
-          [](const int key, const float, const float) { std::cout << key << std::endl; });
+      application.PollEvents([&application](const int key, const float, const float) {
+        switch (key) {
+        case VK_ESCAPE:
+          application.Stop();
+          break;
+        }
+
+        std::cout << key << std::endl;
+      });
 
       CommandEncoder command_encoder(device);
 
       webgpu::RenderPassEncoder render_pass =
           deferred_renderer.CreateRenderPassEncoder(command_encoder);
 
-      render_pass.SetIndexBuffer(index_buffer.buffer, index_buffer.format);
-      render_pass.SetVertexBuffer(0, vertex_buffer.buffer);
-      render_pass.SetBindGroup(1, material.bind_group());
+      render_pass.SetIndexBuffer(
+          asteroid_asset.index_buffer.buffer, asteroid_asset.index_buffer.format);
+      render_pass.SetVertexBuffer(0, asteroid_asset.vertex_buffer.buffer);
+      render_pass.SetBindGroup(
+          1, asteroid_asset.material.bind_group(
+                 deferred_renderer.material_bind_group_layout(), device));
       render_pass.SetBindGroup(2, per_draw_bind_group);
-      render_pass.DrawIndexed(mesh.GetIndexCount(), 1, 0, 0, 0);
+      render_pass.DrawIndexed(asteroid_asset.index_count, 1, 0, 0, 0);
       render_pass.End();
 
       // todo: lighting pass

@@ -24,6 +24,9 @@
     <ClInclude Include="include\rigel\argument_parser\path_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\primitive_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\uint32_argument.hpp" />
+    <ClInclude Include="include\rigel\asset\asset.hpp" />
+    <ClInclude Include="include\rigel\asset\asset_exporter.hpp" />
+    <ClInclude Include="include\rigel\asset\asset_importer.hpp" />
     <ClInclude Include="include\rigel\bounding_volume\sphere.hpp" />
     <ClInclude Include="include\rigel\exception.hpp" />
     <ClInclude Include="include\rigel\geometry\attribute.hpp" />
@@ -33,6 +36,7 @@
     <ClInclude Include="include\rigel\geometry\operator.hpp" />
     <ClInclude Include="include\rigel\geometry\pipeline.hpp" />
     <ClInclude Include="include\rigel\geometry\invert_handedness_operator.hpp" />
+    <ClInclude Include="include\rigel\geometry\texture_coordinate_vertical_flip_operator.hpp" />
     <ClInclude Include="include\rigel\geometry\topology.hpp" />
     <ClInclude Include="include\rigel\graphics\blit_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\color_render_target.hpp" />
@@ -65,6 +69,7 @@
     <ClInclude Include="include\rigel\geometry\vertex.hpp" />
     <ClInclude Include="include\rigel\ply\ply_stream.hpp" />
     <ClInclude Include="include\rigel\rigel.hpp" />
+    <ClInclude Include="include\rigel\utilities\binary_input_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\binary_output_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\byte_suffix.hpp" />
     <ClInclude Include="include\rigel\utilities\string.hpp" />
@@ -72,13 +77,18 @@
     <ClInclude Include="src\obj_importer.hpp" />
     <ClInclude Include="src\png_importer.hpp" />
     <ClInclude Include="src\ppm_exporter.hpp" />
+    <ClInclude Include="src\rm_common.hpp" />
     <ClInclude Include="src\rm_exporter.hpp" />
+    <ClInclude Include="src\rm_importer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ext\miniz\miniz.c" />
     <ClCompile Include="ext\spng\spng.c" />
     <ClCompile Include="src\argument.cpp" />
     <ClCompile Include="src\argument_parser.cpp" />
+    <ClCompile Include="src\asset_exporter.cpp" />
+    <ClCompile Include="src\asset_importer.cpp" />
+    <ClCompile Include="src\binary_input_stream.cpp" />
     <ClCompile Include="src\binary_output_stream.cpp" />
     <ClCompile Include="src\choice_argument.cpp" />
     <ClCompile Include="src\compute_tangents_operator.cpp" />
@@ -107,11 +117,13 @@
     <ClCompile Include="src\ppm_exporter.cpp" />
     <ClCompile Include="src\render_targets.cpp" />
     <ClCompile Include="src\rm_exporter.cpp" />
+    <ClCompile Include="src\rm_importer.cpp" />
     <ClCompile Include="src\sphere.cpp" />
     <ClCompile Include="src\string.cpp" />
     <ClCompile Include="src\texture2d_builder.cpp" />
     <ClCompile Include="src\texture2d.cpp" />
     <ClCompile Include="src\invert_handedness_operator.cpp" />
+    <ClCompile Include="src\texture_coordinate_vertical_flip_operator.cpp" />
     <ClCompile Include="src\vertex.cpp" />
     <ClCompile Include="src\vertex_buffer_builder.cpp" />
     <ClCompile Include="src\window.cpp" />

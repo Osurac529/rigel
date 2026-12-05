@@ -51,7 +51,11 @@ public:
 
   VertexBufferBuilder &Add(const geometry::Geometry &mesh);
 
-  [[nodiscard]] VertexBuffer Build(webgpu::Device &device);
+  VertexBufferBuilder &SetBuffer(std::vector<std::byte> &&buffer);
+
+  VertexBufferBuilder &SetLayout(webgpu::VertexBufferLayout &&layout);
+
+  [[nodiscard]] VertexBuffer Build(const webgpu::Device &device);
 
   [[nodiscard]] CPUVertexBuffer Build();
 

@@ -21,15 +21,6 @@ struct GeometryExporter {
   };
 
   GeometryExporter() = delete;
-
-  static void
-  Export(const std::filesystem::path &path, const Geometry &geometry, const Options &options = {});
-
-  static void Export(
-      const std::filesystem::path &path,
-      const Geometry &geometry,
-      const graphics::CPUMaterial &material,
-      const Options &options = {});
 };
 
 } // namespace geometry

@@ -18,6 +18,8 @@ public:
       const std::function<void(std::uint32_t &, std::uint32_t &, std::uint32_t &)> &function)
       : function_(&function) {}
 
+  void operator()(std::monostate) {}
+
   template <typename T> void operator()(const std::vector<T> &indices) const {
     for (std::size_t i = 0; i < indices.size(); i += 3) {
       (*const_function_)(indices[i], indices[i + 1], indices[i + 2]);
@@ -68,6 +70,8 @@ public:
 
   explicit AttributeVisitor(const std::function<void(std::uint32_t, math::vec4f &)> &function)
       : function_vec4f_(&function) {}
+
+  void operator()(std::monostate) {}
 
   void operator()(std::vector<math::vec2f> &attribute_vector) const {
     const auto size = static_cast<std::uint32_t>(attribute_vector.size());
@@ -128,6 +132,8 @@ private:
 
 class SizeVisitor {
 public:
+  void operator()(std::monostate) {}
+
   template <typename T> void operator()(const std::vector<T> &attribute) {
     size_ = static_cast<std::uint32_t>(attribute.size());
   }
@@ -156,6 +162,8 @@ class IndicesValidator {
 public:
   explicit IndicesValidator(const std::uint32_t vertex_count, const Topology topology)
       : vertex_count_(vertex_count), topology_(topology) {}
+
+  void operator()(std::monostate) {}
 
   template <typename T> void operator()(const std::vector<T> &indices) const {
     for (const auto index : indices) {
@@ -193,6 +201,8 @@ public:
       const std::size_t size)
       : attribute_id_(attribute_id), attributes_(attributes), size_(size) {}
 
+  void operator()(std::monostate) {}
+
   template <typename T> void operator()(const T &) {
     std::get<std::vector<T>>(attributes_[attribute_id_]).reserve(size_);
   }
@@ -210,6 +220,8 @@ public:
       std::unordered_map<AttributeID, AttributeVector> &attributes,
       const std::size_t size)
       : attribute_id_(attribute_id), attributes_(attributes), size_(size) {}
+
+  void operator()(std::monostate) {}
 
   template <typename T> void operator()(const T &) {
     if (!attributes_.contains(attribute_id_)) {

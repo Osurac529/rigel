@@ -35,6 +35,8 @@ public:
   explicit Serializer(std::byte *&data_ptr, const std::uint32_t index)
       : data_ptr_(data_ptr), index_(index) {}
 
+  void operator()(std::monostate) {}
+
   template <typename T> void operator()(const std::vector<T> &attribute) {
     const auto size = sizeof(T);
     std::memcpy(data_ptr_, &attribute[index_], size);
@@ -50,6 +52,8 @@ class FormatMapper {
 public:
   explicit FormatMapper(WGPUVertexFormat &format, const bool half_float)
       : format_(format), half_float_(half_float) {}
+
+  void operator()(std::monostate) {}
 
   void operator()(const std::vector<math::vec2f> &) {
     format_ = half_float_ ? WGPUVertexFormat_Float16x2 : WGPUVertexFormat_Float32x2;
@@ -142,7 +146,19 @@ VertexBufferBuilder &VertexBufferBuilder::Add(const geometry::Geometry &geometry
   return *this;
 }
 
-VertexBuffer VertexBufferBuilder::Build(webgpu::Device &device) {
+VertexBufferBuilder &VertexBufferBuilder::SetBuffer(std::vector<std::byte> &&buffer) {
+  *buffer_ = std::move(buffer);
+
+  return *this;
+}
+
+VertexBufferBuilder &VertexBufferBuilder::SetLayout(webgpu::VertexBufferLayout &&layout) {
+  layout_ = std::move(layout);
+
+  return *this;
+}
+
+VertexBuffer VertexBufferBuilder::Build(const webgpu::Device &device) {
   if (buffer_->empty()) {
     throw Exception("Vertex buffer is empty.");
   }

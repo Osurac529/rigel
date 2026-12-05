@@ -12,7 +12,8 @@
 
 namespace rigel::geometry {
 
-using Indices = std::variant<std::vector<std::uint16_t>, std::vector<std::uint32_t>>;
+using Indices =
+    std::variant<std::monostate, std::vector<std::uint16_t>, std::vector<std::uint32_t>>;
 
 class Geometry {
 public:

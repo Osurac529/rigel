@@ -12,16 +12,18 @@ namespace rigel::graphics {
 class Material {
 public:
   explicit Material(
-      const webgpu::Device &device,
-      const webgpu::BindGroupLayout &bind_group_layout,
       const webgpu::TextureView &albedo,
       const webgpu::TextureView &normal,
       const webgpu::TextureView &roughness_metallic);
 
-  [[nodiscard]] const webgpu::BindGroup &bind_group() const;
+  [[nodiscard]] const webgpu::BindGroup &
+  bind_group(const webgpu::BindGroupLayout &bind_group_layout, const webgpu::Device &device);
 
 private:
   webgpu::BindGroup bind_group_;
+  webgpu::TextureView albedo_;
+  webgpu::TextureView normal_;
+  webgpu::TextureView roughness_metallic_;
 };
 
 class CPUMaterial {
@@ -71,8 +73,6 @@ public:
 
   MaterialBuilder &SetOcclusion(float occlusion);
 
-  MaterialBuilder &SetBindGroupLayout(const webgpu::BindGroupLayout &bind_group_layout);
-
   [[nodiscard]] Material Build(const webgpu::Device &device) const;
 
   [[nodiscard]] CPUMaterial Build();
@@ -85,7 +85,6 @@ private:
   image::Image2DR8 occlusion_;
   image::Image2DRG8 roughness_metallic_;
   image::Image2DRGB8 emissive_;
-  webgpu::BindGroupLayout bind_group_layout_;
 };
 
 } // namespace rigel::graphics

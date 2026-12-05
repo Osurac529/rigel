@@ -19,6 +19,8 @@ public:
     mesh_.Set(attribute_id_, index_, attribute);
   }
 
+  void operator()(std::monostate)  {}
+
 private:
   Geometry &mesh_;
   AttributeID attribute_id_ = 0;
