@@ -19,7 +19,7 @@ public:
 
   BindGroupLayoutEntryBuilder &SetBufferBindingLayout(
       WGPUBufferBindingType type,
-      std::uint64_t min_binding_size,
+      std::uint64_t min_binding_size = 0,
       WGPUBool has_dynamic_offset = WGPU_FALSE);
 
   BindGroupLayoutEntryBuilder &SetSamplerBindingLayout(WGPUSamplerBindingType type);

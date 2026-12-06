@@ -225,6 +225,12 @@
     <ClInclude Include="include\rigel\graphics\light_renderer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\rigel\graphics\point_light.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rigel\graphics\directional_light.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\application.cpp">
@@ -365,6 +371,12 @@
     <ClCompile Include="src\light_renderer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\point_light.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\directional_light.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" />
@@ -374,9 +386,10 @@
     <None Include="script\wgsl_tokenizer.py" />
     <None Include="script\to_rigel_mesh.py" />
     <None Include="script\to_rigel_material.py" />
-    <None Include="include\rigel\geometry\README.md" />
+    <None Include="doc\asset.md" />
     <None Include="shaders\blit.wgsl" />
     <None Include="shaders\deferred_shader.wgsl" />
     <None Include="shaders\lighting.wgsl" />
+    <None Include="doc\lights.md" />
   </ItemGroup>
 </Project>

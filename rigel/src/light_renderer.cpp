@@ -4,17 +4,24 @@
 
 namespace rigel::graphics {
 
+namespace {
+
+const DirectionalLight DUMMY_DIRECTIONAL_LIGHT(math::vec3f{1, 0, 0}, math::vec3f{});
+const PointLight DUMMY_POINT_LIGHT(math::vec3f{}, math::vec3f{});
+
+} // namespace
+
 LightRenderer::LightRenderer(
     const webgpu::Device &device,
     const std::uint32_t width,
     const std::uint32_t height,
     const WGPUTextureFormat format)
-    : sampler_(
-          webgpu::SamplerBuilder()
-              .SetMagFilter(WGPUFilterMode_Nearest)
-              .SetMinFilter(WGPUFilterMode_Nearest)
-              .SetMipmapFilter(WGPUMipmapFilterMode_Nearest)
-              .Build(device)),
+    : camera_(device), sampler_(
+                           webgpu::SamplerBuilder()
+                               .SetMagFilter(WGPUFilterMode_Nearest)
+                               .SetMinFilter(WGPUFilterMode_Nearest)
+                               .SetMipmapFilter(WGPUMipmapFilterMode_Nearest)
+                               .Build(device)),
       bind_group_layout_(
           webgpu::BindGroupLayoutBuilder()
               .AddLayoutEntry(
@@ -47,7 +54,35 @@ LightRenderer::LightRenderer(
                       .SetVisibility(WGPUShaderStage_Fragment)
                       .SetTextureBindingLayout(WGPUTextureSampleType_UnfilterableFloat)
                       .Build())
-              .Build(device)) {
+              .AddLayoutEntry(
+                  webgpu::BindGroupLayoutEntryBuilder()
+                      .SetBinding(5)
+                      .SetVisibility(WGPUShaderStage_Fragment)
+                      .SetBufferBindingLayout(
+                          WGPUBufferBindingType_ReadOnlyStorage,
+                          sizeof(DirectionalLight))
+                      .Build())
+              .AddLayoutEntry(
+                  webgpu::BindGroupLayoutEntryBuilder()
+                      .SetBinding(6)
+                      .SetVisibility(WGPUShaderStage_Fragment)
+                      .SetBufferBindingLayout(
+                          WGPUBufferBindingType_ReadOnlyStorage,
+                          sizeof(PointLight))
+                      .Build())
+              .AddLayoutEntry(
+                  webgpu::BindGroupLayoutEntryBuilder()
+                      .SetBinding(7)
+                      .SetVisibility(WGPUShaderStage_Fragment)
+                      .SetBufferBindingLayout(
+                          WGPUBufferBindingType_Uniform,
+                          camera_.buffer().GetSize())
+                      .Build())
+              .Build(device)),
+      // In webgpu's infinite wisdom (I like webgpu really though) empty buffers are not allowed to
+      // be bound, so instead we will always have at least one entry and it will be skipped, the
+      // loop can start at 1 instead of 0 in the shader.
+      point_lights_({DUMMY_POINT_LIGHT}), directional_lights_({DUMMY_DIRECTIONAL_LIGHT}) {
   render_targets_.AddColorTarget(ColorRenderTarget(device, format, width, height));
 
   const webgpu::ShaderModule shader(device, std::filesystem::path("shaders/lighting.wgsl"));
@@ -87,8 +122,114 @@ void LightRenderer::UpdateRenderPassEncoderBuilder() {
   }
 }
 
+void LightRenderer::UpdatePointLightBuffer(const webgpu::Device &device) {
+  const bool whole_update = !point_light_buffer_ || point_lights_.size() * sizeof(PointLight) >=
+                                                        point_light_buffer_.GetSize();
+
+  if (whole_update) {
+    point_light_buffer_ = webgpu::Buffer(
+        device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Storage,
+        point_lights_.size() * sizeof(PointLight));
+
+    device.GetQueue().WriteBuffer(
+        point_light_buffer_, point_lights_.data(), point_lights_.size() * sizeof(PointLight));
+  } else {
+    for (const std::size_t index : dirty_point_lights_) {
+      device.GetQueue().WriteBuffer(
+          point_light_buffer_, &point_lights_[index], sizeof(PointLight),
+          sizeof(PointLight) * index);
+    }
+  }
+
+  dirty_point_lights_.clear();
+}
+
+void LightRenderer::UpdateDirectionalLightBuffer(const webgpu::Device &device) {
+  const bool whole_update =
+      !directional_light_buffer_ ||
+      directional_lights_.size() * sizeof(DirectionalLight) >= directional_light_buffer_.GetSize();
+
+  if (whole_update) {
+    directional_light_buffer_ = webgpu::Buffer(
+        device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Storage,
+        directional_lights_.size() * sizeof(DirectionalLight));
+
+    device.GetQueue().WriteBuffer(
+        directional_light_buffer_, directional_lights_.data(),
+        directional_lights_.size() * sizeof(DirectionalLight));
+  } else {
+    for (const std::size_t index : dirty_directional_lights_) {
+      device.GetQueue().WriteBuffer(
+          directional_light_buffer_, &directional_lights_[index], sizeof(DirectionalLight),
+          sizeof(DirectionalLight) * index);
+    }
+  }
+
+  dirty_directional_lights_.clear();
+}
+
 const webgpu::TextureView &LightRenderer::GetView() const {
   return render_targets_.color_targets().front().view();
+}
+
+std::size_t LightRenderer::AddLight(const PointLight &light) {
+  const std::size_t index = point_lights_.size();
+  dirty_point_lights_.push_back(index);
+  point_lights_.push_back(light);
+
+  return index;
+}
+
+std::size_t LightRenderer::AddLight(const DirectionalLight &light) {
+  const std::size_t index = directional_lights_.size();
+  dirty_directional_lights_.push_back(index);
+  directional_lights_.push_back(light);
+
+  return index;
+}
+
+void LightRenderer::SetLight(const std::size_t index, const PointLight &light) {
+  if (index >= point_lights_.size()) {
+    point_lights_.resize(index + 1, DUMMY_POINT_LIGHT);
+  }
+
+  dirty_point_lights_.push_back(index);
+  point_lights_[index] = light;
+}
+
+void LightRenderer::SetLight(const std::size_t index, const DirectionalLight &light) {
+  if (index >= directional_lights_.size()) {
+    directional_lights_.resize(index + 1, DUMMY_DIRECTIONAL_LIGHT);
+  }
+
+  // todo: if set more than once, there will be duplicates, logically still works.
+  // instead use an array of bools maybe
+  dirty_directional_lights_.push_back(index);
+  directional_lights_[index] = light;
+}
+
+PointLight &LightRenderer::GePointtLight(const std::size_t index) {
+  dirty_point_lights_.push_back(index);
+
+  return point_lights_[index];
+}
+
+DirectionalLight &LightRenderer::GetDirectionalLight(const std::size_t index) {
+  dirty_directional_lights_.push_back(index);
+
+  return directional_lights_[index];
+}
+
+const std::vector<PointLight> &LightRenderer::point_lights() const {
+  return point_lights_;
+}
+
+const std::vector<DirectionalLight> &LightRenderer::directional_lights() const {
+  return directional_lights_;
+}
+
+void LightRenderer::SetCameraPosition(webgpu::Queue &queue, const math::vec3f &position) {
+  camera_.position(queue, position);
 }
 
 void LightRenderer::Light(
@@ -98,6 +239,9 @@ void LightRenderer::Light(
     const webgpu::TextureView &roughness_metallic_view,
     const webgpu::Device &device,
     const webgpu::CommandEncoder &command_encoder) {
+  UpdatePointLightBuffer(device);
+  UpdateDirectionalLightBuffer(device);
+
   const auto bind_group =
       webgpu::BindGroupBuilder()
           .AddBinding(webgpu::BindingBuilder().SetBinding(0).SetSampler(sampler_).Build())
@@ -110,6 +254,10 @@ void LightRenderer::Light(
                   .SetBinding(4)
                   .SetTextureView(roughness_metallic_view)
                   .Build())
+          .AddBinding(
+              webgpu::BindingBuilder().SetBinding(5).SetBuffer(directional_light_buffer_).Build())
+          .AddBinding(webgpu::BindingBuilder().SetBinding(6).SetBuffer(point_light_buffer_).Build())
+          .AddBinding(webgpu::BindingBuilder().SetBinding(7).SetBuffer(camera_.buffer()).Build())
           .SetLayout(bind_group_layout_)
           .Build(device);
 

@@ -42,9 +42,11 @@
     <ClInclude Include="include\rigel\graphics\color_render_target.hpp" />
     <ClInclude Include="include\rigel\graphics\deferred_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\depth_stencil_render_target.hpp" />
+    <ClInclude Include="include\rigel\graphics\directional_light.hpp" />
     <ClInclude Include="include\rigel\graphics\index_buffer_builder.hpp" />
     <ClInclude Include="include\rigel\graphics\light_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\material.hpp" />
+    <ClInclude Include="include\rigel\graphics\point_light.hpp" />
     <ClInclude Include="include\rigel\graphics\render_targets.hpp" />
     <ClInclude Include="include\rigel\graphics\texture2d.hpp" />
     <ClInclude Include="include\rigel\graphics\texture2d_builder.hpp" />
@@ -93,6 +95,7 @@
     <ClCompile Include="src\binary_output_stream.cpp" />
     <ClCompile Include="src\choice_argument.cpp" />
     <ClCompile Include="src\compute_tangents_operator.cpp" />
+    <ClCompile Include="src\directional_light.cpp" />
     <ClCompile Include="src\geometry_exporter.cpp" />
     <ClCompile Include="src\geometry_importer.cpp" />
     <ClCompile Include="src\image_importer.cpp" />
@@ -116,6 +119,7 @@
     <ClCompile Include="src\parametric_geometry_builder.cpp" />
     <ClCompile Include="src\geometry.cpp" />
     <ClCompile Include="src\png_importer.cpp" />
+    <ClCompile Include="src\point_light.cpp" />
     <ClCompile Include="src\ppm_exporter.cpp" />
     <ClCompile Include="src\render_targets.cpp" />
     <ClCompile Include="src\rm_exporter.cpp" />
@@ -136,7 +140,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <None Include="include\rigel\geometry\README.md" />
+    <None Include="doc\asset.md" />
+    <None Include="doc\lights.md" />
     <None Include="README.md" />
     <None Include="script\generate_bindings.py" />
     <None Include="script\generate_rigel_header.sh" />
@@ -237,8 +242,12 @@
       <ClInclude Include="include\rigel\generated\**\*.hpp" />
     </ItemGroup>
   </Target>
-  <Target Name="Generate Uniforms" BeforeTargets="ClCompile">
-    <Message Importance="High" Text="Generating uniforms" />
-    <Exec Command="python3 script/generate_uniform_buffers.py --shader shaders/deferred_shader.wgsl --output_directory include/rigel/generated" />
+  <Target Name="GenerateUniforms" BeforeTargets="ClCompile">
+    <ItemGroup>
+     <ShaderFiles Include="$(ProjectDir)\shaders\*.wgsl" />
+    </ItemGroup>    
+  
+    <Message Importance="High" Text="Generating uniforms..." />
+    <Exec Command="python3 script/generate_uniform_buffers.py --shader %(ShaderFiles.FullPath) --output_directory include/rigel/generated" />
   </Target>
 </Project>

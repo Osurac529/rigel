@@ -39,6 +39,12 @@ int main() {
 
     graphics::BlitRenderer blit_renderer(device, application.GetCurrentTexture().GetFormat());
 
+    // put a point light over the object
+    light_renderer.AddLight(
+        graphics::PointLight(
+            asteroid_asset.sphere.center() + math::vec3f{0, asteroid_asset.sphere.radius() * 2, 0},
+            math::vec3f{1, 1, 1}));
+
     generated::per_draw_uniforms per_draw_uniforms(device);
 
     const webgpu::BindGroup per_draw_bind_group =
@@ -68,10 +74,13 @@ int main() {
       ++time;
       angle += 0.005f;
 
+      const math::vec3f camera_position(
+          0, 0, -asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f));
+
       const math::mat4x4 world_to_camera(
-          math::vec3f(
-              0, 0, -asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)),
-          math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
+          camera_position, math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
+
+      light_renderer.SetCameraPosition(queue, camera_position);
 
       const math::mat4x4f camera_to_projection(
           vertical_field_of_view,

@@ -384,6 +384,9 @@ void Geometry::Validate() const {
 
   std::visit(IndicesValidator(GetVertexCount(), topology_), indices_);
 
+  // todo: unit length normals/tangents
+  // todo: normals/tangents orthogonal
+
   std::unordered_set<std::uint32_t> sizes;
 
   for (const auto &[ignore, attribute] : attributes_) {

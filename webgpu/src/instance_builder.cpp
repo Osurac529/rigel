@@ -17,12 +17,14 @@ InstanceBuilder &InstanceBuilder::SetTimedWaitAnyMaxCount(const std::size_t coun
 }
 
 Instance InstanceBuilder::Build() {
+#ifdef _DEBUG
   WGPUInstanceExtras instance_extras = {};
-  instance_extras.chain.sType = (WGPUSType)WGPUSType_InstanceExtras;
+  instance_extras.chain.sType = static_cast<WGPUSType>(WGPUSType_InstanceExtras);
   instance_extras.flags =
       WGPUInstanceFlag_Debug | WGPUInstanceFlag_Validation | WGPUInstanceFlag_GPUBasedValidation;
 
   descriptor_.nextInChain = reinterpret_cast<WGPUChainedStruct *>(&instance_extras);
+#endif
   descriptor_.requiredFeatureCount = feature_names_.size();
   descriptor_.requiredFeatures = feature_names_.data();
   descriptor_.requiredLimits = &instance_limits_;

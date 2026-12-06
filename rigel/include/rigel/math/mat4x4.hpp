@@ -132,6 +132,8 @@ public:
 
   const T *data() const { return matrix_.data(); }
 
+  T *data() { return matrix_.data(); }
+
   const std::size_t size() const { return matrix_.size(); }
 
   std::size_t BytesSize() const { return size() * sizeof(T); }
