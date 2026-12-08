@@ -172,7 +172,7 @@ void WriteEnd(utilities::BinaryOutputStream &stream) {
 
 } // namespace
 
-void ExportRigelMesh(
+void Export(
     const std::filesystem::path &path,
     const geometry::Geometry &geometry,
     const graphics::CPUMaterial &material) {

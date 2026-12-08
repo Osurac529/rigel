@@ -6,7 +6,6 @@
 
 namespace rigel::rm {
 
-[[nodiscard]] asset::Asset
-ImportRigelMesh(const std::filesystem::path &path, const webgpu::Device &device);
+[[nodiscard]] asset::Asset Import(const std::filesystem::path &path, const webgpu::Device &device);
 
 } // namespace rigel::rm

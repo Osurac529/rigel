@@ -5,19 +5,16 @@
 namespace rigel {
 
 namespace geometry {
-
 class Geometry;
-
 }
 
 namespace graphics {
-
 class CPUMaterial;
-
 }
 
 namespace rm {
-void ExportRigelMesh(
+
+void Export(
     const std::filesystem::path &path,
     const geometry::Geometry &geometry,
     const graphics::CPUMaterial &material);

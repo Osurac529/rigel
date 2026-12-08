@@ -10,7 +10,7 @@
 #include "rigel/geometry/geometry_builder.hpp"
 #include "rigel/utilities/string.hpp"
 
-namespace rigel::geometry {
+namespace rigel::obj {
 
 namespace {
 
@@ -47,7 +47,7 @@ void GetLine(std::istream &stream, std::string &line) {
 
 } // namespace
 
-Geometry ImportOBJ(const std::filesystem::path &path) {
+geometry::Geometry Import(const std::filesystem::path &path) {
   try {
     std::ifstream stream(path);
 
@@ -62,8 +62,8 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
     std::vector<math::vec3f> positions;
     std::vector<math::vec2f> texture_coordinates;
     std::vector<math::vec3f> normals;
-    GeometryBuilder builder;
-    std::vector<Vertex> vertices;
+    geometry::GeometryBuilder builder;
+    std::vector<geometry::Vertex> vertices;
 
     vertices.reserve(3);
 
@@ -98,19 +98,20 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
           }
 
           utilities::Split(split, word, '/');
-          Vertex vertex;
+          geometry::Vertex vertex;
 
           switch (split.size()) {
           case 3:
-            vertex.Set(NORMAL_ATTRIBUTE, normals[ToIndex(split[2], normals.size())]);
+            vertex.Set(geometry::NORMAL_ATTRIBUTE, normals[ToIndex(split[2], normals.size())]);
             [[fallthrough]];
           case 2:
             vertex.Set(
-                TEXTURE_ATTRIBUTE,
+                geometry::TEXTURE_ATTRIBUTE,
                 texture_coordinates[ToIndex(split[1], texture_coordinates.size())]);
             [[fallthrough]];
           case 1:
-            vertex.Set(POSITION_ATTRIBUTE, positions[ToIndex(split[0], positions.size())]);
+            vertex.Set(
+                geometry::POSITION_ATTRIBUTE, positions[ToIndex(split[0], positions.size())]);
             break;
           default:
             throw Exception("Face index split size invalid: " + std::to_string(split.size()));
@@ -139,4 +140,4 @@ Geometry ImportOBJ(const std::filesystem::path &path) {
   }
 }
 
-} // namespace rigel::geometry
+} // namespace rigel::obj

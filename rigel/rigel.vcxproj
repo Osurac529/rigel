@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ext\miniz\miniz.h" />
+    <ClInclude Include="ext\nlohmann\json.hpp" />
     <ClInclude Include="ext\spng\spng.h" />
     <ClInclude Include="include\rigel\application.hpp" />
     <ClInclude Include="include\rigel\argument_parser\argument.hpp" />
@@ -72,6 +73,13 @@
     <ClInclude Include="include\rigel\geometry\vertex.hpp" />
     <ClInclude Include="include\rigel\ply\ply_stream.hpp" />
     <ClInclude Include="include\rigel\rigel.hpp" />
+    <ClInclude Include="include\rigel\scene_graph\group.hpp" />
+    <ClInclude Include="include\rigel\scene_graph\importer.hpp" />
+    <ClInclude Include="include\rigel\scene_graph\leaf.hpp" />
+    <ClInclude Include="include\rigel\scene_graph\node.hpp" />
+    <ClInclude Include="include\rigel\scene_graph\renderable.hpp" />
+    <ClInclude Include="include\rigel\scene_graph\state.hpp" />
+    <ClInclude Include="include\rigel\scene_graph\transform.hpp" />
     <ClInclude Include="include\rigel\utilities\binary_input_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\binary_output_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\byte_suffix.hpp" />
@@ -83,6 +91,7 @@
     <ClInclude Include="src\rm_common.hpp" />
     <ClInclude Include="src\rm_exporter.hpp" />
     <ClInclude Include="src\rm_importer.hpp" />
+    <ClInclude Include="src\scene_graph\glb_importer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ext\miniz\miniz.c" />
@@ -124,6 +133,12 @@
     <ClCompile Include="src\render_targets.cpp" />
     <ClCompile Include="src\rm_exporter.cpp" />
     <ClCompile Include="src\rm_importer.cpp" />
+    <ClCompile Include="src\scene_graph\glb_importer.cpp" />
+    <ClCompile Include="src\scene_graph\group.cpp" />
+    <ClCompile Include="src\scene_graph\importer.cpp" />
+    <ClCompile Include="src\scene_graph\leaf.cpp" />
+    <ClCompile Include="src\scene_graph\renderable.cpp" />
+    <ClCompile Include="src\scene_graph\transform.cpp" />
     <ClCompile Include="src\sphere.cpp" />
     <ClCompile Include="src\string.cpp" />
     <ClCompile Include="src\texture2d_builder.cpp" />
@@ -142,6 +157,7 @@
   <ItemGroup>
     <None Include="doc\asset.md" />
     <None Include="doc\lights.md" />
+    <None Include="doc\scene_graph.md" />
     <None Include="README.md" />
     <None Include="script\generate_bindings.py" />
     <None Include="script\generate_rigel_header.sh" />
@@ -244,9 +260,8 @@
   </Target>
   <Target Name="GenerateUniforms" BeforeTargets="ClCompile">
     <ItemGroup>
-     <ShaderFiles Include="$(ProjectDir)\shaders\*.wgsl" />
-    </ItemGroup>    
-  
+      <ShaderFiles Include="$(ProjectDir)\shaders\*.wgsl" />
+    </ItemGroup>
     <Message Importance="High" Text="Generating uniforms..." />
     <Exec Command="python3 script/generate_uniform_buffers.py --shader %(ShaderFiles.FullPath) --output_directory include/rigel/generated" />
   </Target>

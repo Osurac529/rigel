@@ -8,13 +8,15 @@
 namespace rigel::geometry {
 
 Geometry GeometryImporter::Import(const std::filesystem::path &path) {
-  const auto extension = path.extension();
+  const std::filesystem::path extension = path.extension();
 
   if (".obj" == extension) {
-    return ImportOBJ(path);
-  } else {
-    throw Exception("No exporter for image extension: " + extension.string());
+    return obj::Import(path);
   }
+
+  throw Exception(
+      "Unknown geometry import extension: " + extension.generic_string() +
+      " from path: " + path.generic_string());
 }
 
 } // namespace rigel::geometry

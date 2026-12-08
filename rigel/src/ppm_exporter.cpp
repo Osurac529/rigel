@@ -4,11 +4,11 @@
 
 #include "rigel/exception.hpp"
 
-namespace rigel::image {
+namespace rigel::ppm {
 
 namespace {
 
-void WriteASCII(const std::filesystem::path &path, const Image2DRGB8 &image) {
+void WriteASCII(const std::filesystem::path &path, const image::Image2DRGB8 &image) {
   std::ofstream stream(path);
 
   stream.exceptions(std::ofstream::badbit | std::ofstream::eofbit | std::ofstream::failbit);
@@ -26,7 +26,7 @@ void WriteASCII(const std::filesystem::path &path, const Image2DRGB8 &image) {
   }
 }
 
-void WriteBinary(const std::filesystem::path &path, const Image2DRGB8 &image) {
+void WriteBinary(const std::filesystem::path &path, const image::Image2DRGB8 &image) {
   std::ofstream stream(path, std::ofstream::binary);
 
   stream.exceptions(std::ofstream::badbit | std::ofstream::eofbit | std::ofstream::failbit);
@@ -38,12 +38,12 @@ void WriteBinary(const std::filesystem::path &path, const Image2DRGB8 &image) {
 
 } // namespace
 
-void ExportPPM(
+void Export(
     const std::filesystem::path &path,
-    const Image2DRGB8 &image,
-    const PPMFormat format) {
+    const image::Image2DRGB8 &image,
+    const Format format) {
   try {
-    if (PPMFormat::ASCII == format) {
+    if (Format::ASCII == format) {
       WriteASCII(path, image);
     } else {
       WriteBinary(path, image);
@@ -53,4 +53,4 @@ void ExportPPM(
   }
 }
 
-} // namespace rigel::image
+} // namespace rigel::ppm

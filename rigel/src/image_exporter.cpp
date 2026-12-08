@@ -14,7 +14,7 @@ void ImageExporter::Export(
   const std::string extension = path.extension().generic_string();
 
   if (".ppm" == extension) {
-    ExportPPM(path, image, options.binary ? PPMFormat::BINARY : PPMFormat::ASCII);
+    ppm::Export(path, image, options.binary ? ppm::Format::BINARY : ppm::Format::ASCII);
   } else {
     throw Exception("No exporter for image extension: " + extension);
   }

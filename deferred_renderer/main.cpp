@@ -20,6 +20,8 @@ int main() {
     Device &device = application.device();
     Queue queue = device.GetQueue();
 
+    auto glb = scene_graph::Importer::Import("C:\\Users\\miker\\Downloads\\Box.glb");
+
     asset::Asset asteroid_asset =
         asset::AssetImporter::Import("c:\\Users\\miker\\to_rigel_mesh\\asteroid.rm", device);
 

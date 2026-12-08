@@ -2,10 +2,16 @@
 
 #include <filesystem>
 
-namespace rigel::geometry {
+namespace rigel {
 
+namespace geometry {
 class Geometry;
+}
 
-Geometry ImportOBJ(const std::filesystem::path &path);
+namespace obj {
 
-} // namespace rigel::geometry
+[[nodiscard]] geometry::Geometry Import(const std::filesystem::path &path);
+
+}
+
+} // namespace rigel

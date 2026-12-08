@@ -222,7 +222,7 @@ ReadSphereBoundingVolumeChunk(utilities::BinaryInputStream &stream, const std::u
 
 } // namespace
 
-asset::Asset ImportRigelMesh(const std::filesystem::path &path, const webgpu::Device &device) {
+asset::Asset Import(const std::filesystem::path &path, const webgpu::Device &device) {
   try {
     utilities::BinaryInputStream stream(path);
 
@@ -287,6 +287,7 @@ asset::Asset ImportRigelMesh(const std::filesystem::path &path, const webgpu::De
 
       default:
         stream.stream().seekg(chunk_size, std::ifstream::cur);
+        break;
       }
     }
 

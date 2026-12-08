@@ -11,7 +11,7 @@
 #include "rigel/exception.hpp"
 #include "rigel/image/convert.hpp"
 
-namespace rigel::image {
+namespace rigel::png {
 
 namespace {
 
@@ -151,7 +151,7 @@ private:
 
 } // namespace
 
-void ImportPNG(Image2DR8 &image, const std::filesystem::path &path) {
+void Import(image::Image2DR8 &image, const std::filesystem::path &path) {
   PNGContext context(path);
 
   const spng_ihdr header = context.GetIHDR();
@@ -167,13 +167,13 @@ void ImportPNG(Image2DR8 &image, const std::filesystem::path &path) {
   context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
 }
 
-void ImportPNG(Image2DRG8 &image, const std::filesystem::path &path) {
-  Image2DRGBA8 full_image;
-  ImportPNG(full_image, path);
-  image = ConvertRGBAToRG(full_image);
+void Import(image::Image2DRG8 &image, const std::filesystem::path &path) {
+  image::Image2DRGBA8 rgba_image;
+  Import(rgba_image, path);
+  image = ConvertRGBAToRG(rgba_image);
 }
 
-void ImportPNG(Image2DRGB8 &image, const std::filesystem::path &path) {
+void Import(image::Image2DRGB8 &image, const std::filesystem::path &path) {
   PNGContext context(path);
 
   const spng_ihdr header = context.GetIHDR();
@@ -189,7 +189,7 @@ void ImportPNG(Image2DRGB8 &image, const std::filesystem::path &path) {
   context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
 }
 
-void ImportPNG(Image2DRGBA8 &image, const std::filesystem::path &path) {
+void Import(image::Image2DRGBA8 &image, const std::filesystem::path &path) {
   PNGContext context(path);
 
   if (std::optional<spng_chrm> chrm = context.GetCHRM(); chrm) {
@@ -219,7 +219,7 @@ void ImportPNG(Image2DRGBA8 &image, const std::filesystem::path &path) {
   context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
 }
 
-Header ReadHeaderPNG(const std::filesystem::path &path) {
+image::Header ReadHeader(const std::filesystem::path &path) {
   const spng_ihdr header = PNGContext(path).GetIHDR();
 
   return {
@@ -229,4 +229,4 @@ Header ReadHeaderPNG(const std::filesystem::path &path) {
       .channels = GetNumChannels(static_cast<spng_color_type>(header.color_type))};
 }
 
-} // namespace rigel::image
+} // namespace rigel::png

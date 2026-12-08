@@ -4,13 +4,13 @@
 
 #include "rigel/image/image2d.hpp"
 
-namespace rigel::image {
+namespace rigel::ppm {
 
-enum class PPMFormat { ASCII, BINARY };
+enum class Format { ASCII, BINARY };
 
-void ExportPPM(
+void Export(
     const std::filesystem::path &path,
-    const Image2DRGB8 &image,
-    PPMFormat format = PPMFormat::ASCII);
+    const image::Image2DRGB8 &image,
+    Format format = Format::ASCII);
 
-} // namespace rigel::image
+} // namespace rigel::ppm

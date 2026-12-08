@@ -12,14 +12,15 @@ namespace {
 
 template <typename T>
 void ImportInternal(T &image, const std::filesystem::path &path, const ImageImporter::Options &) {
-  const std::string extension = path.extension().generic_string();
+  const std::filesystem::path extension = path.extension().generic_string();
 
   if (".png" == extension) {
-    return ImportPNG(image, path);
+    return png::Import(image, path);
   }
 
   throw Exception(
-      "No importer for image extension: " + extension + " from path: " + path.generic_string());
+      "Unknown image import extension: " + extension.generic_string() +
+      " from path: " + path.generic_string());
 }
 
 } // namespace
@@ -56,7 +57,7 @@ Header ImageImporter::ReadHeader(const std::filesystem::path &path) {
   const std::string extension = path.extension().generic_string();
 
   if (".png" == extension) {
-    return ReadHeaderPNG(path);
+    return png::ReadHeader(path);
   }
 
   throw Exception(

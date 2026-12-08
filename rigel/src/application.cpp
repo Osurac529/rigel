@@ -8,6 +8,10 @@
 #include <windows.h>
 #endif
 
+#include <miniz/miniz.h>
+#include <nlohmann/json.hpp>
+#include <spng/spng.h>
+
 namespace rigel {
 
 namespace {
@@ -185,6 +189,25 @@ webgpu::Device CreateDevice(const ApplicationOptions &options, const webgpu::Ada
       .Build(adapter);
 }
 
+void DisplayThirdParties() {
+  const std::uint32_t version = wgpuGetVersion();
+  const std::uint32_t major = (version >> 24) & 0xFF;
+  const std::uint32_t minor = (version >> 16) & 0xFF;
+  const std::uint32_t patch = (version >> 8) & 0xFF;
+  const std::uint32_t native = version & 0xFF;
+
+  std::cout << "WebGPU version: " << major << '.' << minor << '.' << patch << '.' << native
+            << std::endl;
+
+  std::cout << "nlohmann/json: " << NLOHMANN_JSON_VERSION_MAJOR << '.'
+            << NLOHMANN_JSON_VERSION_MINOR << '.' << NLOHMANN_JSON_VERSION_PATCH << std::endl;
+
+  std::cout << "libspng: " << SPNG_VERSION_MAJOR << '.' << SPNG_VERSION_MINOR << '.'
+            << SPNG_VERSION_PATCH << std::endl;
+
+  std::cout << "miniz: " << MZ_VERSION << std::endl;
+}
+
 } // namespace
 
 Application::Console::Console() {
@@ -204,14 +227,7 @@ Application::Application(const ApplicationOptions &options)
       surface_configuration_(
           CreateSurfaceConfiguration(window_, *adapter_, surface_, device_, options)),
       surface_configurator_(surface_, surface_configuration_) {
-  const std::uint32_t version = wgpuGetVersion();
-  const std::uint32_t major = (version >> 24) & 0xFF;
-  const std::uint32_t minor = (version >> 16) & 0xFF;
-  const std::uint32_t patch = (version >> 8) & 0xFF;
-  const std::uint32_t native = version & 0xFF;
-
-  std::cout << "WebGPU version: " << major << '.' << minor << '.' << patch << '.' << native
-            << std::endl;
+  DisplayThirdParties();
 
   const auto adapter_info = adapter_->GetInfo();
   std::cout << "Chosen device " << adapter_info.adapterType() << " " << adapter_info.backendType()

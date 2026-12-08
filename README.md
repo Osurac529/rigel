@@ -6,6 +6,7 @@ This is a 3D engine that will be used in a game for windows, linux and android.
 1. The wgpu-native implementation of WebGPU is being used. The prebuilt binaries are from the v29.0.1.1 release: https://github.com/gfx-rs/wgpu-native/releases
 1. miniz 3.1.2 https://github.com/richgel999/miniz/releases/tag/3.1.2
 1. libspng 0.7.4 https://libspng.org/download/
+1. nlohmann/json 3.12.0 https://github.com/nlohmann/json/releases
 
 ## Windows
 

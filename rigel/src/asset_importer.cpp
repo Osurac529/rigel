@@ -6,15 +6,16 @@
 
 namespace rigel::asset {
 
-Asset AssetImporter::Import(const std::filesystem::path &path, const webgpu::Device& device) {
-  const std::string extension = path.extension().generic_string();
+Asset AssetImporter::Import(const std::filesystem::path &path, const webgpu::Device &device) {
+  const std::filesystem::path extension = path.extension();
 
   if (".rm" == extension) {
-    return rm::ImportRigelMesh(path, device);
+    return rm::Import(path, device);
   }
 
   throw Exception(
-      "Unknown asset import extension: " + extension + " from path: " + path.generic_string());
+      "Unknown asset import extension: " + extension.generic_string() +
+      " from path: " + path.generic_string());
 }
 
 } // namespace rigel::asset

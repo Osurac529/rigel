@@ -110,6 +110,8 @@ public:
 
   void Validate() const;
 
+  [[nodiscard]] bool IsManifold() const;
+
   [[nodiscard]] const Indices &indices() const;
 
   [[nodiscard]] Topology topology() const;

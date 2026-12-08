@@ -4,16 +4,16 @@
 
 #include "rigel/image/image2d.hpp"
 
-namespace rigel::image {
+namespace rigel::png {
 
-void ImportPNG(Image2DR8 &image, const std::filesystem::path &path);
+void Import(image::Image2DR8 &image, const std::filesystem::path &path);
 
-void ImportPNG(Image2DRG8 &image, const std::filesystem::path &path);
+void Import(image::Image2DRG8 &image, const std::filesystem::path &path);
 
-void ImportPNG(Image2DRGB8 &image, const std::filesystem::path &path);
+void Import(image::Image2DRGB8 &image, const std::filesystem::path &path);
 
-void ImportPNG(Image2DRGBA8 &image, const std::filesystem::path &path);
+void Import(image::Image2DRGBA8 &image, const std::filesystem::path &path);
 
-[[nodiscard]] Header ReadHeaderPNG(const std::filesystem::path &path);
+[[nodiscard]] image::Header ReadHeader(const std::filesystem::path &path);
 
-} // namespace rigel::image
+} // namespace rigel::png
