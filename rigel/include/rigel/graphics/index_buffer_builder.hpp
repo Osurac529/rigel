@@ -3,7 +3,9 @@
 #include <memory>
 #include <vector>
 
-#include "webgpu/webgpu.hpp"
+#include "rigel/graphics/index_buffer.hpp"
+
+#include <webgpu/webgpu.hpp>
 
 namespace rigel {
 
@@ -15,21 +17,11 @@ class Geometry;
 
 namespace graphics {
 
-struct IndexBuffer {
-  WGPUIndexFormat format;
-  webgpu::Buffer buffer;
-};
-
-struct CPUIndexBuffer {
-  WGPUIndexFormat format;
-  std::shared_ptr<std::vector<std::byte>> buffer;
-};
-
 class IndexBufferBuilder {
 public:
   IndexBufferBuilder &Add(const geometry::Geometry &mesh);
 
-  IndexBufferBuilder &SetBuffer(std::vector<std::byte>&& buffer);
+  IndexBufferBuilder &SetBuffer(std::vector<std::byte> &&buffer);
 
   IndexBufferBuilder &SetFormat(WGPUIndexFormat format);
 

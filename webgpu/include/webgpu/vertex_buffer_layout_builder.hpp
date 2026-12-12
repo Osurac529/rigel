@@ -14,11 +14,11 @@ public:
       const WGPUVertexBufferLayout &layout,
       const std::vector<WGPUVertexAttribute> &attributes);
 
-  const WGPUVertexBufferLayout &Get();
+  const WGPUVertexBufferLayout &Get() const;
 
 private:
   std::vector<WGPUVertexAttribute> attributes_;
-  WGPUVertexBufferLayout layout_ = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
+  mutable WGPUVertexBufferLayout layout_ = WGPU_VERTEX_BUFFER_LAYOUT_INIT;
 };
 
 class VertexBufferLayoutBuilder {

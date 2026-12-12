@@ -12,7 +12,12 @@ BindGroupLayoutBuilder::AddLayoutEntry(const WGPUBindGroupLayoutEntry &entry) {
   return *this;
 }
 
-BindGroupLayout BindGroupLayoutBuilder::Build(const Device &device) {
+BindGroupLayout BindGroupLayoutBuilder::Build(const Device &device, const std::string &label) {
+  if (!label.empty()) {
+    descriptor_.label.data = label.data();
+    descriptor_.label.length = label.length();
+  }
+
   descriptor_.entryCount = entries_.size();
   descriptor_.entries = entries_.data();
 

@@ -1,0 +1,125 @@
+#include "rigel/graphics/asset_library.hpp"
+
+#include "rigel/graphics/texture2d.hpp"
+#include "rigel/graphics/texture2d_builder.hpp"
+
+namespace rigel::graphics {
+
+namespace {
+
+class TextureViewBuilder {
+public:
+  explicit TextureViewBuilder(const webgpu::Device &device) : device_(device) {}
+
+  template <typename T> void operator()(const T &image) {
+    texture_view_ =
+        Texture2DBuilder().SetUsage(WGPUTextureUsage_TextureBinding).Build(device_, image).View();
+  }
+
+  template <> void operator()(const std::monostate &) {}
+
+  const webgpu::TextureView &texture_view() const { return texture_view_; }
+
+private:
+  const webgpu::Device &device_;
+  webgpu::TextureView texture_view_;
+};
+
+} // namespace
+
+void CPUAssetLibrary::Append(CPUAssetLibrary &&asset_library) {
+  const auto samplers_offset = static_cast<std::uint32_t>(samplers.size());
+  samplers.reserve(samplers.size() + asset_library.samplers.size());
+  samplers.insert(samplers.end(), asset_library.samplers.begin(), asset_library.samplers.end());
+
+  const auto textures_offset = static_cast<std::uint32_t>(textures.size());
+  textures.reserve(textures.size() + asset_library.textures.size());
+
+  for (image::AnyImage &image : asset_library.textures) {
+    textures.push_back(std::move(image));
+  }
+
+  const auto materials_offset = static_cast<std::uint16_t>(materials.size());
+  materials.reserve(materials.size() + asset_library.materials.size());
+  for (CPUMaterial &material : asset_library.materials) {
+    material.Offset(textures_offset, samplers_offset);
+    materials.push_back(std::move(material));
+  }
+
+  std::vector<std::uint16_t> buffer_index_remap(asset_library.vertex_index_buffers.size());
+  std::vector<std::uint32_t> base_vertex_offset(asset_library.vertex_index_buffers.size(), 0);
+  std::vector<std::uint32_t> first_index_offset(asset_library.vertex_index_buffers.size(), 0);
+
+  for (std::size_t i = 0; i < asset_library.vertex_index_buffers.size(); ++i) {
+    CPUVertexIndexBuffers &vertex_index_buffer = asset_library.vertex_index_buffers[i];
+
+    const auto iter = std::find_if(
+        vertex_index_buffers.begin(), vertex_index_buffers.end(),
+        [&vertex_index_buffer](CPUVertexIndexBuffers &other) {
+          return vertex_index_buffer.vertex_buffer.layout == other.vertex_buffer.layout &&
+                 vertex_index_buffer.index_buffer.format == other.index_buffer.format;
+        });
+
+    if (asset_library.vertex_index_buffers.end() == iter) {
+      // this changes assets vertex_index_buffer
+      buffer_index_remap[i] = static_cast<std::uint16_t>(asset_library.vertex_index_buffers.size());
+      asset_library.vertex_index_buffers.push_back(std::move(vertex_index_buffer));
+    } else {
+      // this changes assets base_vertex and vertex_buffer index
+      buffer_index_remap[i] = static_cast<std::uint16_t>(
+          std::distance(asset_library.vertex_index_buffers.begin(), iter));
+
+      const CPUVertexBuffer &source_vertex_buffer = vertex_index_buffer.vertex_buffer;
+      CPUVertexBuffer &destination_vertex_buffer = iter->vertex_buffer;
+      base_vertex_offset[i] = destination_vertex_buffer.Append(source_vertex_buffer);
+
+      const CPUIndexBuffer &source_index_buffer = vertex_index_buffer.index_buffer;
+      CPUIndexBuffer &destination_index_buffer = iter->index_buffer;
+      first_index_offset[i] = destination_index_buffer.Append(source_index_buffer);
+    }
+  }
+
+  for (Asset &asset : asset_library.assets) {
+    asset.base_vertex += base_vertex_offset[asset.vertex_index_buffer];
+    asset.first_index += first_index_offset[asset.vertex_index_buffer];
+    asset.vertex_index_buffer = buffer_index_remap[asset.vertex_index_buffer];
+
+    asset.material += materials_offset;
+
+    assets.push_back(std::move(asset));
+  }
+}
+
+AssetLibrary CPUAssetLibrary::Build(const webgpu::Device &device) const {
+  AssetLibrary asset_library;
+
+  for (const WGPUSamplerDescriptor &sampler_descriptor : samplers) {
+    asset_library.samplers.emplace_back(
+        wgpuDeviceCreateSampler(device.handle(), &sampler_descriptor));
+  }
+
+  for (const image::AnyImage &image : textures) {
+    TextureViewBuilder texture_view_builder(device);
+
+    std::visit(texture_view_builder, image);
+
+    asset_library.textures.push_back(texture_view_builder.texture_view());
+  }
+
+  for (const CPUMaterial &material : materials) {
+    asset_library.materials.push_back(
+        material.Build(device, asset_library.textures, asset_library.samplers));
+  }
+
+  for (const CPUVertexIndexBuffers &vertex_index_buffer : vertex_index_buffers) {
+    asset_library.vertex_index_buffers.emplace_back(
+        vertex_index_buffer.vertex_buffer.Build(device),
+        vertex_index_buffer.index_buffer.Build(device));
+  }
+
+  asset_library.assets = assets;
+
+  return asset_library;
+}
+
+} // namespace rigel::graphics

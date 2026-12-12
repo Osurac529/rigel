@@ -5,7 +5,10 @@
 #include <unordered_map>
 
 #include "rigel/geometry/attribute_id.hpp"
-#include "webgpu/webgpu.hpp"
+#include "rigel/graphics/vertex_buffer.hpp"
+#include "rigel/graphics/vertex_buffer_layout.hpp"
+
+#include <webgpu/webgpu.hpp>
 
 namespace rigel {
 
@@ -16,16 +19,6 @@ class Geometry;
 } // namespace geometry
 
 namespace graphics {
-
-struct VertexBuffer {
-  webgpu::VertexBufferLayout layout;
-  webgpu::Buffer buffer;
-};
-
-struct CPUVertexBuffer {
-  webgpu::VertexBufferLayout layout;
-  std::shared_ptr<std::vector<std::byte>> buffer;
-};
 
 class VertexBufferBuilder {
 public:
@@ -50,10 +43,6 @@ public:
   ~VertexBufferBuilder() = default;
 
   VertexBufferBuilder &Add(const geometry::Geometry &mesh);
-
-  VertexBufferBuilder &SetBuffer(std::vector<std::byte> &&buffer);
-
-  VertexBufferBuilder &SetLayout(webgpu::VertexBufferLayout &&layout);
 
   [[nodiscard]] VertexBuffer Build(const webgpu::Device &device);
 

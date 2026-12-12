@@ -15,11 +15,15 @@ public:
 
   Texture2DBuilder &SetSampleCount(std::uint32_t value);
 
+  [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DR8 &image);
+
+  [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DRG8 &image);
+
   [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DRGB8 &image);
 
   [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DRGBA8 &image);
 
-  [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DRG8 &image);
+  [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DR32F &image);
 
 private:
   WGPUTextureUsage usage_ = WGPUTextureUsage_None;

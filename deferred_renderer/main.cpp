@@ -7,8 +7,58 @@
 #include "rigel/generated/deferred_shaderper_draw_uniforms.hpp"
 #include "rigel/rigel.hpp"
 
+#include <nlohmann/json.hpp>
+
 using namespace rigel;
 using namespace webgpu;
+
+[[nodiscard]] static nlohmann::json ParseJson(const std::filesystem::path &path) {
+
+  try {
+    std::ifstream stream(path);
+    stream.exceptions(std::ios_base::badbit | std::ios_base::failbit | std::ios_base::eofbit);
+
+    nlohmann::json json;
+
+    stream >> json;
+
+    return json;
+  } catch (const std::ifstream::failure &exception) {
+    throw rigel::Exception(
+        "Failed to read json from: " + path.string() + " error: " + exception.what());
+  }
+}
+
+[[nodiscard]] static std::uint16_t
+BuildMaterial(graphics::CPUAssetLibraryBuilder &builder, const nlohmann::json &material_json) {
+  graphics::CPUMaterialBuilder material_builder = builder.CreateMaterialBuilder();
+
+  if (material_json.contains("albedo")) {
+    material_builder.SetAlbedo(builder.Add(image::Image2DRGBA8(material_json["albedo"])));
+  }
+
+  if (material_json.contains("normal")) {
+    material_builder.SetNormal(builder.Add(image::Image2DRGB8(material_json["normal"])));
+  }
+
+  if (material_json.contains("roughness")) {
+    material_builder.SetRoughness(builder.Add(image::Image2DR8(material_json["roughness"])));
+  }
+
+  if (material_json.contains("metallic")) {
+    material_builder.SetMetallic(builder.Add(image::Image2DR8(material_json["metallic"])));
+  }
+
+  if (material_json.contains("emissive")) {
+    material_builder.SetEmissive(builder.Add(image::Image2DRGB8(material_json["emissive"])));
+  }
+
+  if (material_json.contains("occlusion")) {
+    material_builder.SetEmissive(builder.Add(image::Image2DR8(material_json["occlusion"])));
+  }
+
+  return builder.Add(material_builder.Build());
+}
 
 int main() {
   try {
@@ -20,69 +70,56 @@ int main() {
     Device &device = application.device();
     Queue queue = device.GetQueue();
 
-    auto glb = scene_graph::Importer::Import("C:\\Users\\miker\\Downloads\\Box.glb");
+    const nlohmann::json assets_json = ParseJson("C:\\Users\\miker\\to_rigel_mesh\\assets.json");
 
-    asset::Asset asteroid_asset =
-        asset::AssetImporter::Import("c:\\Users\\miker\\to_rigel_mesh\\asteroid.rm", device);
+    graphics::CPUAssetLibraryBuilder asset_library_builder;
 
-    std::cout << asteroid_asset.sphere.center() << " " << asteroid_asset.sphere.radius()
-              << std::endl;
+    for (const nlohmann::json &asset_json : assets_json["assets"]) {
+      if (asset_json.contains("material")) {
+        asset_library_builder.Import(
+            asset_json["geometry"], BuildMaterial(asset_library_builder, asset_json["material"]));
+      } else {
+        asset_library_builder.Import(asset_json["geometry"]);
+      }
+    }
 
-    float time = 0;
-    const std::uint32_t render_scale = 1;
-    graphics::DeferredRenderer deferred_renderer(
-        device, {asteroid_asset.vertex_buffer.layout},
-        application.window().GetWidth() / render_scale,
-        application.window().GetHeight() / render_scale);
+    graphics::AssetLibrary asset_library = asset_library_builder.Build().Build(device);
 
-    graphics::LightRenderer light_renderer(
-        device, application.window().GetWidth() / render_scale,
-        application.window().GetHeight() / render_scale, WGPUTextureFormat_RGBA8Unorm);
+    graphics::Engine engine(
+        device, application.window().GetWidth(), application.window().GetHeight(),
+        application.GetCurrentTexture().GetFormat());
 
-    graphics::BlitRenderer blit_renderer(device, application.GetCurrentTexture().GetFormat());
+    //engine.SetRenderScale(3);
+
+    const graphics::Asset &asset = asset_library.assets[0];
+
+    graphics::AssetInstance asset_instance = engine.AddAsset(asset_library, asset);
+
+    application.SetOnResize([&engine](const std::uint32_t width, const std::uint32_t height) {
+      engine.Resize(width, height);
+    });
 
     // put a point light over the object
-    light_renderer.AddLight(
+    engine.AddLight(
         graphics::PointLight(
-            asteroid_asset.sphere.center() + math::vec3f{0, asteroid_asset.sphere.radius() * 2, 0},
+            asset.sphere.center() + math::vec3f{0, asset.sphere.radius() * 2, 0},
             math::vec3f{1, 1, 1}));
-
-    generated::per_draw_uniforms per_draw_uniforms(device);
-
-    const webgpu::BindGroup per_draw_bind_group =
-        webgpu::BindGroupBuilder()
-            .AddBinding(
-                webgpu::BindingBuilder()
-                    .SetBinding(0)
-                    .SetBuffer(per_draw_uniforms.buffer())
-                    .Build())
-            .SetLayout(deferred_renderer.per_draw_bind_group_layout())
-            .Build(device);
-
-    application.SetOnResize([&device, &deferred_renderer, &light_renderer](
-                                const std::uint32_t width, const std::uint32_t height) {
-      deferred_renderer.Resize(device, width / render_scale, height / render_scale);
-      light_renderer.Resize(device, width / render_scale, height / render_scale);
-    });
 
     const float vertical_field_of_view = math::ToRadians(60.0f);
     float angle = 0;
     std::uint32_t frame_count = 0;
     auto last_time = std::chrono::steady_clock::now();
-    std::cout << -asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)
+    std::cout << -asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)
               << std::endl;
 
     while (application.IsRunning()) {
-      ++time;
       angle += 0.005f;
 
       const math::vec3f camera_position(
-          0, 0, -asteroid_asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f));
+          0, 0, -asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f));
 
       const math::mat4x4 world_to_camera(
           camera_position, math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
-
-      light_renderer.SetCameraPosition(queue, camera_position);
 
       const math::mat4x4f camera_to_projection(
           vertical_field_of_view,
@@ -93,11 +130,9 @@ int main() {
                                              math::mat4x4f(math::MakeYRotation, angle) *
                                              math::mat4x4f(math::MakeZRotation, angle);
 
-      deferred_renderer.SetWorldToCamera(queue, world_to_camera);
-      deferred_renderer.SetCameraToProjection(queue, camera_to_projection);
-      per_draw_uniforms.local_to_world(queue, transform_matrix);
-      per_draw_uniforms.normal_transform(
-          queue, math::mat3x3f(transform_matrix).Transpose().Inverse());
+      engine.SetWorldToCamera(world_to_camera);
+      engine.SetCameraToProjection(camera_to_projection);
+      asset_instance.draw_uniform.local_to_world(queue, transform_matrix);
 
       application.PollEvents([&application](const int key, const float, const float) {
         switch (key) {
@@ -111,29 +146,8 @@ int main() {
 
       CommandEncoder command_encoder(device);
 
-      webgpu::RenderPassEncoder render_pass =
-          deferred_renderer.CreateRenderPassEncoder(command_encoder);
-
-      render_pass.SetIndexBuffer(
-          asteroid_asset.index_buffer.buffer, asteroid_asset.index_buffer.format);
-      render_pass.SetVertexBuffer(0, asteroid_asset.vertex_buffer.buffer);
-      render_pass.SetBindGroup(
-          1, asteroid_asset.material.bind_group(
-                 deferred_renderer.material_bind_group_layout(), device));
-      render_pass.SetBindGroup(2, per_draw_bind_group);
-      render_pass.DrawIndexed(asteroid_asset.index_count, 1, 0, 0, 0);
-      render_pass.End();
-
-      // lighting pass
-      light_renderer.Light(
-          deferred_renderer.GetWorldPositionView(), deferred_renderer.GetAlbedoView(),
-          deferred_renderer.GetNormalView(), deferred_renderer.GetRoughnessMetallicView(), device,
-          command_encoder);
-
-      // blit to output
       const webgpu::Texture texture = application.GetCurrentTexture();
-      blit_renderer.Blit(
-          TextureViewBuilder().Build(texture), light_renderer.GetView(), device, command_encoder);
+      engine.Render(command_encoder, TextureViewBuilder().Build(texture));
 
       webgpu::CommandBuffer command_buffer = command_encoder.Finish();
 

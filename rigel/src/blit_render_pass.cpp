@@ -1,8 +1,10 @@
-#include "rigel/graphics/blit_renderer.hpp"
+#include "rigel/graphics/blit_render_pass.hpp"
 
 namespace rigel::graphics {
 
-BlitRenderer::BlitRenderer(const webgpu::Device &device, const WGPUTextureFormat destination_format)
+BlitRenderPass::BlitRenderPass(
+    const webgpu::Device &device,
+    const WGPUTextureFormat destination_format)
     : sampler_(
           webgpu::SamplerBuilder()
               .SetMagFilter(WGPUFilterMode_Nearest)
@@ -43,7 +45,7 @@ BlitRenderer::BlitRenderer(const webgpu::Device &device, const WGPUTextureFormat
           .Build(device);
 }
 
-void BlitRenderer::Blit(
+void BlitRenderPass::BlitPass(
     const webgpu::TextureView &destination,
     const webgpu::TextureView &source,
     const webgpu::Device &device,

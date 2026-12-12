@@ -1,6 +1,6 @@
 struct VertexInput {
     @location(0) position: vec3f,
-    @location(2) texture_coordinate: vec2f,
+    @location(3) texture_coordinate: vec2f,
 };
 
 struct VertexOutput {

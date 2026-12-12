@@ -16,3 +16,5 @@ A scene graph will be traversed to apply parent nodes to child nodes and during 
 The scene graph traversal happens first, then actual rendering this is to avoid switching between pipelines and materials too much.
 
 The goal is for the GPU to do most of the culling, not the scene graph.
+
+A Scene node (has no parents, has children, cannot be added as a child of any node) could have vertex buffers in it and each renderable references a vertex buffer with offsets instead of holding a vertex buffer itself.

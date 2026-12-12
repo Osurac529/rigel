@@ -3,6 +3,8 @@
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 
+#include "graphics/build_buffer.hpp"
+
 namespace rigel::graphics {
 
 namespace {
@@ -86,18 +88,7 @@ IndexBufferBuilder &IndexBufferBuilder::SetFormat(WGPUIndexFormat format) {
 }
 
 IndexBuffer IndexBufferBuilder::Build(const webgpu::Device &device) {
-  if (buffer_->empty()) {
-    throw Exception("Index buffer is empty.");
-  }
-
-  IndexBuffer index_buffer;
-  index_buffer.buffer =
-      webgpu::Buffer(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Index, buffer_->size());
-  index_buffer.format = format_;
-
-  device.GetQueue().WriteBuffer(index_buffer.buffer, buffer_->data());
-
-  return index_buffer;
+  return BuildIndexBuffer(device, format_, *buffer_);
 }
 
 CPUIndexBuffer IndexBufferBuilder::Build() {

@@ -9,9 +9,9 @@
 
 namespace rigel::graphics {
 
-class LightRenderer {
+class LightingRenderPass {
 public:
-  explicit LightRenderer(
+  explicit LightingRenderPass(
       const webgpu::Device &device,
       std::uint32_t width,
       std::uint32_t height,
@@ -19,7 +19,7 @@ public:
 
   void Resize(const webgpu::Device &device, std::uint32_t width, std::uint32_t height);
 
-  void Light(
+  void LightingPass(
       const webgpu::TextureView &world_position_view,
       const webgpu::TextureView &albedo_view,
       const webgpu::TextureView &normal_view,

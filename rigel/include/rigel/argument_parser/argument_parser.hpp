@@ -9,6 +9,7 @@
 #include <functional>
 
 #include "rigel/argument_parser/argument_value.hpp"
+#include "rigel/exception.hpp"
 
 namespace rigel::argument_parser {
 
@@ -28,6 +29,16 @@ public:
     }
 
     return false;
+  }
+
+  template <typename T> [[nodiscard]] const T &Get(const std::string &name) const {
+    const auto iter = argument_values_.find(name);
+
+    if (argument_values_.end() == iter) {
+      throw Exception("Unknown argument: " + name);
+    }
+
+    return std::get<T>(iter->second);
   }
 
 private:

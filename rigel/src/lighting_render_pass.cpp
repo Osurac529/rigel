@@ -1,4 +1,4 @@
-#include "rigel/graphics/light_renderer.hpp"
+#include "rigel/graphics/lighting_render_pass.hpp"
 
 #include "rigel/graphics/texture2d_builder.hpp"
 
@@ -11,7 +11,7 @@ const PointLight DUMMY_POINT_LIGHT(math::vec3f{}, math::vec3f{});
 
 } // namespace
 
-LightRenderer::LightRenderer(
+LightingRenderPass::LightingRenderPass(
     const webgpu::Device &device,
     const std::uint32_t width,
     const std::uint32_t height,
@@ -104,7 +104,7 @@ LightRenderer::LightRenderer(
   UpdateRenderPassEncoderBuilder();
 }
 
-void LightRenderer::Resize(
+void LightingRenderPass::Resize(
     const webgpu::Device &device,
     const std::uint32_t width,
     const std::uint32_t height) {
@@ -113,7 +113,7 @@ void LightRenderer::Resize(
   UpdateRenderPassEncoderBuilder();
 }
 
-void LightRenderer::UpdateRenderPassEncoderBuilder() {
+void LightingRenderPass::UpdateRenderPassEncoderBuilder() {
   auto &render_targets = render_targets_.color_targets();
   const auto size = static_cast<std::uint32_t>(render_targets.size());
 
@@ -122,7 +122,7 @@ void LightRenderer::UpdateRenderPassEncoderBuilder() {
   }
 }
 
-void LightRenderer::UpdatePointLightBuffer(const webgpu::Device &device) {
+void LightingRenderPass::UpdatePointLightBuffer(const webgpu::Device &device) {
   const bool whole_update = !point_light_buffer_ || point_lights_.size() * sizeof(PointLight) >=
                                                         point_light_buffer_.GetSize();
 
@@ -144,7 +144,7 @@ void LightRenderer::UpdatePointLightBuffer(const webgpu::Device &device) {
   dirty_point_lights_.clear();
 }
 
-void LightRenderer::UpdateDirectionalLightBuffer(const webgpu::Device &device) {
+void LightingRenderPass::UpdateDirectionalLightBuffer(const webgpu::Device &device) {
   const bool whole_update =
       !directional_light_buffer_ ||
       directional_lights_.size() * sizeof(DirectionalLight) >= directional_light_buffer_.GetSize();
@@ -168,11 +168,11 @@ void LightRenderer::UpdateDirectionalLightBuffer(const webgpu::Device &device) {
   dirty_directional_lights_.clear();
 }
 
-const webgpu::TextureView &LightRenderer::GetView() const {
+const webgpu::TextureView &LightingRenderPass::GetView() const {
   return render_targets_.color_targets().front().view();
 }
 
-std::size_t LightRenderer::AddLight(const PointLight &light) {
+std::size_t LightingRenderPass::AddLight(const PointLight &light) {
   const std::size_t index = point_lights_.size();
   dirty_point_lights_.push_back(index);
   point_lights_.push_back(light);
@@ -180,7 +180,7 @@ std::size_t LightRenderer::AddLight(const PointLight &light) {
   return index;
 }
 
-std::size_t LightRenderer::AddLight(const DirectionalLight &light) {
+std::size_t LightingRenderPass::AddLight(const DirectionalLight &light) {
   const std::size_t index = directional_lights_.size();
   dirty_directional_lights_.push_back(index);
   directional_lights_.push_back(light);
@@ -188,7 +188,7 @@ std::size_t LightRenderer::AddLight(const DirectionalLight &light) {
   return index;
 }
 
-void LightRenderer::SetLight(const std::size_t index, const PointLight &light) {
+void LightingRenderPass::SetLight(const std::size_t index, const PointLight &light) {
   if (index >= point_lights_.size()) {
     point_lights_.resize(index + 1, DUMMY_POINT_LIGHT);
   }
@@ -197,7 +197,7 @@ void LightRenderer::SetLight(const std::size_t index, const PointLight &light) {
   point_lights_[index] = light;
 }
 
-void LightRenderer::SetLight(const std::size_t index, const DirectionalLight &light) {
+void LightingRenderPass::SetLight(const std::size_t index, const DirectionalLight &light) {
   if (index >= directional_lights_.size()) {
     directional_lights_.resize(index + 1, DUMMY_DIRECTIONAL_LIGHT);
   }
@@ -208,31 +208,31 @@ void LightRenderer::SetLight(const std::size_t index, const DirectionalLight &li
   directional_lights_[index] = light;
 }
 
-PointLight &LightRenderer::GePointtLight(const std::size_t index) {
+PointLight &LightingRenderPass::GePointtLight(const std::size_t index) {
   dirty_point_lights_.push_back(index);
 
   return point_lights_[index];
 }
 
-DirectionalLight &LightRenderer::GetDirectionalLight(const std::size_t index) {
+DirectionalLight &LightingRenderPass::GetDirectionalLight(const std::size_t index) {
   dirty_directional_lights_.push_back(index);
 
   return directional_lights_[index];
 }
 
-const std::vector<PointLight> &LightRenderer::point_lights() const {
+const std::vector<PointLight> &LightingRenderPass::point_lights() const {
   return point_lights_;
 }
 
-const std::vector<DirectionalLight> &LightRenderer::directional_lights() const {
+const std::vector<DirectionalLight> &LightingRenderPass::directional_lights() const {
   return directional_lights_;
 }
 
-void LightRenderer::SetCameraPosition(webgpu::Queue &queue, const math::vec3f &position) {
+void LightingRenderPass::SetCameraPosition(webgpu::Queue &queue, const math::vec3f &position) {
   camera_.position(queue, position);
 }
 
-void LightRenderer::Light(
+void LightingRenderPass::LightingPass(
     const webgpu::TextureView &world_position_view,
     const webgpu::TextureView &albedo_view,
     const webgpu::TextureView &normal_view,

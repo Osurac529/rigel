@@ -38,8 +38,9 @@ private:
 } // namespace rigel::geometry
 
 namespace std {
+
 template <> struct hash<rigel::geometry::Vertex> {
-  [[nodiscard]] std::size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
+  [[nodiscard]] inline size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
     return vertex.hash();
   }
 };

@@ -14,6 +14,8 @@ namespace bounding_volume {
 
 class Sphere {
 public:
+  Sphere() = default;
+
   explicit Sphere(const math::vec3f &center, float radius);
 
   explicit Sphere(const geometry::Geometry &geometry);

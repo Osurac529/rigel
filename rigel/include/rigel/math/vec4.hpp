@@ -89,6 +89,15 @@ public:
 
   T &a() { return w_; }
 
+  vec4<T> &Set(const T x, const T y, const T z, const T w) {
+    x_ = x;
+    y_ = y;
+    z_ = z;
+    w_ = w;
+
+    return *this;
+  }
+
   vec4 &Normalize() {
     const T length = Length();
     x_ /= length;
@@ -97,6 +106,10 @@ public:
     w_ /= length;
 
     return *this;
+  }
+
+  [[nodiscard]] bool operator==(const vec4 &other) const noexcept {
+    return x_ == other.x_ && y_ == other.y_ && z_ == other.z_ && w_ == other.w_;
   }
 
   vec4 operator-() const { return vec4(-x_, -y_, -z_, -w_); }

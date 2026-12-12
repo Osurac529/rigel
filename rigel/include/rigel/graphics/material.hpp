@@ -3,88 +3,81 @@
 #include <filesystem>
 #include <variant>
 
-#include "rigel/image/image2d.hpp"
-#include "rigel/math/math.hpp"
+#include "rigel/geometry/attribute_id.hpp"
 #include "webgpu/webgpu.hpp"
 
 namespace rigel::graphics {
 
-class Material {
-public:
-  explicit Material(
-      const webgpu::TextureView &albedo,
-      const webgpu::TextureView &normal,
-      const webgpu::TextureView &roughness_metallic);
-
-  [[nodiscard]] const webgpu::BindGroup &
-  bind_group(const webgpu::BindGroupLayout &bind_group_layout, const webgpu::Device &device);
-
-private:
-  webgpu::BindGroup bind_group_;
-  webgpu::TextureView albedo_;
-  webgpu::TextureView normal_;
-  webgpu::TextureView roughness_metallic_;
-};
+constexpr auto EMPTY_INDEX = std::numeric_limits<std::uint32_t>::max();
 
 class CPUMaterial {
 public:
-  explicit CPUMaterial(
-      image::Image2DRGBA8 &&albedo,
-      image::Image2DRGB8 &&normal,
-      image::Image2DR8 &&occlusion,
-      image::Image2DRG8 &&roughness_metallic,
-      image::Image2DRGB8 &&emissive);
+  [[nodiscard]] static webgpu::BindGroupLayout CreateBindGroupLayout(const webgpu::Device &device);
 
-  const image::Image2DRGBA8 &albedo() const;
+  void SetAlbedo(
+      std::uint32_t texture_index,
+      std::uint32_t sampler_index,
+      geometry::AttributeID texture_coordinate_attribute_id);
 
-  const image::Image2DRGB8 &normal() const;
+  [[nodiscard]] bool IsAlbedoEmpty() const;
 
-  const image::Image2DR8 &occlusion() const;
+  void SetNormal(
+      std::uint32_t texture_index,
+      std::uint32_t sampler_index,
+      geometry::AttributeID texture_coordinate_attribute_id);
 
-  const image::Image2DRG8 &roughness_metallic() const;
+  [[nodiscard]] bool IsNormalEmpty() const;
 
-  const image::Image2DRGB8 &emissive() const;
+  void SetRoughness(
+      std::uint32_t texture_index,
+      std::uint32_t sampler_index,
+      geometry::AttributeID texture_coordinate_attribute_id);
+
+  [[nodiscard]] bool IsRoughnessEmpty() const;
+
+  void SetMetallic(
+      std::uint32_t texture_index,
+      std::uint32_t sampler_index,
+      geometry::AttributeID texture_coordinate_attribute_id);
+
+  [[nodiscard]] bool IsMetallicEmpty() const;
+
+  void SetEmissive(
+      std::uint32_t texture_index,
+      std::uint32_t sampler_index,
+      geometry::AttributeID texture_coordinate_attribute_id);
+
+  [[nodiscard]] bool IsEmissiveEmpty() const;
+
+  void SetOcclusion(
+      std::uint32_t texture_index,
+      std::uint32_t sampler_index,
+      geometry::AttributeID texture_coordinate_attribute_id);
+
+  [[nodiscard]] bool IsOcclusionEmpty() const;
+
+  [[nodiscard]] webgpu::BindGroup Build(
+      const webgpu::Device &device,
+      const std::vector<webgpu::TextureView> &textures,
+      const std::vector<webgpu::Sampler> &samplers) const;
+
+  void Offset(std::uint32_t texture_offset, std::uint32_t sampler_offset);
 
 private:
-  image::Image2DRGBA8 albedo_;
-  image::Image2DRGB8 normal_;
-  image::Image2DR8 occlusion_;
-  image::Image2DRG8 roughness_metallic_;
-  image::Image2DRGB8 emissive_;
-};
+  static webgpu::BindGroupLayout bind_group_layout_;
 
-class MaterialBuilder {
-public:
-  MaterialBuilder &SetAlbedo(image::Image2DRGBA8 &&albedo);
+  struct Entry {
+    std::uint32_t texture_index = EMPTY_INDEX;
+    std::uint32_t sampler_index = EMPTY_INDEX;
+    geometry::AttributeID texture_coordinate_attribute_id = geometry::EMPTY_ATTRIBUTE;
+  };
 
-  MaterialBuilder &SetAlbedo(const math::vec4f &albedo);
-
-  MaterialBuilder &SetNormal(image::Image2DRGB8 &&normal);
-
-  MaterialBuilder &SetRoughnessMetallic(image::Image2DRG8 &&roughness_metallic);
-
-  MaterialBuilder &SetRoughnessMetallic(float roughness, float metallic);
-
-  MaterialBuilder &SetEmissive(image::Image2DRGB8 &&emissive);
-
-  MaterialBuilder &SetEmissive(const math::vec3f &emissive);
-
-  MaterialBuilder &SetOcclusion(image::Image2DR8 &&occlusion);
-
-  MaterialBuilder &SetOcclusion(float occlusion);
-
-  [[nodiscard]] Material Build(const webgpu::Device &device) const;
-
-  [[nodiscard]] CPUMaterial Build();
-
-private:
-  // todo: handle fields that can have a value instead of a texture, for now use a 1x1 texture when
-  // a value is used.
-  image::Image2DRGBA8 albedo_;
-  image::Image2DRGB8 normal_;
-  image::Image2DR8 occlusion_;
-  image::Image2DRG8 roughness_metallic_;
-  image::Image2DRGB8 emissive_;
+  Entry albedo_;
+  Entry normal_;
+  Entry roughness_;
+  Entry metallic_;
+  Entry emissive_;
+  Entry occlusion_;
 };
 
 } // namespace rigel::graphics

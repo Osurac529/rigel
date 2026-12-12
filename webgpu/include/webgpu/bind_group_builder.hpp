@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <string>
 
 #include <webgpu/wgpu.h>
 
@@ -18,7 +19,7 @@ public:
 
   BindGroupBuilder &SetLayout(const BindGroupLayout &layout);
 
-  BindGroup Build(const Device &device);
+  BindGroup Build(const Device &device, const std::string &label = {});
 
 private:
   std::vector<Binding> bindings_;

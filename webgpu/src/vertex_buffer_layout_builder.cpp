@@ -7,7 +7,7 @@ VertexBufferLayout::VertexBufferLayout(
     const std::vector<WGPUVertexAttribute> &attributes)
     : layout_(layout), attributes_(attributes) {}
 
-const WGPUVertexBufferLayout &VertexBufferLayout::Get() {
+const WGPUVertexBufferLayout &VertexBufferLayout::Get() const {
   layout_.attributeCount = attributes_.size();
   layout_.attributes = attributes_.data();
 

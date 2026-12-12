@@ -16,22 +16,25 @@ template <typename T> class vec2;
 template <typename T> class vec3;
 template <typename T> class vec4;
 template <typename T> class mat4x4;
+template <typename T> class quaternion;
 
 // column major matrix
 template <typename T> class mat3x3 {
 public:
   mat3x3() { Identity(); }
 
-  mat3x3(const vec3<T> &column0, const vec3<T> &column1, const vec3<T> &column2) {
+  explicit mat3x3(const std::array<T, 9> &matrix) : matrix_(matrix) {}
+
+  explicit mat3x3(const vec3<T> &column0, const vec3<T> &column1, const vec3<T> &column2) {
     std::memcpy(&matrix_[0], column0.data(), column0.size() * sizeof(T));
     std::memcpy(&matrix_[3], column1.data(), column1.size() * sizeof(T));
     std::memcpy(&matrix_[6], column2.data(), column2.size() * sizeof(T));
   }
 
   // clang-format off
-  mat3x3(const T m00, const T m01, const T m02,   // column 0
-         const T m10, const T m11, const T m12,   // column 1
-         const T m20, const T m21, const T m22) { // column 2
+  explicit mat3x3(const T m00, const T m01, const T m02,   // column 0
+            const T m10, const T m11, const T m12,   // column 1
+            const T m20, const T m21, const T m22) { // column 2
       matrix_[0] = m00;
       matrix_[1] = m01;
       matrix_[2] = m02;
@@ -44,10 +47,26 @@ public:
   }
   // clang-format on
 
-  mat3x3(const mat4x4<T> &matrix)
+  explicit mat3x3(const mat4x4<T> &matrix)
       : mat3x3(vec3(matrix.column(0)), vec3(matrix.column(1)), vec3(matrix.column(2))) {}
 
-  mat3x3(const MakeXRotationT, const T angle) {
+  explicit mat3x3(const quaternion<T> &quaternion) {
+    const T x_sq = quaternion.x() * quaternion.x();
+    const T y_sq = quaternion.y() * quaternion.y();
+    const T z_sq = quaternion.z() * quaternion.z();
+
+    matrix_[0] = 1 - 2 * (y_sq + z_sq);
+    matrix_[1] = 2 * (quaternion.x() * quaternion.y() - quaternion.w() * quaternion.z());
+    matrix_[2] = 2 * (quaternion.x() * quaternion.z() + quaternion.w() * quaternion.y());
+    matrix_[3] = 2 * (quaternion.x() * quaternion.y() + quaternion.w() * quaternion.z());
+    matrix_[4] = 1 - 2 * (x_sq + z_sq);
+    matrix_[5] = 2 * (quaternion.y() * quaternion.z() - quaternion.w() * quaternion.x());
+    matrix_[6] = 2 * (quaternion.x() * quaternion.z() - quaternion.w() * quaternion.y());
+    matrix_[7] = 2 * (quaternion.y() * quaternion.z() + quaternion.w() * quaternion.x());
+    matrix_[8] = 1 - 2 * (x_sq + y_sq);
+  }
+
+  explicit mat3x3(const MakeXRotationT, const T angle) {
     // clang-format off
     matrix_ = {1, 0,                0,                // column 0
                0, std::cos(angle),  std::sin(angle),  // column 1
@@ -55,7 +74,7 @@ public:
     // clang-format on
   }
 
-  mat3x3(const MakeYRotationT, const T angle) {
+  explicit mat3x3(const MakeYRotationT, const T angle) {
     // clang-format off
     matrix_ = {std::cos(angle), 0, -std::sin(angle), // column 0
                0,               1, 0,                // column 1
@@ -63,7 +82,7 @@ public:
     // clang-format on
   }
 
-  mat3x3(const MakeZRotationT, const T angle) {
+  explicit mat3x3(const MakeZRotationT, const T angle) {
     // clang-format off
     matrix_ = {std::cos(angle),  std::sin(angle), 0,  // column 0
                -std::sin(angle), std::cos(angle), 0,  // column 1
@@ -71,7 +90,7 @@ public:
     // clang-format on
   }
 
-  mat3x3(const vec3<T> &scale) {
+  explicit mat3x3(const vec3<T> &scale) {
     matrix_.fill(0);
     matrix_[0] = scale.x();
     matrix_[4] = scale.y();

@@ -1,0 +1,498 @@
+#include "glb_importer.hpp"
+
+#include "rigel/exception.hpp"
+#include "rigel/geometry/compute_tangents_operator.hpp"
+#include "rigel/geometry/geometry.hpp"
+#include "rigel/geometry/invert_handedness_operator.hpp"
+#include "rigel/geometry/pipeline.hpp"
+#include "rigel/geometry/texture_coordinate_vertical_flip_operator.hpp"
+#include "rigel/math/math.hpp"
+#include "rigel/scene_graph/group.hpp"
+#include "rigel/scene_graph/renderable.hpp"
+#include "rigel/scene_graph/transform.hpp"
+#include "rigel/utilities/binary_input_stream.hpp"
+#include "rigel/utilities/string.hpp"
+
+#include <nlohmann/json.hpp>
+
+namespace rigel::glb {
+
+namespace {
+
+enum class ComponentType { BYTE, UNSIGNED_BYTE, SHORT, UNSIGNED_SHORT, UNSIGNED_INT, FLOAT };
+
+[[nodiscard]] ComponentType ToComponentType(const std::int32_t component_type) {
+  switch (component_type) {
+  case 5120:
+    return ComponentType::BYTE;
+
+  case 5121:
+    return ComponentType::UNSIGNED_BYTE;
+
+  case 5122:
+    return ComponentType::SHORT;
+
+  case 5123:
+    return ComponentType::UNSIGNED_SHORT;
+
+  case 5125:
+    return ComponentType::UNSIGNED_INT;
+
+  case 5126:
+    return ComponentType::FLOAT;
+  }
+
+  throw Exception("Unknown component type: " + std::to_string(component_type));
+}
+
+geometry::Topology ToTopology(const std::uint32_t mode) {
+  switch (mode) {
+  case 0:
+    return geometry::Topology::POINT_LIST;
+  case 1:
+    return geometry::Topology::LINE_LIST;
+    // line loop not supported
+  case 3:
+    return geometry::Topology::LINE_STRIP;
+  case 4:
+    return geometry::Topology::TRIANGLE_LIST;
+  case 5:
+    return geometry::Topology::TRIANGLE_STRIP;
+  }
+
+  throw Exception("Unknown primitive mode type: " + std::to_string(mode));
+}
+
+struct AccessInformation {
+  const std::byte *data_ptr;
+  std::uint32_t count;
+  ComponentType component_type;
+  std::uint32_t byte_stride;
+  std::string type;
+};
+
+[[nodiscard]] AccessInformation ReadAccessInformation(
+    const std::uint32_t accessor_index,
+    const nlohmann::json &json,
+    const std::vector<std::vector<std::byte>> &buffers) {
+  AccessInformation access_information;
+
+  const nlohmann::json &accessor_json = json["accessors"].at(accessor_index);
+  const nlohmann::json buffer_view_json =
+      json["bufferViews"][accessor_json["bufferView"].get<std::uint32_t>()];
+  access_information.data_ptr = buffers[buffer_view_json["buffer"]].data() +
+                                buffer_view_json["byteOffset"] + accessor_json["byteOffset"];
+  access_information.count = accessor_json["count"];
+  access_information.component_type = ToComponentType(accessor_json["componentType"]);
+  access_information.byte_stride = buffer_view_json.value("byteStride", 0);
+  access_information.type = accessor_json["type"];
+
+  return access_information;
+}
+
+void ReadIndices(
+    geometry::Geometry &mesh,
+    const std::uint32_t accessor_index,
+    const nlohmann::json &json,
+    const std::vector<std::vector<std::byte>> &buffers) {
+  const AccessInformation access_information = ReadAccessInformation(accessor_index, json, buffers);
+  const std::byte *data_ptr = access_information.data_ptr;
+
+  if ("SCALAR" == access_information.type) {
+    switch (access_information.component_type) {
+    case ComponentType::UNSIGNED_SHORT: {
+      std::vector<std::uint16_t> indices(access_information.count);
+
+      if (0 == access_information.byte_stride) {
+        std::memcpy(indices.data(), data_ptr, access_information.count * sizeof(std::uint16_t));
+      } else {
+        for (std::uint32_t i = 0; i < access_information.count; ++i) {
+          indices[i] = *reinterpret_cast<const std::uint16_t *>(data_ptr);
+          data_ptr += access_information.byte_stride;
+        }
+      }
+
+      mesh.SetIndices(std::move(indices));
+      break;
+    }
+
+    case ComponentType::UNSIGNED_INT: {
+      std::vector<std::uint32_t> indices(access_information.count);
+
+      if (0 == access_information.byte_stride) {
+        std::memcpy(indices.data(), data_ptr, access_information.count * sizeof(std::uint32_t));
+      } else {
+        for (std::uint32_t i = 0; i < access_information.count; ++i) {
+          indices[i] = *reinterpret_cast<const std::uint32_t *>(data_ptr);
+          data_ptr += access_information.byte_stride;
+        }
+      }
+
+      mesh.SetIndices(std::move(indices));
+      break;
+    }
+
+    default:
+      throw Exception("Unsupported type: " + access_information.type);
+      break;
+    }
+  }
+}
+
+void ReadAttribute(
+    geometry::Geometry &mesh,
+    const geometry::AttributeID attribute_id,
+    const std::uint32_t accessor_index,
+    const nlohmann::json &json,
+    const std::vector<std::vector<std::byte>> &buffers) {
+  const AccessInformation access_information = ReadAccessInformation(accessor_index, json, buffers);
+  const std::byte *data_ptr = access_information.data_ptr;
+
+  if ("VEC4" == access_information.type) {
+    switch (access_information.component_type) {
+    case ComponentType::FLOAT: {
+      std::vector<math::vec4f> attribute_data(access_information.count);
+
+      if (0 == access_information.byte_stride) {
+        std::memcpy(
+            attribute_data.data(), data_ptr, access_information.count * sizeof(math::vec4f));
+      } else {
+        for (std::uint32_t i = 0; i < access_information.count; ++i) {
+          attribute_data[i] = *reinterpret_cast<const math::vec4f *>(data_ptr);
+          data_ptr += access_information.byte_stride;
+        }
+      }
+
+      mesh.Set(attribute_id, std::move(attribute_data));
+
+      break;
+    }
+    }
+  } else if ("VEC3" == access_information.type) {
+    switch (access_information.component_type) {
+    case ComponentType::FLOAT: {
+      std::vector<math::vec3f> attribute_data(access_information.count);
+
+      if (0 == access_information.byte_stride) {
+        std::memcpy(
+            attribute_data.data(), data_ptr, access_information.count * sizeof(math::vec3f));
+      } else {
+        for (std::uint32_t i = 0; i < access_information.count; ++i) {
+          attribute_data[i] = *reinterpret_cast<const math::vec3f *>(data_ptr);
+          data_ptr += access_information.byte_stride;
+        }
+      }
+
+      mesh.Set(attribute_id, std::move(attribute_data));
+
+      break;
+    }
+    }
+  } else if ("VEC2" == access_information.type) {
+    switch (access_information.component_type) {
+    case ComponentType::FLOAT: {
+      std::vector<math::vec2f> attribute_data(access_information.count);
+
+      if (0 == access_information.byte_stride) {
+        std::memcpy(
+            attribute_data.data(), data_ptr, access_information.count * sizeof(math::vec2f));
+      } else {
+        for (std::uint32_t i = 0; i < access_information.count; ++i) {
+          attribute_data[i] = *reinterpret_cast<const math::vec2f *>(data_ptr);
+          data_ptr += access_information.byte_stride;
+        }
+      }
+
+      mesh.Set(attribute_id, std::move(attribute_data));
+
+      break;
+    }
+    }
+  } else {
+    throw Exception("Unsupported type: " + access_information.type);
+  }
+}
+
+[[nodiscard]] std::uint16_t ReadMaterial(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &material_json,
+    const nlohmann::json &) {
+  graphics::CPUMaterialBuilder material_builder = asset_library_builder.CreateMaterialBuilder();
+  const nlohmann::json &pbr_metallic_roughness_json = material_json["pbrMetallicRoughness"];
+
+  if (pbr_metallic_roughness_json.contains("baseColorFactor")) {
+    const nlohmann::json &factor_json = pbr_metallic_roughness_json["baseColorFactor"];
+    material_builder.SetAlbedo(
+        math::vec4f(factor_json[0], factor_json[1], factor_json[2], factor_json[3]));
+  }
+
+  material_builder.SetMetallic(pbr_metallic_roughness_json.value("metallicFactor", 0.0f));
+
+  return asset_library_builder.Add(material_builder.Build());
+}
+
+#if 0
+void ReadMaterial(
+    graphics::MaterialBuilder &builder,
+    const std::uint32_t material_index,
+    const nlohmann::json &json,
+    const std::vector<std::vector<std::byte>> &) {
+  const nlohmann::json &material_json = json["materials"][material_index];
+  const nlohmann::json &pbr_metallic_roughness_json = material_json["pbrMetallicRoughness"];
+
+  math::vec4f base_color_factor(1, 1, 1, 1);
+
+  if (pbr_metallic_roughness_json.contains("baseColorFactor")) {
+    const nlohmann::json &factor_json = pbr_metallic_roughness_json["baseColorFactor"];
+    base_color_factor.Set(factor_json[0], factor_json[1], factor_json[2], factor_json[3]);
+  }
+
+  math::vec3f emissive_factor(1, 1, 1);
+
+  if (pbr_metallic_roughness_json.contains("emissiveFactor")) {
+    const nlohmann::json &factor_json = pbr_metallic_roughness_json["emissiveFactor"];
+    emissive_factor.Set(factor_json[0], factor_json[1], factor_json[2]);
+  }
+
+  const float metallic_factor = pbr_metallic_roughness_json.value("metallicFactor", 0.0f);
+  const float roughness_factor = pbr_metallic_roughness_json.value("roughnessFactor", 0.0f);
+
+  if (!pbr_metallic_roughness_json.contains("baseColorTexture")) {
+    builder.SetAlbedo(base_color_factor);
+  }
+
+  if (!pbr_metallic_roughness_json.contains("metallicRoughnessTexture")) {
+    builder.SetRoughnessMetallic(roughness_factor, metallic_factor);
+  }
+
+  if (!pbr_metallic_roughness_json.contains("emissiveTexture")) {
+    builder.SetEmissive(emissive_factor);
+  }
+}
+
+void ReadScenes(
+    scene_graph::Group &root,
+    const nlohmann::json &json,
+    const std::vector<std::vector<Primitive>> &meshes) {
+  const auto &nodes_json = json["nodes"];
+  std::vector<std::shared_ptr<scene_graph::Node>> nodes(nodes_json.size());
+
+  // build nodes first
+  for (std::size_t i = 0; i < nodes_json.size(); ++i) {
+    const nlohmann::json &node_json = nodes_json[i];
+    std::shared_ptr<scene_graph::Node> node;
+
+    if (node_json.contains("matrix")) {
+      node = scene_graph::Transform::Create(
+          math::mat4x4f{node_json["matrix"].get<std::array<float, 16>>()});
+    } else if (
+        node_json.contains("translation") || node_json.contains("rotation") ||
+        node_json.contains("scale")) {
+      math::mat4x4f translation;
+
+      if (node_json.contains("translation")) {
+        const nlohmann::json &translation_json = node_json["translation"];
+        translation = math::mat4x4f{
+            math::vec4f{translation_json[0], translation_json[1], translation_json[2], 1}};
+      }
+
+      math::mat4x4f rotation;
+
+      if (node_json.contains("rotation")) {
+        const nlohmann::json &rotation_json = node_json["rotation"];
+        rotation = math::mat4x4f{math::mat3x3f{math::quaternionf{
+            rotation_json[0], rotation_json[1], rotation_json[2], rotation_json[3]}}};
+      }
+
+      math::mat4x4f scale;
+
+      if (node_json.contains("scale")) {
+        const nlohmann::json &scale_json = node_json["scale"];
+        scale = math::mat4x4f{math::vec3f{
+            scale_json[0],
+            scale_json[1],
+            scale_json[2],
+        }};
+      }
+
+      node = scene_graph::Transform::Create(translation * rotation * scale);
+    } else if (node_json.contains("children")) {
+      node = scene_graph::Group::Create();
+    }
+
+    if (node_json.contains("mesh")) {
+      const std::vector<Primitive> &primitives = meshes[node_json["mesh"].get<std::uint32_t>()];
+
+      if (!node) {
+        if (1 == primitives.size()) {
+          node =
+              scene_graph::Renderable::Create(primitives.front().mesh, primitives.front().material);
+          nodes[i] = std::move(node);
+          continue;
+        } else {
+          node = scene_graph::Group::Create();
+        }
+      }
+
+      auto group = std::dynamic_pointer_cast<scene_graph::Group>(node);
+
+      for (const Primitive &primitive : primitives) {
+        group->AddChild(scene_graph::Renderable::Create(primitive.mesh, primitive.material));
+      }
+    }
+
+    nodes[i] = std::move(node);
+  }
+
+  // connect child nodes
+  for (std::size_t i = 0; i < nodes_json.size(); ++i) {
+    const nlohmann::json &node_json = nodes_json[i];
+
+    if (node_json.contains("children")) {
+      const auto &group = std::dynamic_pointer_cast<scene_graph::Group>(nodes[i]);
+
+      for (const std::uint32_t child_index : node_json["children"]) {
+        group->AddChild(nodes[child_index]);
+      }
+    }
+  }
+
+  if (json.contains("scenes")) {
+    const nlohmann::json &scenes_json = json["scenes"];
+
+    if (1 == scenes_json.size()) {
+      for (const std::uint32_t node_index : scenes_json.front()["nodes"]) {
+        root.AddChild(nodes[node_index]);
+      }
+    } else {
+      for (const nlohmann::json &scene_json : scenes_json) {
+        std::shared_ptr<scene_graph::Group> scene = scene_graph::Group::Create();
+
+        root.AddChild(scene);
+
+        for (const std::uint32_t node_index : scene_json["nodes"]) {
+          scene->AddChild(nodes[node_index]);
+        }
+      }
+    }
+  }
+}
+#endif
+
+} // namespace
+
+void Import(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const std::filesystem::path &path) {
+  try {
+    utilities::BinaryInputStream stream(path);
+
+    std::uint32_t magic;
+    stream.Read(magic);
+
+    if (0x46546C67U != magic) {
+      throw Exception("Not a glb file: " + path.string());
+    }
+
+    std::uint32_t version;
+    stream.Read(version);
+
+    if (2 != version) {
+      throw Exception("GLB version not supported: " + std::to_string(version));
+    }
+
+    std::uint32_t file_size;
+    stream.Read(file_size);
+
+    nlohmann::json json;
+    std::vector<std::vector<std::byte>> buffers;
+    std::unordered_map<std::size_t, std::uint16_t> material_index_map;
+
+    while (stream.stream().tellg() < file_size) {
+      std::uint32_t chunk_length;
+      stream.Read(chunk_length);
+
+      std::uint32_t chunk_type;
+      stream.Read(chunk_type);
+
+      switch (chunk_type) {
+      case 0x4E4F534AU: {
+        stream.stream() >> json;
+        break;
+      }
+
+      case 0x004E4942: {
+        std::vector<std::byte> buffer;
+        buffer.resize(chunk_length);
+
+        stream.Read(buffer.data(), buffer.size());
+        buffers.push_back(std::move(buffer));
+        break;
+      }
+
+      default:
+        stream.stream().seekg(chunk_length, std::ios_base::cur);
+        break;
+      }
+    }
+
+    const nlohmann::json &materials_json = json["materials"];
+    for (std::size_t i = 0; i < materials_json.size(); ++i) {
+      material_index_map[i] = ReadMaterial(asset_library_builder, materials_json[i], json);
+    }
+
+    for (const nlohmann::json &mesh_json : json["meshes"]) {
+      for (const nlohmann::json &primitive_json : mesh_json["primitives"]) {
+        geometry::Geometry geometry(ToTopology(primitive_json["mode"]));
+
+        for (const auto &[attribute_name, accessor_index] : primitive_json["attributes"].items()) {
+          if ("POSITION" == attribute_name) {
+            ReadAttribute(geometry, geometry::POSITION_ATTRIBUTE, accessor_index, json, buffers);
+          } else if ("NORMAL" == attribute_name) {
+            ReadAttribute(geometry, geometry::NORMAL_ATTRIBUTE, accessor_index, json, buffers);
+          } else if ("TANGENT" == attribute_name) {
+            ReadAttribute(geometry, geometry::TANGENT_ATTRIBUTE, accessor_index, json, buffers);
+          } else if (0 == attribute_name.find("TEXCOORD_")) {
+            ReadAttribute(
+                geometry,
+                geometry::TEXTURE_ATTRIBUTE_BEGIN +
+                    utilities::FromString<std::uint32_t>(
+                        attribute_name.substr(attribute_name.find('_') + 1)),
+                accessor_index, json, buffers);
+          } else if (0 == attribute_name.find("COLOR_")) {
+            ReadAttribute(
+                geometry,
+                geometry::COLOR_ATTRIBUTE_BEGIN +
+                    utilities::FromString<std::uint32_t>(
+                        attribute_name.substr(attribute_name.find('_') + 1)),
+                accessor_index, json, buffers);
+          }
+        }
+
+        if (primitive_json.contains("indices")) {
+          ReadIndices(geometry, primitive_json["indices"], json, buffers);
+        }
+
+        geometry::Pipeline pipeline;
+
+        pipeline.Register(std::make_unique<geometry::ComputeTangentsOperator>());
+        pipeline.Register(std::make_unique<geometry::InvertHandednessOperator>());
+        pipeline.Register(std::make_unique<geometry::TextureCoordinateVerticalFlipOperator>());
+
+        if (!pipeline.Run(geometry)) {
+          throw Exception("Pipeline failed to run.");
+        }
+
+        if (primitive_json.contains("material")) {
+          asset_library_builder.Add(geometry, material_index_map[primitive_json["material"]]);
+        } else {
+          asset_library_builder.Add(geometry);
+        }
+      }
+    }
+  } catch (const std::ofstream::failure &failure) {
+    throw Exception("Failed to read: " + path.string() + " :" + failure.what());
+  }
+}
+
+} // namespace rigel::glb

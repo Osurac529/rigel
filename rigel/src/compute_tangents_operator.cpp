@@ -1,5 +1,7 @@
 #include "rigel/geometry/compute_tangents_operator.hpp"
 
+#include <iostream>
+
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 
@@ -7,7 +9,8 @@ namespace rigel::geometry {
 
 bool ComputeTangentsOperator::operator()(Geometry &geometry) {
   if (!geometry.HasAttribute(TEXTURE_ATTRIBUTE) || !geometry.HasAttribute(NORMAL_ATTRIBUTE)) {
-    throw Exception("Tangets require texture and normal attributes.");
+    std::cout << "Tangets require texture and normal attributes." << std::endl;
+    return true;
   }
 
   const auto vertex_count = geometry.GetVertexCount();

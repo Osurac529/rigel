@@ -6,8 +6,12 @@
 #include <vector>
 
 #include "rigel/exception.hpp"
+#include "rigel/geometry/compute_tangents_operator.hpp"
 #include "rigel/geometry/geometry.hpp"
 #include "rigel/geometry/geometry_builder.hpp"
+#include "rigel/geometry/invert_handedness_operator.hpp"
+#include "rigel/geometry/pipeline.hpp"
+#include "rigel/geometry/texture_coordinate_vertical_flip_operator.hpp"
 #include "rigel/utilities/string.hpp"
 
 namespace rigel::obj {
@@ -134,7 +138,19 @@ geometry::Geometry Import(const std::filesystem::path &path) {
       IgnoreWhiteSpace(stream);
     }
 
-    return builder.Build();
+    geometry::Geometry geometry = builder.Build();
+
+    geometry::Pipeline pipeline;
+
+    pipeline.Register(std::make_unique<geometry::ComputeTangentsOperator>());
+    pipeline.Register(std::make_unique<geometry::InvertHandednessOperator>());
+    pipeline.Register(std::make_unique<geometry::TextureCoordinateVerticalFlipOperator>());
+
+    if (!pipeline.Run(geometry)) {
+      throw Exception("Pipeline failed to run.");
+    }
+
+    return geometry;
   } catch (const std::ifstream::failure &failure) {
     throw Exception("Failed to read: " + path.generic_string() + " :" + failure.what());
   }

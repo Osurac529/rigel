@@ -4,11 +4,11 @@
 
 namespace rigel::graphics {
 
-class BlitRenderer {
+class BlitRenderPass {
 public:
-  explicit BlitRenderer(const webgpu::Device &device, WGPUTextureFormat destination_format);
+  explicit BlitRenderPass(const webgpu::Device &device, WGPUTextureFormat destination_format);
 
-  void Blit(
+  void BlitPass(
       const webgpu::TextureView &destination,
       const webgpu::TextureView &source,
       const webgpu::Device &device,

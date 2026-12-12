@@ -97,7 +97,7 @@ int main() {
                     .Build())
             .SetVertexState(
                 VertexStateBuilder()
-                    .AddVertexBufferLayout(vertex_buffer.layout)
+                    .AddVertexBufferLayout(vertex_buffer.layout.Build())
                     .SetShader(shader, "vs_main")
                     .Build())
             .Build(device);

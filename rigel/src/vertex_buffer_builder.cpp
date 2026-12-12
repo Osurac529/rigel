@@ -3,6 +3,8 @@
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 
+#include "graphics/build_buffer.hpp"
+
 namespace rigel::graphics {
 
 namespace {
@@ -86,6 +88,8 @@ BuildAttributeIdToFormat(const geometry::Geometry &geometry, const bool half_flo
   return attribute_id_to_format;
 }
 
+
+
 } // namespace
 
 VertexBufferBuilder::VertexBufferBuilder(const Options &options) : options_(options) {}
@@ -146,31 +150,8 @@ VertexBufferBuilder &VertexBufferBuilder::Add(const geometry::Geometry &geometry
   return *this;
 }
 
-VertexBufferBuilder &VertexBufferBuilder::SetBuffer(std::vector<std::byte> &&buffer) {
-  *buffer_ = std::move(buffer);
-
-  return *this;
-}
-
-VertexBufferBuilder &VertexBufferBuilder::SetLayout(webgpu::VertexBufferLayout &&layout) {
-  layout_ = std::move(layout);
-
-  return *this;
-}
-
 VertexBuffer VertexBufferBuilder::Build(const webgpu::Device &device) {
-  if (buffer_->empty()) {
-    throw Exception("Vertex buffer is empty.");
-  }
-
-  VertexBuffer vertex_buffer;
-  vertex_buffer.buffer =
-      webgpu::Buffer(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Vertex, buffer_->size());
-  vertex_buffer.layout = layout_;
-
-  device.GetQueue().WriteBuffer(vertex_buffer.buffer, buffer_->data());
-
-  return vertex_buffer;
+  return BuildVertexBuffer(device, VertexBufferLayout{layout_}, *buffer_);
 }
 
 CPUVertexBuffer VertexBufferBuilder::Build() {
@@ -178,7 +159,7 @@ CPUVertexBuffer VertexBufferBuilder::Build() {
     throw Exception("Vertex buffer is empty.");
   }
 
-  return {layout_, buffer_};
+  return {VertexBufferLayout{layout_}, buffer_};
 }
 
 } // namespace rigel::graphics

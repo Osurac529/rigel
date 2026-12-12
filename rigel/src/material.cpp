@@ -1,150 +1,221 @@
 #include "rigel/graphics/material.hpp"
 
-#include "rigel/graphics/texture2d.hpp"
-#include "rigel/graphics/texture2d_builder.hpp"
+#include <array>
 
 namespace rigel::graphics {
 
-Material::Material(
-    const webgpu::TextureView &albedo,
-    const webgpu::TextureView &normal,
-    const webgpu::TextureView &roughness_metallic)
-    : albedo_(albedo), normal_(normal), roughness_metallic_(roughness_metallic) {}
+webgpu::BindGroupLayout CPUMaterial::bind_group_layout_;
 
-const webgpu::BindGroup &Material::bind_group(
-    const webgpu::BindGroupLayout &bind_group_layout,
-    const webgpu::Device &device) {
-  if (!bind_group_) {
-    bind_group_ =
-        webgpu::BindGroupBuilder()
-            .AddBinding(webgpu::BindingBuilder().SetBinding(0).SetTextureView(albedo_).Build())
-            .AddBinding(webgpu::BindingBuilder().SetBinding(1).SetTextureView(normal_).Build())
-            .AddBinding(
-                webgpu::BindingBuilder().SetBinding(2).SetTextureView(roughness_metallic_).Build())
-            .AddBinding(
-                webgpu::BindingBuilder()
-                    .SetBinding(3)
-                    .SetSampler(webgpu::SamplerBuilder().Build(device))
+webgpu::BindGroupLayout CPUMaterial::CreateBindGroupLayout(const webgpu::Device &device) {
+  if (!CPUMaterial::bind_group_layout_) {
+    webgpu::BindGroupLayoutEntryBuilder texture_binding_builder;
+    texture_binding_builder.SetVisibility(WGPUShaderStage_Fragment)
+        .SetTextureBindingLayout(WGPUTextureSampleType_Float);
+
+    webgpu::BindGroupLayoutEntryBuilder sampler_binding_builder;
+    sampler_binding_builder.SetVisibility(WGPUShaderStage_Fragment)
+        .SetSamplerBindingLayout(WGPUSamplerBindingType_Filtering);
+
+    CPUMaterial::bind_group_layout_ =
+        webgpu::BindGroupLayoutBuilder()
+            .AddLayoutEntry(texture_binding_builder.SetBinding(0).Build())
+            .AddLayoutEntry(texture_binding_builder.SetBinding(1).Build())
+            .AddLayoutEntry(texture_binding_builder.SetBinding(2).Build())
+            .AddLayoutEntry(texture_binding_builder.SetBinding(3).Build())
+            .AddLayoutEntry(texture_binding_builder.SetBinding(4).Build())
+            .AddLayoutEntry(texture_binding_builder.SetBinding(5).Build())
+            .AddLayoutEntry(sampler_binding_builder.SetBinding(6).Build())
+            .AddLayoutEntry(sampler_binding_builder.SetBinding(7).Build())
+            .AddLayoutEntry(sampler_binding_builder.SetBinding(8).Build())
+            .AddLayoutEntry(sampler_binding_builder.SetBinding(9).Build())
+            .AddLayoutEntry(sampler_binding_builder.SetBinding(10).Build())
+            .AddLayoutEntry(sampler_binding_builder.SetBinding(11).Build())
+            .AddLayoutEntry(
+                webgpu::BindGroupLayoutEntryBuilder()
+                    .SetBinding(12)
+                    .SetVisibility(WGPUShaderStage_Fragment)
+                    .SetBufferBindingLayout(WGPUBufferBindingType_Uniform)
                     .Build())
-            .SetLayout(bind_group_layout)
             .Build(device);
   }
 
-  return bind_group_;
+  return CPUMaterial::bind_group_layout_;
 }
 
-CPUMaterial::CPUMaterial(
-    image::Image2DRGBA8 &&albedo,
-    image::Image2DRGB8 &&normal,
-    image::Image2DR8 &&occlusion,
-    image::Image2DRG8 &&roughness_metallic,
-    image::Image2DRGB8 &&emissive)
-    : albedo_(std::move(albedo)), normal_(std::move(normal)), occlusion_(std::move(occlusion)),
-      roughness_metallic_(std::move(roughness_metallic)), emissive_(std::move(emissive)) {}
-
-const image::Image2DRGBA8 &CPUMaterial::albedo() const {
-  return albedo_;
+void CPUMaterial::SetAlbedo(
+    const std::uint32_t texture_index,
+    const std::uint32_t sampler_index,
+    const geometry::AttributeID texture_coordinate_attribute_id) {
+  albedo_.texture_index = texture_index;
+  albedo_.sampler_index = sampler_index;
+  albedo_.texture_coordinate_attribute_id = texture_coordinate_attribute_id;
 }
 
-const image::Image2DRGB8 &CPUMaterial::normal() const {
-  return normal_;
+void CPUMaterial::SetNormal(
+    const std::uint32_t texture_index,
+    const std::uint32_t sampler_index,
+    const geometry::AttributeID texture_coordinate_attribute_id) {
+  normal_.texture_index = texture_index;
+  normal_.sampler_index = sampler_index;
+  normal_.texture_coordinate_attribute_id = texture_coordinate_attribute_id;
 }
 
-const image::Image2DR8 &CPUMaterial::occlusion() const {
-  return occlusion_;
+void CPUMaterial::SetRoughness(
+    const std::uint32_t texture_index,
+    const std::uint32_t sampler_index,
+    const geometry::AttributeID texture_coordinate_attribute_id) {
+  roughness_.texture_index = texture_index;
+  roughness_.sampler_index = sampler_index;
+  roughness_.texture_coordinate_attribute_id = texture_coordinate_attribute_id;
 }
 
-const image::Image2DRG8 &CPUMaterial::roughness_metallic() const {
-  return roughness_metallic_;
+void CPUMaterial::SetMetallic(
+    const std::uint32_t texture_index,
+    const std::uint32_t sampler_index,
+    geometry::AttributeID texture_coordinate_attribute_id) {
+  metallic_.texture_index = texture_index;
+  metallic_.sampler_index = sampler_index;
+  metallic_.texture_coordinate_attribute_id = texture_coordinate_attribute_id;
 }
 
-const image::Image2DRGB8 &CPUMaterial::emissive() const {
-  return emissive_;
+void CPUMaterial::SetEmissive(
+    const std::uint32_t texture_index,
+    const std::uint32_t sampler_index,
+    const geometry::AttributeID texture_coordinate_attribute_id) {
+  emissive_.texture_index = texture_index;
+  emissive_.sampler_index = sampler_index;
+  emissive_.texture_coordinate_attribute_id = texture_coordinate_attribute_id;
 }
 
-MaterialBuilder &MaterialBuilder::SetAlbedo(image::Image2DRGBA8 &&albedo) {
-  albedo_ = std::move(albedo);
-
-  return *this;
+void CPUMaterial::SetOcclusion(
+    const std::uint32_t texture_index,
+    const std::uint32_t sampler_index,
+    const geometry::AttributeID texture_coordinate_attribute_id) {
+  occlusion_.texture_index = texture_index;
+  occlusion_.sampler_index = sampler_index;
+  occlusion_.texture_coordinate_attribute_id = texture_coordinate_attribute_id;
 }
 
-MaterialBuilder &MaterialBuilder::SetAlbedo(const math::vec4f &albedo) {
-  SetAlbedo(
-      image::Image2DRGBA8(
-          1, 1,
-          image::Image2DRGBA8::Pixel((albedo * 255).Cast<typename image::Image2DRGBA8::Type>())));
+webgpu::BindGroup CPUMaterial::Build(
+    const webgpu::Device &device,
+    const std::vector<webgpu::TextureView> &textures,
+    const std::vector<webgpu::Sampler> &samplers) const {
+  const std::array texture_coordinates_map = {
+      albedo_.texture_coordinate_attribute_id - geometry::TEXTURE_ATTRIBUTE_BEGIN,    0U, 0U, 0U,
+      normal_.texture_coordinate_attribute_id - geometry::TEXTURE_ATTRIBUTE_BEGIN,    0U, 0U, 0U,
+      roughness_.texture_coordinate_attribute_id - geometry::TEXTURE_ATTRIBUTE_BEGIN, 0U, 0U, 0U,
+      metallic_.texture_coordinate_attribute_id - geometry::TEXTURE_ATTRIBUTE_BEGIN,  0U, 0U, 0U,
+      emissive_.texture_coordinate_attribute_id - geometry::TEXTURE_ATTRIBUTE_BEGIN,  0U, 0U, 0U,
+      occlusion_.texture_coordinate_attribute_id - geometry::TEXTURE_ATTRIBUTE_BEGIN, 0U, 0U, 0U};
 
-  return *this;
+  webgpu::Buffer texture_coordinates_map_buffer(
+      device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform, sizeof(texture_coordinates_map));
+  device.GetQueue().WriteBuffer(texture_coordinates_map_buffer, texture_coordinates_map.data());
+
+  return webgpu::BindGroupBuilder()
+      .SetLayout(CreateBindGroupLayout(device))
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(0)
+              .SetTextureView(textures[albedo_.texture_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(1)
+              .SetTextureView(textures[normal_.texture_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(2)
+              .SetTextureView(textures[roughness_.texture_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(3)
+              .SetTextureView(textures[metallic_.texture_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(4)
+              .SetTextureView(textures[emissive_.texture_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(5)
+              .SetTextureView(textures[occlusion_.texture_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(6)
+              .SetSampler(samplers[albedo_.sampler_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(7)
+              .SetSampler(samplers[normal_.sampler_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(8)
+              .SetSampler(samplers[roughness_.sampler_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(9)
+              .SetSampler(samplers[metallic_.sampler_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(10)
+              .SetSampler(samplers[emissive_.sampler_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder()
+              .SetBinding(11)
+              .SetSampler(samplers[occlusion_.sampler_index])
+              .Build())
+      .AddBinding(
+          webgpu::BindingBuilder().SetBinding(12).SetBuffer(texture_coordinates_map_buffer).Build())
+      .Build(device);
 }
 
-MaterialBuilder &MaterialBuilder::SetNormal(image::Image2DRGB8 &&normal) {
-  normal_ = std::move(normal);
-
-  return *this;
+void CPUMaterial::Offset(const std::uint32_t texture_offset, const std::uint32_t sampler_offset) {
+  albedo_.texture_index += texture_offset;
+  albedo_.sampler_index += sampler_offset;
+  normal_.texture_index += texture_offset;
+  normal_.sampler_index += sampler_offset;
+  roughness_.texture_index += texture_offset;
+  roughness_.sampler_index += sampler_offset;
+  metallic_.texture_index += texture_offset;
+  metallic_.sampler_index += sampler_offset;
+  emissive_.texture_index += texture_offset;
+  emissive_.sampler_index += sampler_offset;
+  occlusion_.texture_index += texture_offset;
+  occlusion_.sampler_index += sampler_offset;
 }
 
-MaterialBuilder &MaterialBuilder::SetRoughnessMetallic(image::Image2DRG8 &&roughness_metallic) {
-  roughness_metallic_ = std::move(roughness_metallic);
-
-  return *this;
+bool CPUMaterial::IsAlbedoEmpty() const {
+  return EMPTY_INDEX == albedo_.texture_index;
 }
 
-MaterialBuilder &
-MaterialBuilder::SetRoughnessMetallic(const float roughness, const float metallic) {
-  SetRoughnessMetallic(
-      image::Image2DRG8(
-          1, 1,
-          image::Image2DRG8::Pixel(
-              (math::vec2f(roughness, metallic) * 255).Cast<image::Image2DRG8::Type>())));
-
-  return *this;
+bool CPUMaterial::IsNormalEmpty() const {
+  return EMPTY_INDEX == normal_.texture_index;
 }
 
-MaterialBuilder &MaterialBuilder::SetEmissive(image::Image2DRGB8 &&emissive) {
-  emissive_ = std::move(emissive);
-
-  return *this;
+bool CPUMaterial::IsRoughnessEmpty() const {
+  return EMPTY_INDEX == roughness_.texture_index;
 }
 
-MaterialBuilder &MaterialBuilder::SetEmissive(const math::vec3f &emissive) {
-  SetEmissive(
-      image::Image2DRGB8(
-          1, 1,
-          image::Image2DRGB8::Pixel((emissive * 255).Cast<typename image::Image2DRGB8::Type>())));
-
-  return *this;
+bool CPUMaterial::IsMetallicEmpty() const {
+  return EMPTY_INDEX == metallic_.texture_index;
 }
 
-MaterialBuilder &MaterialBuilder::SetOcclusion(image::Image2DR8 &&occlusion) {
-  occlusion_ = std::move(occlusion);
-
-  return *this;
+bool CPUMaterial::IsEmissiveEmpty() const {
+  return EMPTY_INDEX == emissive_.texture_index;
 }
 
-MaterialBuilder &MaterialBuilder::SetOcclusion(const float occlusion) {
-  SetOcclusion(
-      image::Image2DR8(1, 1, static_cast<typename image::Image2DRGB8::Type>(occlusion * 255)));
-
-  return *this;
-}
-
-Material MaterialBuilder::Build(const webgpu::Device &device) const {
-  auto albedo_view =
-      Texture2DBuilder().SetUsage(WGPUTextureUsage_TextureBinding).Build(device, albedo_).View();
-  auto normal_view =
-      Texture2DBuilder().SetUsage(WGPUTextureUsage_TextureBinding).Build(device, normal_).View();
-  auto roughness_metallic_view = Texture2DBuilder()
-                                     .SetUsage(WGPUTextureUsage_TextureBinding)
-                                     .Build(device, roughness_metallic_)
-                                     .View();
-
-  return Material{albedo_view, normal_view, roughness_metallic_view};
-}
-
-CPUMaterial MaterialBuilder::Build() {
-  return CPUMaterial{
-      std::move(albedo_), std::move(normal_), std::move(occlusion_), std::move(roughness_metallic_),
-      std::move(emissive_)};
+bool CPUMaterial::IsOcclusionEmpty() const {
+  return EMPTY_INDEX == occlusion_.texture_index;
 }
 
 } // namespace rigel::graphics

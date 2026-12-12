@@ -153,6 +153,9 @@ def generate_uniform_buffer(
     header_path = path.with_suffix(".hpp")
     source_path = path.with_suffix(".cpp")
 
+    if shader_path.stat().st_mtime < header_path.stat().st_mtime:
+        return
+
     with (
         open(header_path, "w", encoding="utf-8") as header_stream,
         open(source_path, "w", encoding="utf-8") as source_stream,

@@ -16,13 +16,16 @@ template <typename T> class vec2;
 template <typename T> class vec3;
 template <typename T> class vec4;
 template <typename T> class mat3x3;
+template <typename T> class quaternion;
 
 // column major matrix
 template <typename T> class mat4x4 {
 public:
   mat4x4() { Identity(); }
 
-  mat4x4(
+  explicit mat4x4(const std::array<T, 16> &matrix) : matrix_(matrix) {}
+
+  explicit mat4x4(
       const vec4<T> &column0,
       const vec4<T> &column1,
       const vec4<T> &column2,
@@ -34,7 +37,7 @@ public:
   }
 
   // clang-format off
-  mat4x4(const T m00, const T m01, const T m02, const T m03,   // column 0
+  explicit mat4x4(const T m00, const T m01, const T m02, const T m03,   // column 0
          const T m10, const T m11, const T m12, const T m13,   // column 1
          const T m20, const T m21, const T m22, const T m23,   // column 2
          const T m30, const T m31, const T m32, const T m33) { // column 3
@@ -57,9 +60,14 @@ public:
   }
   // clang-format on
 
-  mat4x4(const mat3x3<T> &matrix) : mat4x4(matrix.column(0), matrix.column(1), matrix.column(2)) {}
+  explicit mat4x4(const mat3x3<T> &matrix)
+      : mat4x4(
+            vec4<T>(matrix.column(0), 0),
+            vec4<T>(matrix.column(1), 0),
+            vec4<T>(matrix.column(2), 0),
+            vec4<T>(0, 0, 0, 1)) {}
 
-  mat4x4(
+  explicit mat4x4(
       const T vertical_field_of_view_radians,
       const T aspect_ratio,
       const T near_z,
@@ -82,7 +90,7 @@ public:
   // @param target Position of the target, what the eye is looking at.
   // @param up Up direction normalized.
   //
-  mat4x4(const vec3<T> &eye, const vec3<T> &target, const vec3<T> &up = {0, 1, 0}) {
+  explicit mat4x4(const vec3<T> &eye, const vec3<T> &target, const vec3<T> &up = {0, 1, 0}) {
     const auto zaxis = (target - eye).Normalized();
     const auto xaxis = up.Cross(zaxis).Normalized();
     const auto yaxis = zaxis.Cross(xaxis);
@@ -92,7 +100,7 @@ public:
         xaxis.z(), yaxis.z(), zaxis.z(), 0, -xaxis.Dot(eye), -yaxis.Dot(eye), -zaxis.Dot(eye), 1};
   }
 
-  mat4x4(const MakeXRotationT, const T angle) {
+  explicit mat4x4(const MakeXRotationT, const T angle) {
     // clang-format off
     matrix_ = {1, 0,                0,               0,  // column 0
                0, std::cos(angle),  std::sin(angle), 0,  // column 1
@@ -101,7 +109,7 @@ public:
     // clang-format on
   }
 
-  mat4x4(const MakeYRotationT, const T angle) {
+  explicit mat4x4(const MakeYRotationT, const T angle) {
     // clang-format off
     matrix_ = {std::cos(angle), 0, -std::sin(angle), 0,  // column 0
                0,               1, 0,                0,  // column 1
@@ -110,7 +118,7 @@ public:
     // clang-format on
   }
 
-  mat4x4(const MakeZRotationT, const T angle) {
+  explicit mat4x4(const MakeZRotationT, const T angle) {
     // clang-format off
     matrix_ = {std::cos(angle),  std::sin(angle), 0, 0,  // column 0
                -std::sin(angle), std::cos(angle), 0, 0,  // column 1
@@ -119,10 +127,10 @@ public:
     // clang-format on
   }
 
-  mat4x4(const vec4<T> &translation)
+  explicit mat4x4(const vec4<T> &translation)
       : mat4x4(vec4<T>(1, 0, 0, 0), vec4<T>(0, 1, 0, 0), vec4<T>(0, 0, 1, 0), translation) {}
 
-  mat4x4(const vec3<T> &scale) {
+  explicit mat4x4(const vec3<T> &scale) {
     matrix_.fill(0);
     matrix_[0] = scale.x();
     matrix_[5] = scale.y();

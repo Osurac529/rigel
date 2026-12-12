@@ -25,9 +25,6 @@
     <ClInclude Include="include\rigel\argument_parser\path_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\primitive_argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\uint32_argument.hpp" />
-    <ClInclude Include="include\rigel\asset\asset.hpp" />
-    <ClInclude Include="include\rigel\asset\asset_exporter.hpp" />
-    <ClInclude Include="include\rigel\asset\asset_importer.hpp" />
     <ClInclude Include="include\rigel\bounding_volume\sphere.hpp" />
     <ClInclude Include="include\rigel\exception.hpp" />
     <ClInclude Include="include\rigel\geometry\attribute.hpp" />
@@ -39,19 +36,27 @@
     <ClInclude Include="include\rigel\geometry\invert_handedness_operator.hpp" />
     <ClInclude Include="include\rigel\geometry\texture_coordinate_vertical_flip_operator.hpp" />
     <ClInclude Include="include\rigel\geometry\topology.hpp" />
-    <ClInclude Include="include\rigel\graphics\blit_renderer.hpp" />
+    <ClInclude Include="include\rigel\graphics\asset.hpp" />
+    <ClInclude Include="include\rigel\graphics\asset_library.hpp" />
+    <ClInclude Include="include\rigel\graphics\blit_render_pass.hpp" />
     <ClInclude Include="include\rigel\graphics\color_render_target.hpp" />
     <ClInclude Include="include\rigel\graphics\deferred_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\depth_stencil_render_target.hpp" />
     <ClInclude Include="include\rigel\graphics\directional_light.hpp" />
+    <ClInclude Include="include\rigel\graphics\draw_uniform.hpp" />
+    <ClInclude Include="include\rigel\graphics\engine.hpp" />
+    <ClInclude Include="include\rigel\graphics\frame_uniform.hpp" />
+    <ClInclude Include="include\rigel\graphics\index_buffer.hpp" />
     <ClInclude Include="include\rigel\graphics\index_buffer_builder.hpp" />
-    <ClInclude Include="include\rigel\graphics\light_renderer.hpp" />
+    <ClInclude Include="include\rigel\graphics\lighting_render_pass.hpp" />
     <ClInclude Include="include\rigel\graphics\material.hpp" />
     <ClInclude Include="include\rigel\graphics\point_light.hpp" />
     <ClInclude Include="include\rigel\graphics\render_targets.hpp" />
     <ClInclude Include="include\rigel\graphics\texture2d.hpp" />
     <ClInclude Include="include\rigel\graphics\texture2d_builder.hpp" />
+    <ClInclude Include="include\rigel\graphics\vertex_buffer.hpp" />
     <ClInclude Include="include\rigel\graphics\vertex_buffer_builder.hpp" />
+    <ClInclude Include="include\rigel\graphics\vertex_buffer_layout.hpp" />
     <ClInclude Include="include\rigel\image\convert.hpp" />
     <ClInclude Include="include\rigel\image\image2d.hpp" />
     <ClInclude Include="include\rigel\image\image_builder.hpp" />
@@ -61,6 +66,7 @@
     <ClInclude Include="include\rigel\math\mat3x3.hpp" />
     <ClInclude Include="include\rigel\math\mat4x4.hpp" />
     <ClInclude Include="include\rigel\math\math.hpp" />
+    <ClInclude Include="include\rigel\math\quaternion.hpp" />
     <ClInclude Include="include\rigel\math\tags.hpp" />
     <ClInclude Include="include\rigel\math\utilities.hpp" />
     <ClInclude Include="include\rigel\math\vec2.hpp" />
@@ -85,36 +91,57 @@
     <ClInclude Include="include\rigel\utilities\byte_suffix.hpp" />
     <ClInclude Include="include\rigel\utilities\string.hpp" />
     <ClInclude Include="include\rigel\window.hpp" />
-    <ClInclude Include="src\obj_importer.hpp" />
+    <ClInclude Include="src\graphics\build_buffer.hpp" />
+    <ClInclude Include="src\graphics\obj_importer.hpp" />
     <ClInclude Include="src\png_importer.hpp" />
     <ClInclude Include="src\ppm_exporter.hpp" />
-    <ClInclude Include="src\rm_common.hpp" />
-    <ClInclude Include="src\rm_exporter.hpp" />
-    <ClInclude Include="src\rm_importer.hpp" />
-    <ClInclude Include="src\scene_graph\glb_importer.hpp" />
+    <ClInclude Include="include\rigel\graphics\asset_library_builder.hpp" />
+    <ClInclude Include="src\rm_common.hpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="src\rm_exporter.hpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="src\rm_importer.hpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClInclude>
+    <ClInclude Include="src\graphics\glb_importer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ext\miniz\miniz.c" />
     <ClCompile Include="ext\spng\spng.c" />
     <ClCompile Include="src\argument.cpp" />
     <ClCompile Include="src\argument_parser.cpp" />
-    <ClCompile Include="src\asset_exporter.cpp" />
-    <ClCompile Include="src\asset_importer.cpp" />
+    <ClCompile Include="src\asset_exporter.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\asset_importer.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\asset_library.cpp" />
     <ClCompile Include="src\binary_input_stream.cpp" />
     <ClCompile Include="src\binary_output_stream.cpp" />
     <ClCompile Include="src\choice_argument.cpp" />
     <ClCompile Include="src\compute_tangents_operator.cpp" />
     <ClCompile Include="src\directional_light.cpp" />
+    <ClCompile Include="src\draw_uniform.cpp" />
+    <ClCompile Include="src\engine.cpp" />
     <ClCompile Include="src\geometry_exporter.cpp" />
     <ClCompile Include="src\geometry_importer.cpp" />
+    <ClCompile Include="src\graphics\asset_library_builder.cpp" />
+    <ClCompile Include="src\graphics\build_buffer.cpp" />
+    <ClCompile Include="src\graphics\frame_uniform.cpp" />
+    <ClCompile Include="src\graphics\index_buffer.cpp" />
+    <ClCompile Include="src\graphics\vertex_buffer.cpp" />
+    <ClCompile Include="src\graphics\vertex_buffer_layout.cpp" />
     <ClCompile Include="src\image_importer.cpp" />
-    <ClCompile Include="src\light_renderer.cpp" />
-    <ClCompile Include="src\obj_importer.cpp" />
+    <ClCompile Include="src\lighting_render_pass.cpp" />
+    <ClCompile Include="src\graphics\obj_importer.cpp" />
     <ClCompile Include="src\path_argument.cpp" />
     <ClCompile Include="src\pipeline.cpp" />
     <ClCompile Include="src\ply_stream.cpp" />
     <ClCompile Include="src\application.cpp" />
-    <ClCompile Include="src\blit_renderer.cpp" />
+    <ClCompile Include="src\blit_render_pass.cpp" />
     <ClCompile Include="src\color_render_target.cpp" />
     <ClCompile Include="src\convert.cpp" />
     <ClCompile Include="src\deferred_renderer.cpp" />
@@ -131,11 +158,17 @@
     <ClCompile Include="src\point_light.cpp" />
     <ClCompile Include="src\ppm_exporter.cpp" />
     <ClCompile Include="src\render_targets.cpp" />
-    <ClCompile Include="src\rm_exporter.cpp" />
-    <ClCompile Include="src\rm_importer.cpp" />
-    <ClCompile Include="src\scene_graph\glb_importer.cpp" />
+    <ClCompile Include="src\rm_exporter.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\rm_importer.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\graphics\glb_importer.cpp" />
     <ClCompile Include="src\scene_graph\group.cpp" />
-    <ClCompile Include="src\scene_graph\importer.cpp" />
+    <ClCompile Include="src\scene_graph\importer.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="src\scene_graph\leaf.cpp" />
     <ClCompile Include="src\scene_graph\renderable.cpp" />
     <ClCompile Include="src\scene_graph\transform.cpp" />
@@ -156,6 +189,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="doc\asset.md" />
+    <None Include="doc\engine.md" />
     <None Include="doc\lights.md" />
     <None Include="doc\scene_graph.md" />
     <None Include="README.md" />
@@ -257,12 +291,5 @@
       <ClCompile Include="include\rigel\generated\**\*.cpp" />
       <ClInclude Include="include\rigel\generated\**\*.hpp" />
     </ItemGroup>
-  </Target>
-  <Target Name="GenerateUniforms" BeforeTargets="ClCompile">
-    <ItemGroup>
-      <ShaderFiles Include="$(ProjectDir)\shaders\*.wgsl" />
-    </ItemGroup>
-    <Message Importance="High" Text="Generating uniforms..." />
-    <Exec Command="python3 script/generate_uniform_buffers.py --shader %(ShaderFiles.FullPath) --output_directory include/rigel/generated" />
   </Target>
 </Project>

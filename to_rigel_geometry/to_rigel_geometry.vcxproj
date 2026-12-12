@@ -52,7 +52,7 @@
       <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)\rigel\include;$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-debug\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\rigel\ext;$(SolutionDir)\rigel\include;$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-debug\include</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
@@ -74,7 +74,7 @@
       <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)\rigel\include;$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-release\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)\rigel\ext;$(SolutionDir)\rigel\include;$(SolutionDir)\webgpu\include;$(SolutionDir)\..\..\wgpu\wgpu-windows-x86_64-msvc-release\include</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>

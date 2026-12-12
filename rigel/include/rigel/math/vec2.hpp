@@ -67,12 +67,22 @@ public:
 
   T &g() { return y_; }
 
+  vec2<T> &Set(const T x, const T y) {
+    x_ = x;
+    y_ = y;
+
+    return *this;
+  }
   vec2 &Normalize() {
     const T length = Length();
     x_ /= length;
     y_ /= length;
 
     return *this;
+  }
+
+  [[nodiscard]] bool operator==(const vec2 &other) const noexcept {
+    return x_ == other.x_ && y_ == other.y_;
   }
 
   vec2 operator-() const { return vec2(-x_, -y_); }

@@ -79,6 +79,14 @@ public:
 
   T &b() { return z_; }
 
+  vec3<T> &Set(const T x, const T y, const T z) {
+    x_ = x;
+    y_ = y;
+    z_ = z;
+
+    return *this;
+  }
+
   vec3 &Normalize() {
     const T length = Length();
     x_ /= length;
@@ -86,6 +94,10 @@ public:
     z_ /= length;
 
     return *this;
+  }
+
+  [[nodiscard]] bool operator==(const vec3 &other) const noexcept {
+    return x_ == other.x_ && y_ == other.y_ && z_ == other.z_;
   }
 
   vec3 operator-() const { return vec3(-x_, -y_, -z_); }

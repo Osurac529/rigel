@@ -6,6 +6,39 @@
 
 namespace rigel::graphics {
 
+namespace {
+
+template <typename T>
+[[nodiscard]] Texture2D CreateTexture(
+    webgpu::TextureBuilder &builder,
+    const webgpu::Device &device,
+    const T &image,
+    const WGPUTextureUsage usage,
+    const WGPUTextureFormat format) {
+  const WGPUExtent3D size = {image.width(), image.height(), 1};
+
+  Texture2D texture(builder.SetDimension(WGPUTextureDimension_2D)
+                        .SetFormat(format)
+                        .SetSize(size)
+                        .SetUsage(usage | WGPUTextureUsage_CopyDst)
+                        .Build(device));
+
+  // todo: create each mip-map level by down sampling image
+  WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
+  destination.texture = texture.texture().handle();
+  destination.aspect = WGPUTextureAspect_All;
+
+  WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
+  layout.bytesPerRow = image.BytesPerRow();
+  layout.rowsPerImage = image.height();
+
+  device.GetQueue().WriteTexture(destination, image.data(), image.BytesSize(), layout, size);
+
+  return texture;
+}
+
+} // namespace
+
 Texture2DBuilder &Texture2DBuilder::SetUsage(const WGPUTextureUsage value) {
   usage_ = value;
 
@@ -24,55 +57,25 @@ Texture2DBuilder &Texture2DBuilder::SetSampleCount(const std::uint32_t value) {
   return *this;
 }
 
+Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DR8 &image) {
+  return CreateTexture(builder_, device, image, usage_, WGPUTextureFormat_R8Unorm);
+}
+
+Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DRG8 &image) {
+  return CreateTexture(builder_, device, image, usage_, WGPUTextureFormat_RG8Unorm);
+}
+
 Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DRGB8 &image) {
   // need to convert RGB to RGBA because there is no texture format for RGB
   return Build(device, image::ConvertRGBToRGBA(image));
 }
 
 Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DRGBA8 &image) {
-  const WGPUExtent3D size = {image.width(), image.height(), 1};
-
-  Texture2D texture(builder_.SetDimension(WGPUTextureDimension_2D)
-                        .SetFormat(WGPUTextureFormat_RGBA8Unorm)
-                        .SetSize(size)
-                        .SetUsage(usage_ | WGPUTextureUsage_CopyDst)
-                        .Build(device));
-
-  // todo: create each mip-map level by down sampling image
-  WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-  destination.texture = texture.texture().handle();
-  destination.aspect = WGPUTextureAspect_All;
-
-  WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-  layout.bytesPerRow = image.BytesPerRow();
-  layout.rowsPerImage = image.height();
-
-  device.GetQueue().WriteTexture(destination, image.data(), image.BytesSize(), layout, size);
-
-  return texture;
+  return CreateTexture(builder_, device, image, usage_, WGPUTextureFormat_RGBA8Unorm);
 }
 
-Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DRG8 &image) {
-  const WGPUExtent3D size = {image.width(), image.height(), 1};
-
-  Texture2D texture(builder_.SetDimension(WGPUTextureDimension_2D)
-                        .SetFormat(WGPUTextureFormat_RG8Unorm)
-                        .SetSize(size)
-                        .SetUsage(usage_ | WGPUTextureUsage_CopyDst)
-                        .Build(device));
-
-  // todo: create each mip-map level by down sampling image
-  WGPUTexelCopyTextureInfo destination = WGPU_TEXEL_COPY_TEXTURE_INFO_INIT;
-  destination.texture = texture.texture().handle();
-  destination.aspect = WGPUTextureAspect_All;
-
-  WGPUTexelCopyBufferLayout layout = WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT;
-  layout.bytesPerRow = image.BytesPerRow();
-  layout.rowsPerImage = image.height();
-
-  device.GetQueue().WriteTexture(destination, image.data(), image.BytesSize(), layout, size);
-
-  return texture;
+Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DR32F &image) {
+  return CreateTexture(builder_, device, image, usage_, WGPUTextureFormat_RG32Float);
 }
 
 } // namespace rigel::graphics

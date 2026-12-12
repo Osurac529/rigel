@@ -17,7 +17,12 @@ BindGroupBuilder &BindGroupBuilder::SetLayout(const BindGroupLayout &layout) {
   return *this;
 }
 
-BindGroup BindGroupBuilder::Build(const Device &device) {
+BindGroup BindGroupBuilder::Build(const Device &device, const std::string &label) {
+  if (!label.empty()) {
+    descriptor_.label.data = label.data();
+    descriptor_.label.length = label.length();
+  }
+
   std::vector<WGPUBindGroupEntry> wgpu_bindings;
   wgpu_bindings.reserve(bindings_.size());
 
