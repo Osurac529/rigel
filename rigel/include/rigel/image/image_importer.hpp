@@ -33,7 +33,21 @@ struct ImageImporter {
   static void
   Import(Image2DRGBA8 &image, const std::filesystem::path &path, const Options &options = {});
 
+  static void
+  Import(Image2DR8 &image, const std::byte *data, std::size_t size, const Options &options = {});
+
+  static void
+  Import(Image2DRG8 &image, const std::byte *data, std::size_t size, const Options &options = {});
+
+  static void
+  Import(Image2DRGB8 &image, const std::byte *data, std::size_t size, const Options &options = {});
+
+  static void
+  Import(Image2DRGBA8 &image, const std::byte *data, std::size_t size, const Options &options = {});
+
   [[nodiscard]] static Header ReadHeader(const std::filesystem::path &path);
+
+  [[nodiscard]] static Header ReadHeader(const std::byte *data, std::size_t size);
 };
 
 } // namespace rigel::image

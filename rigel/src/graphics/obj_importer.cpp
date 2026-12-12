@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "rigel/exception.hpp"
+#include "rigel/geometry/center_operator.hpp"
 #include "rigel/geometry/compute_tangents_operator.hpp"
 #include "rigel/geometry/geometry.hpp"
 #include "rigel/geometry/geometry_builder.hpp"
@@ -51,7 +52,7 @@ void GetLine(std::istream &stream, std::string &line) {
 
 } // namespace
 
-geometry::Geometry Import(const std::filesystem::path &path) {
+geometry::Geometry Import(const std::filesystem::path &path, const Options &options) {
   try {
     std::ifstream stream(path);
 
@@ -146,6 +147,10 @@ geometry::Geometry Import(const std::filesystem::path &path) {
     pipeline.Register(std::make_unique<geometry::InvertHandednessOperator>());
     pipeline.Register(std::make_unique<geometry::TextureCoordinateVerticalFlipOperator>());
 
+    if (options.center) {
+      pipeline.Register(std::make_unique<geometry::CenterOperator>());
+    }
+
     if (!pipeline.Run(geometry)) {
       throw Exception("Pipeline failed to run.");
     }
@@ -153,6 +158,19 @@ geometry::Geometry Import(const std::filesystem::path &path) {
     return geometry;
   } catch (const std::ifstream::failure &failure) {
     throw Exception("Failed to read: " + path.generic_string() + " :" + failure.what());
+  }
+}
+
+void Import(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const std::filesystem::path &path,
+    const graphics::CPUAssetLibraryBuilder::Options &options) {
+  geometry::Geometry geometry = Import(path, {.center = options.center});
+
+  if (graphics::EMPTY_MATERIAL_INDEX == options.forced_material_index) {
+    asset_library_builder.Add(geometry);
+  } else {
+    asset_library_builder.Add(geometry, options.forced_material_index);
   }
 }
 

@@ -30,6 +30,8 @@ public:
 
   Image2D() = default;
 
+  explicit Image2D(const std::byte *data, const std::size_t size) { Load(data, size); }
+
   explicit Image2D(const std::filesystem::path &path) { Load(path); }
 
   explicit Image2D(const std::uint32_t width, const std::uint32_t height) { Resize(width, height); }
@@ -75,6 +77,10 @@ public:
 
       row += width_;
     }
+  }
+
+  void Load(const std::byte *data, const std::size_t size) {
+    ImageImporter::Import(*this, data, size);
   }
 
   void Load(const std::filesystem::path &path) { ImageImporter::Import(*this, path); }

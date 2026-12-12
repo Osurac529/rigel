@@ -195,27 +195,27 @@ void CPUMaterial::Offset(const std::uint32_t texture_offset, const std::uint32_t
 }
 
 bool CPUMaterial::IsAlbedoEmpty() const {
-  return EMPTY_INDEX == albedo_.texture_index;
+  return EMPTY_MATERIAL_RESOURCE_INDEX == albedo_.texture_index;
 }
 
 bool CPUMaterial::IsNormalEmpty() const {
-  return EMPTY_INDEX == normal_.texture_index;
+  return EMPTY_MATERIAL_RESOURCE_INDEX == normal_.texture_index;
 }
 
 bool CPUMaterial::IsRoughnessEmpty() const {
-  return EMPTY_INDEX == roughness_.texture_index;
+  return EMPTY_MATERIAL_RESOURCE_INDEX == roughness_.texture_index;
 }
 
 bool CPUMaterial::IsMetallicEmpty() const {
-  return EMPTY_INDEX == metallic_.texture_index;
+  return EMPTY_MATERIAL_RESOURCE_INDEX == metallic_.texture_index;
 }
 
 bool CPUMaterial::IsEmissiveEmpty() const {
-  return EMPTY_INDEX == emissive_.texture_index;
+  return EMPTY_MATERIAL_RESOURCE_INDEX == emissive_.texture_index;
 }
 
 bool CPUMaterial::IsOcclusionEmpty() const {
-  return EMPTY_INDEX == occlusion_.texture_index;
+  return EMPTY_MATERIAL_RESOURCE_INDEX == occlusion_.texture_index;
 }
 
 } // namespace rigel::graphics

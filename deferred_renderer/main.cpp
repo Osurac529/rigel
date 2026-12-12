@@ -70,17 +70,20 @@ int main() {
     Device &device = application.device();
     Queue queue = device.GetQueue();
 
-    const nlohmann::json assets_json = ParseJson("C:\\Users\\miker\\to_rigel_mesh\\assets.json");
+    const nlohmann::json assets_json = ParseJson("C:\\Users\\miker\\to_rigel_mesh\\avacado.json");
 
     graphics::CPUAssetLibraryBuilder asset_library_builder;
 
     for (const nlohmann::json &asset_json : assets_json["assets"]) {
+      graphics::CPUAssetLibraryBuilder::Options options;
+      options.center = asset_json.value("center", false);
+
       if (asset_json.contains("material")) {
-        asset_library_builder.Import(
-            asset_json["geometry"], BuildMaterial(asset_library_builder, asset_json["material"]));
-      } else {
-        asset_library_builder.Import(asset_json["geometry"]);
+        options.forced_material_index =
+            BuildMaterial(asset_library_builder, asset_json["material"]);
       }
+
+      asset_library_builder.Import(asset_json["geometry"], options);
     }
 
     graphics::AssetLibrary asset_library = asset_library_builder.Build().Build(device);
@@ -89,7 +92,7 @@ int main() {
         device, application.window().GetWidth(), application.window().GetHeight(),
         application.GetCurrentTexture().GetFormat());
 
-    //engine.SetRenderScale(3);
+    // engine.SetRenderScale(3);
 
     const graphics::Asset &asset = asset_library.assets[0];
 
@@ -102,36 +105,41 @@ int main() {
     // put a point light over the object
     engine.AddLight(
         graphics::PointLight(
-            asset.sphere.center() + math::vec3f{0, asset.sphere.radius() * 2, 0},
-            math::vec3f{1, 1, 1}));
+            asset.sphere.center() + math::vec3f{0, asset.sphere.radius() * 16, 0},
+            math::vec3f{.1f, .1f, .1f}, 0, 0.1f, .01f));
 
     const float vertical_field_of_view = math::ToRadians(60.0f);
     float angle = 0;
     std::uint32_t frame_count = 0;
     auto last_time = std::chrono::steady_clock::now();
-    std::cout << -asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f)
-              << std::endl;
+    const float near_z = 0.1f;
+    const math::mat4x4f camera_to_projection(
+        vertical_field_of_view,
+        static_cast<float>(application.window().GetWidth()) / application.window().GetHeight(),
+        near_z, 10'000.0f);
+
+    engine.SetCameraToProjection(camera_to_projection);
+
+    float fit_distance = asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f);
+
+    if (fit_distance < near_z) {
+      fit_distance = near_z + asset.sphere.radius();
+    }
+
+    const math::vec3f camera_position(0, 0, -fit_distance);
+    const math::mat4x4 world_to_camera(camera_position, math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
+    engine.SetWorldToCamera(world_to_camera);
+
+    std::cout << "center: " << asset.sphere.center() << " radius: " << asset.sphere.radius()
+              << " camera position:" << camera_position << std::endl;
 
     while (application.IsRunning()) {
       angle += 0.005f;
-
-      const math::vec3f camera_position(
-          0, 0, -asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f));
-
-      const math::mat4x4 world_to_camera(
-          camera_position, math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
-
-      const math::mat4x4f camera_to_projection(
-          vertical_field_of_view,
-          static_cast<float>(application.window().GetWidth()) / application.window().GetHeight(),
-          0.1f, 10'000.0f);
 
       const math::mat4x4f transform_matrix = math::mat4x4f(math::MakeXRotation, angle) *
                                              math::mat4x4f(math::MakeYRotation, angle) *
                                              math::mat4x4f(math::MakeZRotation, angle);
 
-      engine.SetWorldToCamera(world_to_camera);
-      engine.SetCameraToProjection(camera_to_projection);
       asset_instance.draw_uniform.local_to_world(queue, transform_matrix);
 
       application.PollEvents([&application](const int key, const float, const float) {

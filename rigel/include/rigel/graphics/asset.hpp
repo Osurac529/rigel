@@ -6,9 +6,13 @@
 
 namespace rigel::graphics {
 
+using MaterialIndex = std::uint16_t;
+using VertexIndexBufferIndex = std::uint16_t;
+inline const auto EMPTY_MATERIAL_INDEX = std::numeric_limits<MaterialIndex>::max();
+
 struct Asset {
-  std::uint16_t material;
-  std::uint16_t vertex_index_buffer;
+  MaterialIndex material;
+  VertexIndexBufferIndex vertex_index_buffer;
   std::int32_t base_vertex;
   std::uint32_t first_index;
   std::uint32_t index_count;

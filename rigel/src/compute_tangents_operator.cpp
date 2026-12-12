@@ -8,8 +8,8 @@
 namespace rigel::geometry {
 
 bool ComputeTangentsOperator::operator()(Geometry &geometry) {
-  if (!geometry.HasAttribute(TEXTURE_ATTRIBUTE) || !geometry.HasAttribute(NORMAL_ATTRIBUTE)) {
-    std::cout << "Tangets require texture and normal attributes." << std::endl;
+  if (geometry.HasAttribute(TANGENT_ATTRIBUTE) || !geometry.HasAttribute(TEXTURE_ATTRIBUTE) ||
+      !geometry.HasAttribute(NORMAL_ATTRIBUTE)) {
     return true;
   }
 

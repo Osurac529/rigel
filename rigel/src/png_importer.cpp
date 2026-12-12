@@ -15,7 +15,7 @@ namespace rigel::png {
 
 namespace {
 
-[[nodiscard]] const char *color_type_str(const spng_color_type color_type) {
+[[nodiscard]] const char *ToString(const spng_color_type color_type) {
   switch (color_type) {
   case SPNG_COLOR_TYPE_GRAYSCALE:
     return "grayscale";
@@ -50,14 +50,23 @@ namespace {
 
 class PNGContext {
 public:
-  explicit PNGContext(const std::filesystem::path &path) : context_(spng_ctx_new(0)) {
+  explicit PNGContext(spng_ctx *context) : context_(context) {
+    if (nullptr == context_) {
+      throw Exception("Failed to initialize png decoder.");
+    }
+
+    SetChunkLimits(1024ULL * 1024ULL * 64ULL);
+  }
+
+  explicit PNGContext(const std::byte *data, const std::size_t size) : PNGContext(spng_ctx_new(0)) {
+    if (const int status = spng_set_png_buffer(context_, data, size); 0 != status) {
+      spng_ctx_free(context_);
+      throw Exception(spng_strerror(status));
+    }
+  }
+
+  explicit PNGContext(const std::filesystem::path &path) : PNGContext(spng_ctx_new(0)) {
     try {
-      if (nullptr == context_) {
-        throw Exception("Failed to initialize png decoder.");
-      }
-
-      SetChunkLimits(1024ULL * 1024ULL * 64ULL);
-
       if (const errno_t error = fopen_s(&stream_, path.generic_string().c_str(), "rb");
           0 != error) {
         std::ostringstream oss;
@@ -76,19 +85,12 @@ public:
         throw Exception(spng_strerror(status));
       }
     } catch (const Exception &) {
-      if (stream_) {
-        fclose(stream_);
-      }
-
-      spng_ctx_free(context_);
+      Destroy();
       throw;
     }
   }
 
-  ~PNGContext() {
-    fclose(stream_);
-    spng_ctx_free(context_);
-  }
+  ~PNGContext() { Destroy(); }
 
   void SetChunkLimits(const std::size_t limit) {
     if (const int status = spng_set_chunk_limits(context_, limit, limit); 0 != status) {
@@ -145,53 +147,19 @@ public:
   }
 
 private:
+  void Destroy() {
+    if (stream_) {
+      fclose(stream_);
+    }
+
+    spng_ctx_free(context_);
+  }
+
   spng_ctx *context_ = nullptr;
   FILE *stream_ = nullptr;
 };
 
-} // namespace
-
-void Import(image::Image2DR8 &image, const std::filesystem::path &path) {
-  PNGContext context(path);
-
-  const spng_ihdr header = context.GetIHDR();
-  const int format = SPNG_FMT_G8;
-  const std::size_t image_size_bytes = context.GetImageSize(format);
-
-  image.Resize(header.width, header.height);
-
-  if (image_size_bytes != image.BytesSize()) {
-    throw Exception("size mismatch");
-  }
-
-  context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
-}
-
-void Import(image::Image2DRG8 &image, const std::filesystem::path &path) {
-  image::Image2DRGBA8 rgba_image;
-  Import(rgba_image, path);
-  image = ConvertRGBAToRG(rgba_image);
-}
-
-void Import(image::Image2DRGB8 &image, const std::filesystem::path &path) {
-  PNGContext context(path);
-
-  const spng_ihdr header = context.GetIHDR();
-  const int format = SPNG_FMT_RGB8;
-  const std::size_t image_size_bytes = context.GetImageSize(format);
-
-  image.Resize(header.width, header.height);
-
-  if (image_size_bytes != image.BytesSize()) {
-    throw Exception("size mismatch");
-  }
-
-  context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
-}
-
-void Import(image::Image2DRGBA8 &image, const std::filesystem::path &path) {
-  PNGContext context(path);
-
+template <typename T> void ImportInternal(T &image, const int format, PNGContext &context) {
   if (std::optional<spng_chrm> chrm = context.GetCHRM(); chrm) {
     std::cout << "has chrm: " << chrm->red_x << " " << chrm->red_y << std::endl;
   }
@@ -205,9 +173,8 @@ void Import(image::Image2DRGBA8 &image, const std::filesystem::path &path) {
   std::cout << "width: " << header.width << " height: " << header.height
             << " bit depth: " << static_cast<std::uint32_t>(header.bit_depth)
             << " color: " << static_cast<std::uint32_t>(header.color_type) << " "
-            << color_type_str(static_cast<spng_color_type>(header.color_type)) << std::endl;
+            << ToString(static_cast<spng_color_type>(header.color_type)) << std::endl;
 
-  const int format = SPNG_FMT_RGBA8;
   const std::size_t image_size_bytes = context.GetImageSize(format);
 
   image.Resize(header.width, header.height);
@@ -219,8 +186,61 @@ void Import(image::Image2DRGBA8 &image, const std::filesystem::path &path) {
   context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
 }
 
+} // namespace
+
+void Import(image::Image2DR8 &image, const std::filesystem::path &path) {
+  PNGContext context(path);
+  ImportInternal(image, SPNG_FMT_G8, context);
+}
+
+void Import(image::Image2DRG8 &image, const std::filesystem::path &path) {
+  image::Image2DRGBA8 rgba_image;
+  Import(rgba_image, path);
+  image = ConvertRGBAToRG(rgba_image);
+}
+
+void Import(image::Image2DRGB8 &image, const std::filesystem::path &path) {
+  PNGContext context(path);
+  ImportInternal(image, SPNG_FMT_RGB8, context);
+}
+
+void Import(image::Image2DRGBA8 &image, const std::filesystem::path &path) {
+  PNGContext context(path);
+  ImportInternal(image, SPNG_FMT_RGBA8, context);
+}
+
+void Import(image::Image2DR8 &image, const std::byte *data, std::size_t size) {
+  PNGContext context(data, size);
+  ImportInternal(image, SPNG_FMT_G8, context);
+}
+void Import(image::Image2DRG8 &image, const std::byte *data, std::size_t size) {
+  image::Image2DRGBA8 rgba_image;
+  Import(rgba_image, data, size);
+  image = ConvertRGBAToRG(rgba_image);
+}
+
+void Import(image::Image2DRGB8 &image, const std::byte *data, std::size_t size) {
+  PNGContext context(data, size);
+  ImportInternal(image, SPNG_FMT_RGB8, context);
+}
+
+void Import(image::Image2DRGBA8 &image, const std::byte *data, std::size_t size) {
+  PNGContext context(data, size);
+  ImportInternal(image, SPNG_FMT_RGBA8, context);
+}
+
 image::Header ReadHeader(const std::filesystem::path &path) {
   const spng_ihdr header = PNGContext(path).GetIHDR();
+
+  return {
+      .width = header.width,
+      .height = header.height,
+      .bit_depth = header.bit_depth,
+      .channels = GetNumChannels(static_cast<spng_color_type>(header.color_type))};
+}
+
+image::Header ReadHeader(const std::byte *data, const std::size_t size) {
+  const spng_ihdr header = PNGContext(data, size).GetIHDR();
 
   return {
       .width = header.width,

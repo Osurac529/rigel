@@ -26,7 +26,7 @@ struct MaterialReources {
   std::unordered_map<math::vec3f, std::size_t> vec3_textures_map_;
   std::unordered_map<math::vec4f, std::size_t> vec4_textures_map_;
   std::unordered_map<float, std::size_t> scalar_textures_map_;
-  std::uint32_t default_sampler_ = EMPTY_INDEX;
+  std::uint32_t default_sampler_ = EMPTY_MATERIAL_RESOURCE_INDEX;
 
   [[nodiscard]] std::uint32_t default_sampler();
 };
@@ -37,7 +37,7 @@ public:
 
   CPUMaterialBuilder &SetAlbedo(
       std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_INDEX,
+      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
       geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
 
   CPUMaterialBuilder &SetAlbedo(
@@ -46,12 +46,12 @@ public:
 
   CPUMaterialBuilder &SetNormal(
       std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_INDEX,
+      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
       geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
 
   CPUMaterialBuilder &SetRoughness(
       std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_INDEX,
+      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
       geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
 
   CPUMaterialBuilder &
@@ -59,7 +59,7 @@ public:
 
   CPUMaterialBuilder &SetMetallic(
       std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_INDEX,
+      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
       geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
 
   CPUMaterialBuilder &
@@ -67,7 +67,7 @@ public:
 
   CPUMaterialBuilder &SetEmissive(
       std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_INDEX,
+      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
       geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
 
   CPUMaterialBuilder &SetEmissive(
@@ -76,7 +76,7 @@ public:
 
   CPUMaterialBuilder &SetOcclusion(
       std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_INDEX,
+      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
       geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
 
   [[nodiscard]] CPUMaterial Build();
@@ -92,13 +92,16 @@ private:
 
 class CPUAssetLibraryBuilder {
 public:
-  void Import(const std::filesystem::path &path);
+  struct Options {
+    bool center = false;
+    MaterialIndex forced_material_index = EMPTY_MATERIAL_INDEX;
+  };
 
-  void Import(const std::filesystem::path &path, std::uint16_t material_index);
+  void Import(const std::filesystem::path &path, const Options &options = {});
 
   CPUAssetLibraryBuilder &Add(const geometry::Geometry &geometry);
 
-  CPUAssetLibraryBuilder &Add(const geometry::Geometry &geometry, std::uint16_t material_index);
+  CPUAssetLibraryBuilder &Add(const geometry::Geometry &geometry, MaterialIndex material_index);
 
   [[nodiscard]] std::uint32_t Add(image::Image2DR8 &&image);
 
@@ -108,16 +111,24 @@ public:
 
   [[nodiscard]] std::uint32_t Add(image::Image2DRGBA8 &&image);
 
+  template <typename T> [[nodiscard]] const T &Get(const std::uint32_t image_index) const {
+    return std::get<T>(material_resources_.images_[image_index]);
+  }
+
+  template <typename T> void Set(const std::uint32_t image_index, T &&image) {
+    material_resources_.images_[image_index] = std::move(image);
+  }
+
   [[nodiscard]] std::uint32_t Add(WGPUSamplerDescriptor &&sampler);
 
-  [[nodiscard]] std::uint16_t Add(CPUMaterial &&material);
+  [[nodiscard]] MaterialIndex Add(CPUMaterial &&material);
 
   [[nodiscard]] CPUMaterialBuilder CreateMaterialBuilder();
 
   [[nodiscard]] CPUAssetLibrary Build();
 
 private:
-  [[nodiscard]] std::uint16_t default_material();
+  [[nodiscard]] MaterialIndex default_material();
 
   struct VertexIndexBuffersKey {
 
@@ -135,12 +146,10 @@ private:
     }
   };
 
-  static inline const std::uint16_t EMPTY_MATERIAL_INDEX =
-      std::numeric_limits<std::uint16_t>::max();
-  std::unordered_map<VertexIndexBuffersKey, std::uint16_t, VertexIndexBuffersKeyHasher>
+  std::unordered_map<VertexIndexBuffersKey, VertexIndexBufferIndex, VertexIndexBuffersKeyHasher>
       vertex_index_buffers_map_;
   std::vector<CPUVertexIndexBuffers> vertex_index_buffers_;
-  std::uint16_t default_material_ = EMPTY_MATERIAL_INDEX;
+  MaterialIndex default_material_ = EMPTY_MATERIAL_INDEX;
   std::vector<CPUMaterial> materials_;
   std::vector<Asset> assets_;
   MaterialReources material_resources_;

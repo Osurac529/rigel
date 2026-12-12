@@ -86,12 +86,15 @@ int main(int argc, const char **argv) {
     graphics::CPUAssetLibraryBuilder asset_library_builder;
 
     for (const nlohmann::json &asset_json : assets_json["assets"]) {
+      graphics::CPUAssetLibraryBuilder::Options options;
+      options.center = asset_json.value("center", false);
+
       if (asset_json.contains("material")) {
-        asset_library_builder.Import(
-            asset_json["geometry"], BuildMaterial(asset_library_builder, asset_json["material"]));
-      } else {
-        asset_library_builder.Import(asset_json["geometry"]);
+        options.forced_material_index =
+            BuildMaterial(asset_library_builder, asset_json["material"]);
       }
+
+      asset_library_builder.Import(asset_json["geometry"], options);
     }
 
     // asset_library_builder.Build().Save(

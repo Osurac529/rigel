@@ -1,6 +1,10 @@
 #include "glb_importer.hpp"
 
+#include <unordered_map>
+#include <vector>
+
 #include "rigel/exception.hpp"
+#include "rigel/geometry/center_operator.hpp"
 #include "rigel/geometry/compute_tangents_operator.hpp"
 #include "rigel/geometry/geometry.hpp"
 #include "rigel/geometry/invert_handedness_operator.hpp"
@@ -72,16 +76,18 @@ struct AccessInformation {
 };
 
 [[nodiscard]] AccessInformation ReadAccessInformation(
-    const std::uint32_t accessor_index,
+    const std::size_t accessor_index,
     const nlohmann::json &json,
     const std::vector<std::vector<std::byte>> &buffers) {
   AccessInformation access_information;
 
-  const nlohmann::json &accessor_json = json["accessors"].at(accessor_index);
-  const nlohmann::json buffer_view_json =
-      json["bufferViews"][accessor_json["bufferView"].get<std::uint32_t>()];
-  access_information.data_ptr = buffers[buffer_view_json["buffer"]].data() +
-                                buffer_view_json["byteOffset"] + accessor_json["byteOffset"];
+  const nlohmann::json &accessor_json = json["accessors"][accessor_index];
+  const std::size_t buffer_view_index = accessor_json["bufferView"];
+  const nlohmann::json buffer_view_json = json["bufferViews"][buffer_view_index];
+  const std::size_t buffer_index = buffer_view_json["buffer"];
+
+  access_information.data_ptr = buffers[buffer_index].data() + buffer_view_json["byteOffset"] +
+                                accessor_json.value("byteOffset", 0);
   access_information.count = accessor_json["count"];
   access_information.component_type = ToComponentType(accessor_json["componentType"]);
   access_information.byte_stride = buffer_view_json.value("byteStride", 0);
@@ -213,10 +219,31 @@ void ReadAttribute(
   }
 }
 
+void SplitRoughnessMetallic(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    std::vector<std::uint32_t> &image_indices) {
+  const auto &image = asset_library_builder.Get<image::Image2DRGB8>(image_indices.front());
+  image::Image2DR8 roughness(image.width(), image.height());
+  image::Image2DR8 metallic(image.width(), image.height());
+
+  image.Visit(
+      [&roughness, &metallic](
+          const std::uint32_t x, const std::uint32_t y, const image::Image2DRGB8::Pixel &pixel) {
+        roughness.Set(x, y, pixel.g());
+        metallic.Set(x, y, pixel.b());
+        return false;
+      });
+
+  asset_library_builder.Set(image_indices[0], std::move(roughness));
+  image_indices.push_back(asset_library_builder.Add(std::move(metallic)));
+}
+
 [[nodiscard]] std::uint16_t ReadMaterial(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const nlohmann::json &material_json,
-    const nlohmann::json &) {
+    const nlohmann::json &json,
+    std::unordered_map<std::size_t, std::vector<std::uint32_t>> &image_index_map,
+    const std::unordered_map<std::size_t, std::uint32_t> &sampler_index_map) {
   graphics::CPUMaterialBuilder material_builder = asset_library_builder.CreateMaterialBuilder();
   const nlohmann::json &pbr_metallic_roughness_json = material_json["pbrMetallicRoughness"];
 
@@ -226,50 +253,98 @@ void ReadAttribute(
         math::vec4f(factor_json[0], factor_json[1], factor_json[2], factor_json[3]));
   }
 
-  material_builder.SetMetallic(pbr_metallic_roughness_json.value("metallicFactor", 0.0f));
+  if (pbr_metallic_roughness_json.contains("baseColorTexture")) {
+    const nlohmann::json &base_color_texture_json = pbr_metallic_roughness_json["baseColorTexture"];
+    const nlohmann::json &texture_json =
+        json["textures"][base_color_texture_json["index"].get<std::size_t>()];
+
+    material_builder.SetAlbedo(
+        image_index_map.at(texture_json["source"].get<std::size_t>()).front(),
+        texture_json.contains("sampler") ? sampler_index_map.at(texture_json["sampler"])
+                                         : graphics::EMPTY_MATERIAL_RESOURCE_INDEX,
+        geometry::TEXTURE_ATTRIBUTE_BEGIN + base_color_texture_json.value("texcoord", 0));
+  }
+
+  if (pbr_metallic_roughness_json.contains("metallicRoughnessTexture")) {
+    const nlohmann::json &metallic_roughness_texture_json =
+        pbr_metallic_roughness_json["metallicRoughnessTexture"];
+    const nlohmann::json &texture_json =
+        json["textures"][metallic_roughness_texture_json["index"].get<std::size_t>()];
+
+    // need to split roughness/metallic into two
+    std::vector<std::uint32_t> &image_indices =
+        image_index_map.at(texture_json["source"].get<std::size_t>());
+
+    if (1 == image_indices.size()) {
+      SplitRoughnessMetallic(asset_library_builder, image_indices);
+    }
+
+    const std::uint32_t sampler_index = texture_json.contains("sampler")
+                                            ? sampler_index_map.at(texture_json["sampler"])
+                                            : graphics::EMPTY_MATERIAL_RESOURCE_INDEX;
+
+    const geometry::AttributeID texture_coordinate_attribute =
+        geometry::TEXTURE_ATTRIBUTE_BEGIN + metallic_roughness_texture_json.value("texcoord", 0);
+
+    material_builder.SetRoughness(image_indices[0], sampler_index, texture_coordinate_attribute);
+    material_builder.SetMetallic(image_indices[1], sampler_index, texture_coordinate_attribute);
+  } else {
+    if (pbr_metallic_roughness_json.contains("metallicFactor")) {
+      material_builder.SetMetallic(pbr_metallic_roughness_json["metallicFactor"].get<float>());
+    }
+
+    if (pbr_metallic_roughness_json.contains("roughnessFactor")) {
+      material_builder.SetRoughness(pbr_metallic_roughness_json["roughnessFactor"].get<float>());
+    }
+  }
+
+  if (material_json.contains("normalTexture")) {
+    const nlohmann::json &normal_texture_json = material_json["normalTexture"];
+    const nlohmann::json &texture_json =
+        json["textures"][normal_texture_json["index"].get<std::size_t>()];
+
+    material_builder.SetNormal(
+        image_index_map.at(texture_json["source"].get<std::size_t>()).front(),
+        texture_json.contains("sampler") ? sampler_index_map.at(texture_json["sampler"])
+                                         : graphics::EMPTY_MATERIAL_RESOURCE_INDEX,
+        geometry::TEXTURE_ATTRIBUTE_BEGIN + normal_texture_json.value("texcoord", 0));
+  }
 
   return asset_library_builder.Add(material_builder.Build());
 }
 
-#if 0
-void ReadMaterial(
-    graphics::MaterialBuilder &builder,
-    const std::uint32_t material_index,
+[[nodiscard]] std::uint32_t ReadImage(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &image_json,
     const nlohmann::json &json,
-    const std::vector<std::vector<std::byte>> &) {
-  const nlohmann::json &material_json = json["materials"][material_index];
-  const nlohmann::json &pbr_metallic_roughness_json = material_json["pbrMetallicRoughness"];
+    const std::vector<std::vector<std::byte>> &buffers) {
+  const nlohmann::json &buffer_view_json =
+      json["bufferViews"][image_json["bufferView"].get<std::size_t>()];
+  const std::size_t byte_offset = buffer_view_json["byteOffset"];
+  const std::size_t byte_length = buffer_view_json["byteLength"];
+  const std::byte *data_ptr =
+      buffers[buffer_view_json["buffer"].get<std::size_t>()].data() + byte_offset;
 
-  math::vec4f base_color_factor(1, 1, 1, 1);
+  const image::Header header = image::ImageImporter::ReadHeader(data_ptr, byte_length);
 
-  if (pbr_metallic_roughness_json.contains("baseColorFactor")) {
-    const nlohmann::json &factor_json = pbr_metallic_roughness_json["baseColorFactor"];
-    base_color_factor.Set(factor_json[0], factor_json[1], factor_json[2], factor_json[3]);
+  switch (header.channels) {
+  case 1:
+    return asset_library_builder.Add(image::Image2DR8{data_ptr, byte_length});
+
+  case 2:
+    return asset_library_builder.Add(image::Image2DRG8{data_ptr, byte_length});
+
+  case 3:
+    return asset_library_builder.Add(image::Image2DRGB8{data_ptr, byte_length});
+
+  case 4:
+    return asset_library_builder.Add(image::Image2DRGBA8{data_ptr, byte_length});
   }
 
-  math::vec3f emissive_factor(1, 1, 1);
-
-  if (pbr_metallic_roughness_json.contains("emissiveFactor")) {
-    const nlohmann::json &factor_json = pbr_metallic_roughness_json["emissiveFactor"];
-    emissive_factor.Set(factor_json[0], factor_json[1], factor_json[2]);
-  }
-
-  const float metallic_factor = pbr_metallic_roughness_json.value("metallicFactor", 0.0f);
-  const float roughness_factor = pbr_metallic_roughness_json.value("roughnessFactor", 0.0f);
-
-  if (!pbr_metallic_roughness_json.contains("baseColorTexture")) {
-    builder.SetAlbedo(base_color_factor);
-  }
-
-  if (!pbr_metallic_roughness_json.contains("metallicRoughnessTexture")) {
-    builder.SetRoughnessMetallic(roughness_factor, metallic_factor);
-  }
-
-  if (!pbr_metallic_roughness_json.contains("emissiveTexture")) {
-    builder.SetEmissive(emissive_factor);
-  }
+  throw Exception("Unsupported number of image channels.");
 }
 
+#if 0
 void ReadScenes(
     scene_graph::Group &root,
     const nlohmann::json &json,
@@ -379,11 +454,105 @@ void ReadScenes(
 }
 #endif
 
+[[nodiscard]] std::unordered_map<std::size_t, std::uint16_t> ReadMaterials(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &json,
+    std::unordered_map<std::size_t, std::vector<std::uint32_t>> &image_index_map,
+    const std::unordered_map<std::size_t, std::uint32_t> &sampler_index_map) {
+  std::unordered_map<std::size_t, std::uint16_t> material_index_map;
+  const nlohmann::json &materials_json = json["materials"];
+
+  for (std::size_t i = 0; i < materials_json.size(); ++i) {
+    material_index_map[i] = ReadMaterial(
+        asset_library_builder, materials_json[i], json, image_index_map, sampler_index_map);
+  }
+
+  return material_index_map;
+}
+
+[[nodiscard]] std::unordered_map<std::size_t, std::vector<std::uint32_t>> ReadImages(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &json,
+    const std::vector<std::vector<std::byte>> &buffers) {
+  std::unordered_map<std::size_t, std::vector<std::uint32_t>> image_index_map;
+  const nlohmann::json &images_json = json["images"];
+
+  for (std::size_t i = 0; i < images_json.size(); ++i) {
+    image_index_map[i].push_back(ReadImage(asset_library_builder, images_json[i], json, buffers));
+  }
+
+  return image_index_map;
+}
+
+void ReadMeshes(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const graphics::CPUAssetLibraryBuilder::Options &options,
+    const nlohmann::json &json,
+    const std::unordered_map<std::size_t, graphics::MaterialIndex> &material_index_map,
+    const std::vector<std::vector<std::byte>> &buffers) {
+  geometry::Pipeline pipeline;
+
+  pipeline.Register(std::make_unique<geometry::ComputeTangentsOperator>());
+  pipeline.Register(std::make_unique<geometry::InvertHandednessOperator>());
+
+  if (options.center) {
+    pipeline.Register(std::make_unique<geometry::CenterOperator>());
+  }
+
+  for (const nlohmann::json &mesh_json : json["meshes"]) {
+    for (const nlohmann::json &primitive_json : mesh_json["primitives"]) {
+      geometry::Geometry geometry(ToTopology(primitive_json.value("mode", 4)));
+
+      for (const auto &[attribute_name, accessor_index] : primitive_json["attributes"].items()) {
+        if ("POSITION" == attribute_name) {
+          ReadAttribute(geometry, geometry::POSITION_ATTRIBUTE, accessor_index, json, buffers);
+        } else if ("NORMAL" == attribute_name) {
+          ReadAttribute(geometry, geometry::NORMAL_ATTRIBUTE, accessor_index, json, buffers);
+        } else if ("TANGENT" == attribute_name) {
+          ReadAttribute(geometry, geometry::TANGENT_ATTRIBUTE, accessor_index, json, buffers);
+        } else if (0 == attribute_name.find("TEXCOORD_")) {
+          ReadAttribute(
+              geometry,
+              geometry::TEXTURE_ATTRIBUTE_BEGIN +
+                  utilities::FromString<std::uint32_t>(
+                      attribute_name.substr(attribute_name.find('_') + 1)),
+              accessor_index, json, buffers);
+        } else if (0 == attribute_name.find("COLOR_")) {
+          ReadAttribute(
+              geometry,
+              geometry::COLOR_ATTRIBUTE_BEGIN +
+                  utilities::FromString<std::uint32_t>(
+                      attribute_name.substr(attribute_name.find('_') + 1)),
+              accessor_index, json, buffers);
+        }
+      }
+
+      if (primitive_json.contains("indices")) {
+        ReadIndices(geometry, primitive_json["indices"], json, buffers);
+      }
+
+      if (!pipeline.Run(geometry)) {
+        throw Exception("Pipeline failed to run.");
+      }
+
+      if (primitive_json.contains("material")) {
+        asset_library_builder.Add(
+            geometry, graphics::EMPTY_MATERIAL_INDEX == options.forced_material_index
+                          ? material_index_map.at(primitive_json["material"])
+                          : options.forced_material_index);
+      } else {
+        asset_library_builder.Add(geometry);
+      }
+    }
+  }
+}
+
 } // namespace
 
 void Import(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
-    const std::filesystem::path &path) {
+    const std::filesystem::path &path,
+    const graphics::CPUAssetLibraryBuilder::Options &options) {
   try {
     utilities::BinaryInputStream stream(path);
 
@@ -406,7 +575,6 @@ void Import(
 
     nlohmann::json json;
     std::vector<std::vector<std::byte>> buffers;
-    std::unordered_map<std::size_t, std::uint16_t> material_index_map;
 
     while (stream.stream().tellg() < file_size) {
       std::uint32_t chunk_length;
@@ -417,7 +585,11 @@ void Import(
 
       switch (chunk_type) {
       case 0x4E4F534AU: {
-        stream.stream() >> json;
+        std::string json_string(chunk_length, ' ');
+
+        stream.Read(reinterpret_cast<std::byte *>(json_string.data()), json_string.size());
+
+        json = nlohmann::json::parse(json_string);
         break;
       }
 
@@ -436,60 +608,16 @@ void Import(
       }
     }
 
-    const nlohmann::json &materials_json = json["materials"];
-    for (std::size_t i = 0; i < materials_json.size(); ++i) {
-      material_index_map[i] = ReadMaterial(asset_library_builder, materials_json[i], json);
-    }
+    std::unordered_map<std::size_t, std::vector<std::uint32_t>> image_index_map =
+        ReadImages(asset_library_builder, json, buffers);
 
-    for (const nlohmann::json &mesh_json : json["meshes"]) {
-      for (const nlohmann::json &primitive_json : mesh_json["primitives"]) {
-        geometry::Geometry geometry(ToTopology(primitive_json["mode"]));
+    // ReadSamplers();
+    const std::unordered_map<std::size_t, std::uint32_t> sampler_index_map;
 
-        for (const auto &[attribute_name, accessor_index] : primitive_json["attributes"].items()) {
-          if ("POSITION" == attribute_name) {
-            ReadAttribute(geometry, geometry::POSITION_ATTRIBUTE, accessor_index, json, buffers);
-          } else if ("NORMAL" == attribute_name) {
-            ReadAttribute(geometry, geometry::NORMAL_ATTRIBUTE, accessor_index, json, buffers);
-          } else if ("TANGENT" == attribute_name) {
-            ReadAttribute(geometry, geometry::TANGENT_ATTRIBUTE, accessor_index, json, buffers);
-          } else if (0 == attribute_name.find("TEXCOORD_")) {
-            ReadAttribute(
-                geometry,
-                geometry::TEXTURE_ATTRIBUTE_BEGIN +
-                    utilities::FromString<std::uint32_t>(
-                        attribute_name.substr(attribute_name.find('_') + 1)),
-                accessor_index, json, buffers);
-          } else if (0 == attribute_name.find("COLOR_")) {
-            ReadAttribute(
-                geometry,
-                geometry::COLOR_ATTRIBUTE_BEGIN +
-                    utilities::FromString<std::uint32_t>(
-                        attribute_name.substr(attribute_name.find('_') + 1)),
-                accessor_index, json, buffers);
-          }
-        }
+    const std::unordered_map<std::size_t, graphics::MaterialIndex> material_index_map =
+        ReadMaterials(asset_library_builder, json, image_index_map, sampler_index_map);
 
-        if (primitive_json.contains("indices")) {
-          ReadIndices(geometry, primitive_json["indices"], json, buffers);
-        }
-
-        geometry::Pipeline pipeline;
-
-        pipeline.Register(std::make_unique<geometry::ComputeTangentsOperator>());
-        pipeline.Register(std::make_unique<geometry::InvertHandednessOperator>());
-        pipeline.Register(std::make_unique<geometry::TextureCoordinateVerticalFlipOperator>());
-
-        if (!pipeline.Run(geometry)) {
-          throw Exception("Pipeline failed to run.");
-        }
-
-        if (primitive_json.contains("material")) {
-          asset_library_builder.Add(geometry, material_index_map[primitive_json["material"]]);
-        } else {
-          asset_library_builder.Add(geometry);
-        }
-      }
-    }
+    ReadMeshes(asset_library_builder, options, json, material_index_map, buffers);
   } catch (const std::ofstream::failure &failure) {
     throw Exception("Failed to read: " + path.string() + " :" + failure.what());
   }

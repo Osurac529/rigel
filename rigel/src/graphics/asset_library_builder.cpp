@@ -8,13 +8,13 @@
 namespace rigel::graphics {
 
 std::uint32_t MaterialReources::default_sampler() {
-  if (EMPTY_INDEX == default_sampler_) {
+  if (EMPTY_MATERIAL_RESOURCE_INDEX == default_sampler_) {
     default_sampler_ = static_cast<std::uint32_t>(samplers_.size());
 
     WGPUSamplerDescriptor sampler = WGPU_SAMPLER_DESCRIPTOR_INIT;
-    sampler.addressModeU = WGPUAddressMode_ClampToEdge;
-    sampler.addressModeV = WGPUAddressMode_ClampToEdge;
-    sampler.addressModeW = WGPUAddressMode_ClampToEdge;
+    sampler.addressModeU = WGPUAddressMode_Repeat;
+    sampler.addressModeV = WGPUAddressMode_Repeat;
+    sampler.addressModeW = WGPUAddressMode_Repeat;
     sampler.magFilter = WGPUFilterMode_Linear;
     sampler.minFilter = WGPUFilterMode_Linear;
     sampler.mipmapFilter = WGPUMipmapFilterMode_Linear;
@@ -34,7 +34,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetAlbedo(
     const geometry::AttributeID attribute_id) {
   material_.SetAlbedo(
       image_index,
-      EMPTY_INDEX == sampler_index ? material_resources_.default_sampler() : sampler_index,
+      EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
+                                                     : sampler_index,
       attribute_id);
 
   return *this;
@@ -66,7 +67,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetNormal(
     const geometry::AttributeID attribute_id) {
   material_.SetNormal(
       image_index,
-      EMPTY_INDEX == sampler_index ? material_resources_.default_sampler() : sampler_index,
+      EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
+                                                     : sampler_index,
       attribute_id);
 
   return *this;
@@ -78,7 +80,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetRoughness(
     const geometry::AttributeID attribute_id) {
   material_.SetRoughness(
       image_index,
-      EMPTY_INDEX == sampler_index ? material_resources_.default_sampler() : sampler_index,
+      EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
+                                                     : sampler_index,
       attribute_id);
 
   return *this;
@@ -110,7 +113,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetMetallic(
     const geometry::AttributeID attribute_id) {
   material_.SetMetallic(
       image_index,
-      EMPTY_INDEX == sampler_index ? material_resources_.default_sampler() : sampler_index,
+      EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
+                                                     : sampler_index,
       attribute_id);
 
   return *this;
@@ -142,7 +146,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetEmissive(
     const geometry::AttributeID attribute_id) {
   material_.SetEmissive(
       image_index,
-      EMPTY_INDEX == sampler_index ? material_resources_.default_sampler() : sampler_index,
+      EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
+                                                     : sampler_index,
       attribute_id);
 
   return *this;
@@ -175,7 +180,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetOcclusion(
     const geometry::AttributeID attribute_id) {
   material_.SetOcclusion(
       image_index,
-      EMPTY_INDEX == sampler_index ? material_resources_.default_sampler() : sampler_index,
+      EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
+                                                     : sampler_index,
       attribute_id);
 
   return *this;
@@ -283,7 +289,7 @@ CPUAssetLibraryBuilder &CPUAssetLibraryBuilder::Add(const geometry::Geometry &ge
 
 CPUAssetLibraryBuilder &CPUAssetLibraryBuilder::Add(
     const geometry::Geometry &geometry,
-    const std::uint16_t material_index) {
+    const MaterialIndex material_index) {
   Asset asset;
 
   asset.material = material_index;
@@ -301,7 +307,8 @@ CPUAssetLibraryBuilder &CPUAssetLibraryBuilder::Add(
     asset.first_index = 0;
 
     vertex_index_buffers_.emplace_back(std::move(vertex_buffer), std::move(index_buffer));
-    asset.vertex_index_buffer = static_cast<std::uint16_t>(vertex_index_buffers_.size() - 1);
+    asset.vertex_index_buffer =
+        static_cast<VertexIndexBufferIndex>(vertex_index_buffers_.size() - 1);
     vertex_index_buffers_map_[key] = asset.vertex_index_buffer;
   } else {
     CPUVertexIndexBuffers &vertex_index_buffers = vertex_index_buffers_[iter->second];
@@ -315,10 +322,10 @@ CPUAssetLibraryBuilder &CPUAssetLibraryBuilder::Add(
   return *this;
 }
 
-std::uint16_t CPUAssetLibraryBuilder::Add(CPUMaterial &&material) {
+MaterialIndex CPUAssetLibraryBuilder::Add(CPUMaterial &&material) {
   materials_.push_back(std::move(material));
 
-  return static_cast<std::uint16_t>(materials_.size() - 1);
+  return static_cast<MaterialIndex>(materials_.size() - 1);
 }
 
 CPUMaterialBuilder CPUAssetLibraryBuilder::CreateMaterialBuilder() {
@@ -337,45 +344,25 @@ CPUAssetLibrary CPUAssetLibraryBuilder::Build() {
   return asset_library;
 }
 
-std::uint16_t CPUAssetLibraryBuilder::default_material() {
+MaterialIndex CPUAssetLibraryBuilder::default_material() {
   if (EMPTY_MATERIAL_INDEX == default_material_) {
-    default_material_ = static_cast<std::uint16_t>(materials_.size());
+    default_material_ = static_cast<MaterialIndex>(materials_.size());
     materials_.push_back(CreateMaterialBuilder().Build());
   }
 
   return default_material_;
 }
 
-void CPUAssetLibraryBuilder::Import(const std::filesystem::path &path) {
+void CPUAssetLibraryBuilder::Import(const std::filesystem::path &path, const Options &options) {
   const std::filesystem::path extension = path.extension();
 
   if (".obj" == extension) {
-    Add(obj::Import(path));
+    obj::Import(*this, path, options);
     return;
   }
 
   if (".glb" == extension) {
-    glb::Import(*this, path);
-    return;
-  }
-
-  throw Exception(
-      "Unknown asset import extension: " + extension.generic_string() +
-      " from path: " + path.generic_string());
-}
-
-void CPUAssetLibraryBuilder::Import(
-    const std::filesystem::path &path,
-    const std::uint16_t material_index) {
-  const std::filesystem::path extension = path.extension();
-
-  if (".obj" == extension) {
-    Add(obj::Import(path), material_index);
-    return;
-  }
-
-  if (".glb" == extension) {
-    glb::Import(*this, path);
+    glb::Import(*this, path, options);
     return;
   }
 
