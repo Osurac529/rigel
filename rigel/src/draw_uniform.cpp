@@ -3,7 +3,10 @@
 namespace rigel::graphics {
 
 DrawUniform::DrawUniform(const webgpu::Device &device)
-    : buffer_(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform, 112) {}
+    : buffer_(device, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Uniform, 112) {
+  webgpu::Queue queue = device.GetQueue();
+  local_to_world(queue, math::mat4x4f());
+}
 
 void DrawUniform::local_to_world(webgpu::Queue &queue, const math::mat4x4f &local_to_world_matrix) {
   queue.WriteBuffer(buffer_, local_to_world_matrix.data(), sizeof(local_to_world_matrix), 0);

@@ -75,7 +75,7 @@ Engine::Engine(
     const std::uint32_t height,
     const WGPUTextureFormat destination_format)
     : device_(device), queue_(device_.GetQueue()),
-      lighting_render_pass_(device, width, height, WGPUTextureFormat_RGBA8Unorm),
+      lighting_render_pass_(device, width, height, WGPUTextureFormat_RGBA16Float),
       blit_render_pass_(device, destination_format), frame_uniform_(device) {
   // world position (16 bytes)
   render_targets_.AddColorTarget(

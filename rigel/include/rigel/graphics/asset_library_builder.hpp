@@ -22,7 +22,7 @@ namespace rigel::graphics {
 
 struct MaterialReources {
   std::vector<WGPUSamplerDescriptor> samplers_;
-  std::vector<image::AnyImage> images_;
+  std::vector<CPUTexture> textures_;
   std::unordered_map<math::vec3f, std::size_t> vec3_textures_map_;
   std::unordered_map<math::vec4f, std::size_t> vec4_textures_map_;
   std::unordered_map<float, std::size_t> scalar_textures_map_;
@@ -112,11 +112,12 @@ public:
   [[nodiscard]] std::uint32_t Add(image::Image2DRGBA8 &&image);
 
   template <typename T> [[nodiscard]] const T &Get(const std::uint32_t image_index) const {
-    return std::get<T>(material_resources_.images_[image_index]);
+    return std::get<T>(material_resources_.textures_[image_index].image);
   }
 
-  template <typename T> void Set(const std::uint32_t image_index, T &&image) {
-    material_resources_.images_[image_index] = std::move(image);
+  template <typename T> void Set(const std::uint32_t image_index, T &&image, const bool use_srgb) {
+    material_resources_.textures_[image_index].image = std::move(image);
+    material_resources_.textures_[image_index].use_srgb = use_srgb;
   }
 
   [[nodiscard]] std::uint32_t Add(WGPUSamplerDescriptor &&sampler);

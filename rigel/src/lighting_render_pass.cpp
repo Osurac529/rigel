@@ -173,6 +173,8 @@ const webgpu::TextureView &LightingRenderPass::GetView() const {
 }
 
 std::size_t LightingRenderPass::AddLight(const PointLight &light) {
+  light.Validate();
+
   const std::size_t index = point_lights_.size();
   dirty_point_lights_.push_back(index);
   point_lights_.push_back(light);
@@ -181,6 +183,8 @@ std::size_t LightingRenderPass::AddLight(const PointLight &light) {
 }
 
 std::size_t LightingRenderPass::AddLight(const DirectionalLight &light) {
+  light.Validate();
+
   const std::size_t index = directional_lights_.size();
   dirty_directional_lights_.push_back(index);
   directional_lights_.push_back(light);

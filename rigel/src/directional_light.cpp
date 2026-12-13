@@ -27,7 +27,7 @@ const math::vec3f &DirectionalLight::color() const {
   return color_;
 }
 
-void DirectionalLight::Validate() {
+void DirectionalLight::Validate() const {
   if (std::abs(1 - direction_.Length()) > 0.001f) {
     throw Exception("Direction must be normalized.");
   }

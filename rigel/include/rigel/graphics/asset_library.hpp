@@ -32,9 +32,15 @@ struct CPUVertexIndexBuffers {
   CPUIndexBuffer index_buffer;
 };
 
+struct CPUTexture
+{
+  image::AnyImage image;
+  bool use_srgb = false;
+};
+
 struct CPUAssetLibrary {
   std::vector<WGPUSamplerDescriptor> samplers;
-  std::vector<image::AnyImage> textures;
+  std::vector<CPUTexture> textures;
   std::vector<CPUMaterial> materials;
   std::vector<CPUVertexIndexBuffers> vertex_index_buffers;
   std::vector<Asset> assets;

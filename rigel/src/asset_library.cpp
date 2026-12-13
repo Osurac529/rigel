@@ -9,11 +9,15 @@ namespace {
 
 class TextureViewBuilder {
 public:
-  explicit TextureViewBuilder(const webgpu::Device &device) : device_(device) {}
+  explicit TextureViewBuilder(const bool use_srgb, const webgpu::Device &device)
+      : use_srgb_(use_srgb), device_(device) {}
 
   template <typename T> void operator()(const T &image) {
-    texture_view_ =
-        Texture2DBuilder().SetUsage(WGPUTextureUsage_TextureBinding).Build(device_, image).View();
+    texture_view_ = Texture2DBuilder()
+                        .SetUseSRGB(use_srgb_)
+                        .SetUsage(WGPUTextureUsage_TextureBinding)
+                        .Build(device_, image)
+                        .View();
   }
 
   template <> void operator()(const std::monostate &) {}
@@ -21,6 +25,7 @@ public:
   const webgpu::TextureView &texture_view() const { return texture_view_; }
 
 private:
+  bool use_srgb_;
   const webgpu::Device &device_;
   webgpu::TextureView texture_view_;
 };
@@ -35,8 +40,8 @@ void CPUAssetLibrary::Append(CPUAssetLibrary &&asset_library) {
   const auto textures_offset = static_cast<std::uint32_t>(textures.size());
   textures.reserve(textures.size() + asset_library.textures.size());
 
-  for (image::AnyImage &image : asset_library.textures) {
-    textures.push_back(std::move(image));
+  for (CPUTexture &texture : asset_library.textures) {
+    textures.push_back(std::move(texture));
   }
 
   const auto materials_offset = static_cast<std::uint16_t>(materials.size());
@@ -98,10 +103,10 @@ AssetLibrary CPUAssetLibrary::Build(const webgpu::Device &device) const {
         wgpuDeviceCreateSampler(device.handle(), &sampler_descriptor));
   }
 
-  for (const image::AnyImage &image : textures) {
-    TextureViewBuilder texture_view_builder(device);
+  for (const CPUTexture &texture : textures) {
+    TextureViewBuilder texture_view_builder(texture.use_srgb, device);
 
-    std::visit(texture_view_builder, image);
+    std::visit(texture_view_builder, texture.image);
 
     asset_library.textures.push_back(texture_view_builder.texture_view());
   }

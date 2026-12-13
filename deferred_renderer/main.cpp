@@ -70,7 +70,7 @@ int main() {
     Device &device = application.device();
     Queue queue = device.GetQueue();
 
-    const nlohmann::json assets_json = ParseJson("C:\\Users\\miker\\to_rigel_mesh\\avacado.json");
+    const nlohmann::json assets_json = ParseJson("C:\\Users\\miker\\to_rigel_mesh\\test.json");
 
     graphics::CPUAssetLibraryBuilder asset_library_builder;
 
@@ -94,9 +94,11 @@ int main() {
 
     // engine.SetRenderScale(3);
 
-    const graphics::Asset &asset = asset_library.assets[0];
+    const graphics::Asset &asset = asset_library.assets[2];
 
     graphics::AssetInstance asset_instance = engine.AddAsset(asset_library, asset);
+    //graphics::AssetInstance asset_instance2 =
+    //    engine.AddAsset(asset_library, asset_library.assets[0]);
 
     application.SetOnResize([&engine](const std::uint32_t width, const std::uint32_t height) {
       engine.Resize(width, height);
@@ -141,6 +143,7 @@ int main() {
                                              math::mat4x4f(math::MakeZRotation, angle);
 
       asset_instance.draw_uniform.local_to_world(queue, transform_matrix);
+      //asset_instance2.draw_uniform.local_to_world(queue, transform_matrix);
 
       application.PollEvents([&application](const int key, const float, const float) {
         switch (key) {

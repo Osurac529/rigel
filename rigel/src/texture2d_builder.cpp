@@ -71,7 +71,15 @@ Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Ima
 }
 
 Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DRGBA8 &image) {
-  return CreateTexture(builder_, device, image, usage_, WGPUTextureFormat_RGBA8Unorm);
+  return CreateTexture(
+      builder_, device, image, usage_,
+      use_srgb_ ? WGPUTextureFormat_RGBA8UnormSrgb : WGPUTextureFormat_RGBA8Unorm);
+}
+
+Texture2DBuilder &Texture2DBuilder::SetUseSRGB(const bool value) {
+  use_srgb_ = value;
+
+  return *this;
 }
 
 Texture2D Texture2DBuilder::Build(const webgpu::Device &device, const image::Image2DR32F &image) {

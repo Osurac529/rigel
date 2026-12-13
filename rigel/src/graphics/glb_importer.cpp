@@ -234,7 +234,7 @@ void SplitRoughnessMetallic(
         return false;
       });
 
-  asset_library_builder.Set(image_indices[0], std::move(roughness));
+  asset_library_builder.Set(image_indices[0], std::move(roughness), false);
   image_indices.push_back(asset_library_builder.Add(std::move(metallic)));
 }
 
@@ -475,6 +475,11 @@ void ReadScenes(
     const nlohmann::json &json,
     const std::vector<std::vector<std::byte>> &buffers) {
   std::unordered_map<std::size_t, std::vector<std::uint32_t>> image_index_map;
+
+  if (!json.contains("images")) {
+    return image_index_map;
+  }
+
   const nlohmann::json &images_json = json["images"];
 
   for (std::size_t i = 0; i < images_json.size(); ++i) {

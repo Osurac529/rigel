@@ -19,7 +19,7 @@ public:
 
   [[nodiscard]] const math::vec3f &color() const;
 
-  void Validate();
+  void Validate() const;
 
 public:
   // This is specifically done to match the WGSL memory layout in the shader. Size = 32 bytes

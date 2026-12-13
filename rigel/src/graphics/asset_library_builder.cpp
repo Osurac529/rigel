@@ -32,6 +32,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetAlbedo(
     const std::uint32_t image_index,
     const std::uint32_t sampler_index,
     const geometry::AttributeID attribute_id) {
+  material_resources_.textures_[image_index].use_srgb = true;
+
   material_.SetAlbedo(
       image_index,
       EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
@@ -47,9 +49,9 @@ CPUMaterialBuilder::SetAlbedo(const math::vec4f &albedo, const geometry::Attribu
   std::size_t image_index;
 
   if (material_resources_.vec4_textures_map_.end() == iter) {
-    image_index = material_resources_.images_.size();
-    material_resources_.images_.emplace_back(
-        image::Image2DRGBA8{1, 1, (albedo * 255).Cast<image::Image2DRGBA8::Type>()});
+    image_index = material_resources_.textures_.size();
+    material_resources_.textures_.emplace_back(
+        image::Image2DRGBA8{1, 1, (albedo * 255).Cast<image::Image2DRGBA8::Type>()}, true);
     material_resources_.vec4_textures_map_[albedo] = image_index;
   } else {
     image_index = iter->second;
@@ -93,8 +95,8 @@ CPUMaterialBuilder::SetRoughness(const float roughness, const geometry::Attribut
   std::size_t image_index;
 
   if (material_resources_.scalar_textures_map_.end() == iter) {
-    image_index = material_resources_.images_.size();
-    material_resources_.images_.emplace_back(
+    image_index = material_resources_.textures_.size();
+    material_resources_.textures_.emplace_back(
         image::Image2DR8{1, 1, static_cast<image::Image2DR8::Type>(roughness * 255)});
     material_resources_.scalar_textures_map_[roughness] = image_index;
   } else {
@@ -126,8 +128,8 @@ CPUMaterialBuilder::SetMetallic(const float metallic, const geometry::AttributeI
   std::size_t image_index;
 
   if (material_resources_.scalar_textures_map_.end() == iter) {
-    image_index = material_resources_.images_.size();
-    material_resources_.images_.emplace_back(
+    image_index = material_resources_.textures_.size();
+    material_resources_.textures_.emplace_back(
         image::Image2DR8{1, 1, static_cast<image::Image2DR8::Type>(metallic * 255)});
     material_resources_.scalar_textures_map_[metallic] = image_index;
   } else {
@@ -144,6 +146,8 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetEmissive(
     const std::uint32_t image_index,
     const std::uint32_t sampler_index,
     const geometry::AttributeID attribute_id) {
+  material_resources_.textures_[image_index].use_srgb = true;
+
   material_.SetEmissive(
       image_index,
       EMPTY_MATERIAL_RESOURCE_INDEX == sampler_index ? material_resources_.default_sampler()
@@ -160,9 +164,9 @@ CPUMaterialBuilder &CPUMaterialBuilder::SetEmissive(
   std::size_t image_index;
 
   if (material_resources_.vec3_textures_map_.end() == iter) {
-    image_index = material_resources_.images_.size();
-    material_resources_.images_.emplace_back(
-        image::Image2DRGB8{1, 1, (emissive * 255).Cast<image::Image2DRGB8::Type>()});
+    image_index = material_resources_.textures_.size();
+    material_resources_.textures_.emplace_back(
+        image::Image2DRGB8{1, 1, (emissive * 255).Cast<image::Image2DRGB8::Type>()}, true);
     material_resources_.vec3_textures_map_[emissive] = image_index;
   } else {
     image_index = iter->second;
@@ -222,8 +226,8 @@ void CPUMaterialBuilder::SetNormal(
   std::size_t image_index;
 
   if (material_resources_.vec3_textures_map_.end() == iter) {
-    image_index = material_resources_.images_.size();
-    material_resources_.images_.emplace_back(
+    image_index = material_resources_.textures_.size();
+    material_resources_.textures_.emplace_back(
         image::Image2DRGB8{1, 1, (normal * 255).Cast<image::Image2DRGB8::Type>()});
     material_resources_.vec3_textures_map_[normal] = image_index;
   } else {
@@ -241,8 +245,8 @@ void CPUMaterialBuilder::SetOcclusion(
   std::size_t image_index;
 
   if (material_resources_.scalar_textures_map_.end() == iter) {
-    image_index = material_resources_.images_.size();
-    material_resources_.images_.emplace_back(
+    image_index = material_resources_.textures_.size();
+    material_resources_.textures_.emplace_back(
         image::Image2DR8{1, 1, static_cast<image::Image2DR8::Type>(occlusion * 255)});
     material_resources_.scalar_textures_map_[occlusion] = image_index;
   } else {
@@ -254,27 +258,27 @@ void CPUMaterialBuilder::SetOcclusion(
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DR8 &&image) {
-  material_resources_.images_.push_back(std::move(image));
+  material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.images_.size() - 1);
+  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DRG8 &&image) {
-  material_resources_.images_.push_back(std::move(image));
+  material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.images_.size() - 1);
+  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DRGB8 &&image) {
-  material_resources_.images_.push_back(std::move(image));
+  material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.images_.size() - 1);
+  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DRGBA8 &&image) {
-  material_resources_.images_.push_back(std::move(image));
+  material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.images_.size() - 1);
+  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(WGPUSamplerDescriptor &&sampler) {
@@ -338,7 +342,7 @@ CPUAssetLibrary CPUAssetLibraryBuilder::Build() {
   asset_library.assets = std::move(assets_);
   asset_library.materials = std::move(materials_);
   asset_library.samplers = std::move(material_resources_.samplers_);
-  asset_library.textures = std::move(material_resources_.images_);
+  asset_library.textures = std::move(material_resources_.textures_);
   asset_library.vertex_index_buffers = std::move(vertex_index_buffers_);
 
   return asset_library;

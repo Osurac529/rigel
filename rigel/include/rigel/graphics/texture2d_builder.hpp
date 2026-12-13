@@ -15,6 +15,8 @@ public:
 
   Texture2DBuilder &SetSampleCount(std::uint32_t value);
 
+  Texture2DBuilder &SetUseSRGB(bool value);
+
   [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DR8 &image);
 
   [[nodiscard]] Texture2D Build(const webgpu::Device &device, const image::Image2DRG8 &image);
@@ -27,6 +29,7 @@ public:
 
 private:
   WGPUTextureUsage usage_ = WGPUTextureUsage_None;
+  bool use_srgb_ = false;
   webgpu::TextureBuilder builder_;
 };
 
