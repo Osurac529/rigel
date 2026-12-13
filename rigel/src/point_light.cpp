@@ -18,6 +18,17 @@ PointLight::PointLight(
   UpdateRadius();
 }
 
+PointLight::PointLight(const float radius, const math::vec3f &position, const math::vec3f &color)
+    : position_(position), radius_(radius), color_(color), constant_attenuation_(1.0f),
+      linear_attenuation_(0.0f) {
+  if (radius_ <= 0.0f) {
+    throw Exception("radius must be positive.");
+  }
+
+  exponential_attenuation_ =
+      std::abs((-linear_attenuation_ * radius_ - constant_attenuation_) / (radius_ * radius_));
+}
+
 PointLight &PointLight::position(const math::vec3f &position) {
   position_ = position;
 
@@ -77,33 +88,40 @@ float PointLight::radius() const {
 }
 
 void PointLight::Validate() const {
-  if (constant_attenuation_ < 0 || constant_attenuation_ > 1) {
-    throw Exception("Constant attenuation must be in range [0,1].");
+  if (constant_attenuation_ < 0) {
+    throw Exception("Constant attenuation must be greater than or equal to zero.");
   }
 
-  if (linear_attenuation_ < 0 || linear_attenuation_ > 1) {
-    throw Exception("Constant attenuation must be in range [0,1].");
+  if (linear_attenuation_ < 0) {
+    throw Exception("Linear attenuation must be greater than or equal to zero.");
   }
 
   // Exponential attenuation cannot be zero because it is in the denominator of the radius formula.
-  if (exponential_attenuation_ <= 0 || exponential_attenuation_ > 1) {
-    throw Exception("Constant attenuation must be in range (0,1].");
+  if (exponential_attenuation_ <= 0) {
+    throw Exception("Exponential attenuation must be greater than zero.");
   }
 
   if (color_.r() < 0 || color_.r() > 1 || color_.g() < 0 || color_.g() > 1 || color_.b() < 0 ||
       color_.b() > 1) {
     throw Exception("Color must be in range [0,1].");
   }
+
+  if (ComputeDiscriminant() < 0) {
+    throw Exception("Discrimination must be greater than or equal to zero");
+  }
+}
+
+float PointLight::ComputeDiscriminant() const {
+  const float max_channel = std::max(std::max(color_.r(), color_.g()), color_.b());
+
+  return linear_attenuation_ * linear_attenuation_ -
+         4.0f * exponential_attenuation_ * (constant_attenuation_ - 256.0f * max_channel);
 }
 
 void PointLight::UpdateRadius() {
-  const float max_channel = std::max(std::max(color_.r(), color_.g()), color_.b());
-
-  radius_ = (-linear_attenuation_ +
-             std::sqrt(
-                 linear_attenuation_ * linear_attenuation_ -
-                 4 * exponential_attenuation_ * (constant_attenuation_ - 256 * max_channel))) /
-            (2 * exponential_attenuation_);
+  // This formula is just the quadtric solution equation.
+  radius_ =
+      (-linear_attenuation_ + std::sqrt(ComputeDiscriminant())) / (2.0f * exponential_attenuation_);
 }
 
 } // namespace rigel::graphics

@@ -112,7 +112,6 @@ fn CookTorranceBRDF(F0: vec3f,
     let specular = numerator / denominator;
         
     return (kD * albedo / PI + specular) * radiance * NdotL;
-
 }
 
 fn DirectionalLighting(directional_light: DirectionalLight,
@@ -140,7 +139,8 @@ fn PointLighting(point_light: PointLight,
                  albedo: vec3f,
                  roughness_metallic: vec2f) -> vec3f
 {
-    let distance = length(point_light.position - world_position);
+    let light_vector = point_light.position - world_position;
+    let distance = length(light_vector );
 
     // todo: there is a fancier, possibly faster way to handle this
     // https://ogldev.org/www/tutorial37/tutorial37.html
@@ -148,16 +148,14 @@ fn PointLighting(point_light: PointLight,
         discard;
     }
 
-    let light_vector = normalize(point_light.position - world_position);
-
-    let attenuation = 1.0 / (point_light.constant_attenuation + 
-                             point_light.linear_attenuation * distance +
-                             point_light.exponential_attenuation * distance * distance);
-    let radiance = point_light.color * attenuation;
+    let attenuation = (point_light.constant_attenuation + 
+                       point_light.linear_attenuation * distance +
+                       point_light.exponential_attenuation * distance * distance);
+    let radiance = point_light.color / attenuation;
 
     return CookTorranceBRDF(F0, 
                             radiance,
-                            light_vector, 
+                            normalize(light_vector), 
                             view_vector, 
                             normal, 
                             albedo, 
@@ -166,17 +164,6 @@ fn PointLighting(point_light: PointLight,
 
 @fragment
 fn fs_main(in: VertexOutput) -> @location(0) vec4f {
-/*
-    let normal = textureSample(normal_texture, texture_sampler, in.uv).xyz * 2.0 - 1.0;
-    let albedo = textureSample(albedo_texture, texture_sampler, in.uv).rgb;
-
-    let light_direction = normalize(vec3f(0,1,-1));
-    let light_color = vec3f(1,1,1);
-    let color = light_color * albedo * max(dot(normal, light_direction), 0);
-    
-    //return vec4f(pow(color, vec3f(1.0/2.2)), 1);
-    return vec4f(color, 1);
-*/
     let normal = textureSample(normal_texture, texture_sampler, in.uv).xyz * 2.0 - 1.0;
     let world_position = textureSample(world_position_texture, texture_sampler, in.uv).xyz;
     let view_vector = normalize(camera.position - world_position);
@@ -209,14 +196,10 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
                             roughness_metallic);
     }
 
-    //let ambient = vec3f(0.003) * albedo; // * ao
+    //let ambient = vec3f(0.003) * albedo * occlusion;
     //var color = ambient + Lo;
     var color = Lo;
     //color = color / (color + vec3(1.0));
-
-    // gamma/srgb
-    color = pow(color, vec3f(1.0/2.2));
-    //color = pow(color, vec3f(2.2));
 
     return vec4(color, 1.0);   
 }

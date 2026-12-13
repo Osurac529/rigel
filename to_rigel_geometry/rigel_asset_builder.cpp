@@ -71,7 +71,7 @@ BuildMaterial(graphics::CPUAssetLibraryBuilder &builder, const nlohmann::json &m
   }
 
   if (material_json.contains("occlusion")) {
-    material_builder.SetEmissive(builder.Add(image::Image2DR8(material_json["occlusion"])));
+    material_builder.SetOcclusion(builder.Add(image::Image2DR8(material_json["occlusion"])));
   }
 
   return builder.Add(material_builder.Build());

@@ -54,7 +54,7 @@ BuildMaterial(graphics::CPUAssetLibraryBuilder &builder, const nlohmann::json &m
   }
 
   if (material_json.contains("occlusion")) {
-    material_builder.SetEmissive(builder.Add(image::Image2DR8(material_json["occlusion"])));
+    material_builder.SetOcclusion(builder.Add(image::Image2DR8(material_json["occlusion"])));
   }
 
   return builder.Add(material_builder.Build());
@@ -92,13 +92,9 @@ int main() {
         device, application.window().GetWidth(), application.window().GetHeight(),
         application.GetCurrentTexture().GetFormat());
 
-    // engine.SetRenderScale(3);
-
     const graphics::Asset &asset = asset_library.assets[2];
 
     graphics::AssetInstance asset_instance = engine.AddAsset(asset_library, asset);
-    //graphics::AssetInstance asset_instance2 =
-    //    engine.AddAsset(asset_library, asset_library.assets[0]);
 
     application.SetOnResize([&engine](const std::uint32_t width, const std::uint32_t height) {
       engine.Resize(width, height);
@@ -107,8 +103,8 @@ int main() {
     // put a point light over the object
     engine.AddLight(
         graphics::PointLight(
-            asset.sphere.center() + math::vec3f{0, asset.sphere.radius() * 16, 0},
-            math::vec3f{.1f, .1f, .1f}, 0, 0.1f, .01f));
+            asset.sphere.center() + math::vec3f{0, asset.sphere.radius() * 2, 0},
+            math::vec3f{1, 1, 1}, 0.1f, 0, 0.001f));
 
     const float vertical_field_of_view = math::ToRadians(60.0f);
     float angle = 0;
@@ -143,7 +139,6 @@ int main() {
                                              math::mat4x4f(math::MakeZRotation, angle);
 
       asset_instance.draw_uniform.local_to_world(queue, transform_matrix);
-      //asset_instance2.draw_uniform.local_to_world(queue, transform_matrix);
 
       application.PollEvents([&application](const int key, const float, const float) {
         switch (key) {

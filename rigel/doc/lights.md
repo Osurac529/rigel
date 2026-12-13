@@ -24,7 +24,7 @@ A Point light is defined by the following fields:
 1. color (vec3f)
 1. constant_attenuation (float) [0,1]
 1. linear_attenuation (float) [0,1]
-1. exponential_attenuation (float) [0,1]
+1. exponential_attenuation (float) (0,1]
 1. radius (float) - calculated based on fields above
 
 A constant factor, a linear factor and an exponential factor. The physically accurate formula is achieved when setting the constant and linear factors to zero and the exponential factor to 1. You may find it useful to set the constant factor to 1 and the other two factors to a much smaller fraction. When setting the constant factor to one you basically guarantee that the strength of light will reach maximum (actually, what you configure it to be in the program) at distance zero and will decrease as distance grows because the denominator will become greater than one. As you fine tune the linear and exponential factors you will reach the desired effect of light which rapidly or slowly fades with distance.
