@@ -111,55 +111,49 @@
   <ItemGroup>
     <ClCompile Include="ext\miniz\miniz.c" />
     <ClCompile Include="ext\spng\spng.c" />
-    <ClCompile Include="src\argument.cpp" />
-    <ClCompile Include="src\argument_parser.cpp" />
-    <ClCompile Include="src\asset_exporter.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\asset_importer.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\asset_library.cpp" />
-    <ClCompile Include="src\binary_input_stream.cpp" />
-    <ClCompile Include="src\binary_output_stream.cpp" />
-    <ClCompile Include="src\choice_argument.cpp" />
-    <ClCompile Include="src\compute_tangents_operator.cpp" />
-    <ClCompile Include="src\directional_light.cpp" />
-    <ClCompile Include="src\draw_uniform.cpp" />
-    <ClCompile Include="src\engine.cpp" />
+    <ClCompile Include="src\argument_parser\argument.cpp" />
+    <ClCompile Include="src\argument_parser\argument_parser.cpp" />
+    <ClCompile Include="src\graphics\asset_library.cpp" />
+    <ClCompile Include="src\utilities\binary_input_stream.cpp" />
+    <ClCompile Include="src\utilities\binary_output_stream.cpp" />
+    <ClCompile Include="src\argument_parser\choice_argument.cpp" />
+    <ClCompile Include="src\geometry\compute_tangents_operator.cpp" />
+    <ClCompile Include="src\graphics\directional_light.cpp" />
+    <ClCompile Include="src\graphics\draw_uniform.cpp" />
+    <ClCompile Include="src\graphics\engine.cpp" />
     <ClCompile Include="src\geometry\center_operator.cpp" />
-    <ClCompile Include="src\geometry_exporter.cpp" />
-    <ClCompile Include="src\geometry_importer.cpp" />
+    <ClCompile Include="src\geometry\geometry_exporter.cpp" />
+    <ClCompile Include="src\geometry\geometry_importer.cpp" />
     <ClCompile Include="src\graphics\asset_library_builder.cpp" />
     <ClCompile Include="src\graphics\build_buffer.cpp" />
     <ClCompile Include="src\graphics\frame_uniform.cpp" />
     <ClCompile Include="src\graphics\index_buffer.cpp" />
     <ClCompile Include="src\graphics\vertex_buffer.cpp" />
     <ClCompile Include="src\graphics\vertex_buffer_layout.cpp" />
-    <ClCompile Include="src\image_importer.cpp" />
-    <ClCompile Include="src\lighting_render_pass.cpp" />
+    <ClCompile Include="src\image\image_importer.cpp" />
+    <ClCompile Include="src\graphics\lighting_render_pass.cpp" />
     <ClCompile Include="src\graphics\obj_importer.cpp" />
-    <ClCompile Include="src\path_argument.cpp" />
-    <ClCompile Include="src\pipeline.cpp" />
-    <ClCompile Include="src\ply_stream.cpp" />
+    <ClCompile Include="src\argument_parser\path_argument.cpp" />
+    <ClCompile Include="src\geometry\pipeline.cpp" />
+    <ClCompile Include="src\ply\ply_stream.cpp" />
     <ClCompile Include="src\application.cpp" />
-    <ClCompile Include="src\blit_render_pass.cpp" />
-    <ClCompile Include="src\color_render_target.cpp" />
-    <ClCompile Include="src\convert.cpp" />
-    <ClCompile Include="src\deferred_renderer.cpp" />
-    <ClCompile Include="src\depth_stencil_render_target.cpp" />
-    <ClCompile Include="src\image_builder.cpp" />
-    <ClCompile Include="src\image_exporter.cpp" />
-    <ClCompile Include="src\index_buffer_builder.cpp" />
-    <ClCompile Include="src\material.cpp" />
-    <ClCompile Include="src\geometry_builder.cpp" />
+    <ClCompile Include="src\graphics\blit_render_pass.cpp" />
+    <ClCompile Include="src\graphics\color_render_target.cpp" />
+    <ClCompile Include="src\image\convert.cpp" />
+    <ClCompile Include="src\graphics\deferred_renderer.cpp" />
+    <ClCompile Include="src\graphics\depth_stencil_render_target.cpp" />
+    <ClCompile Include="src\image\image_builder.cpp" />
+    <ClCompile Include="src\image\image_exporter.cpp" />
+    <ClCompile Include="src\graphics\index_buffer_builder.cpp" />
+    <ClCompile Include="src\graphics\material.cpp" />
+    <ClCompile Include="src\geometry\geometry_builder.cpp" />
     <ClCompile Include="src\exception.cpp" />
-    <ClCompile Include="src\parametric_geometry_builder.cpp" />
-    <ClCompile Include="src\geometry.cpp" />
+    <ClCompile Include="src\geometry\parametric_geometry_builder.cpp" />
+    <ClCompile Include="src\geometry\geometry.cpp" />
     <ClCompile Include="src\png_importer.cpp" />
-    <ClCompile Include="src\point_light.cpp" />
+    <ClCompile Include="src\graphics\point_light.cpp" />
     <ClCompile Include="src\ppm_exporter.cpp" />
-    <ClCompile Include="src\render_targets.cpp" />
+    <ClCompile Include="src\graphics\render_targets.cpp" />
     <ClCompile Include="src\rm_exporter.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </ClCompile>
@@ -174,14 +168,14 @@
     <ClCompile Include="src\scene_graph\leaf.cpp" />
     <ClCompile Include="src\scene_graph\renderable.cpp" />
     <ClCompile Include="src\scene_graph\transform.cpp" />
-    <ClCompile Include="src\sphere.cpp" />
-    <ClCompile Include="src\string.cpp" />
-    <ClCompile Include="src\texture2d_builder.cpp" />
-    <ClCompile Include="src\texture2d.cpp" />
-    <ClCompile Include="src\invert_handedness_operator.cpp" />
-    <ClCompile Include="src\texture_coordinate_vertical_flip_operator.cpp" />
-    <ClCompile Include="src\vertex.cpp" />
-    <ClCompile Include="src\vertex_buffer_builder.cpp" />
+    <ClCompile Include="src\bounding_volume\sphere.cpp" />
+    <ClCompile Include="src\utilities\string.cpp" />
+    <ClCompile Include="src\graphics\texture2d_builder.cpp" />
+    <ClCompile Include="src\graphics\texture2d.cpp" />
+    <ClCompile Include="src\geometry\invert_handedness_operator.cpp" />
+    <ClCompile Include="src\geometry\texture_coordinate_vertical_flip_operator.cpp" />
+    <ClCompile Include="src\geometry\vertex.cpp" />
+    <ClCompile Include="src\graphics\vertex_buffer_builder.cpp" />
     <ClCompile Include="src\window.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -202,8 +196,12 @@
     <None Include="script\to_rigel_mesh.py" />
     <None Include="script\wgsl_tokenizer.py" />
     <None Include="shaders\blit.wgsl" />
-    <None Include="shaders\deferred_shader.wgsl" />
     <None Include="shaders\lighting.wgsl" />
+    <None Include="shaders\p_n.wgsl" />
+    <None Include="shaders\p_n_t_uv0.wgsl" />
+    <None Include="shaders\p_n_t_uv0_uv1.wgsl" />
+    <None Include="shaders\p_n_uv0.wgsl" />
+    <None Include="shaders\p_n_uv0_uv1.wgsl" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>

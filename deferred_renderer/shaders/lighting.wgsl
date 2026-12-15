@@ -165,7 +165,9 @@ fn PointLighting(point_light: PointLight,
 @fragment
 fn fs_main(in: VertexOutput) -> @location(0) vec4f {
     let normal = textureSample(normal_texture, texture_sampler, in.uv).xyz * 2.0 - 1.0;
-    let world_position = textureSample(world_position_texture, texture_sampler, in.uv).xyz;
+    let world_position_and_occlusion = textureSample(world_position_texture, texture_sampler, in.uv);
+    let world_position = world_position_and_occlusion.xyz;
+    let occlusion = world_position_and_occlusion.w;
     let view_vector = normalize(camera.position - world_position);
     let albedo = textureSample(albedo_texture, texture_sampler, in.uv).rgb;
     let roughness_metallic = textureSample(roughness_metallic_texture, texture_sampler, in.uv).xy;
@@ -196,9 +198,9 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
                             roughness_metallic);
     }
 
-    //let ambient = vec3f(0.003) * albedo * occlusion;
-    //var color = ambient + Lo;
-    var color = Lo;
+    let ambient = vec3f(0.003) * albedo * occlusion;
+    var color = ambient + Lo;
+    //var color = Lo;
     //color = color / (color + vec3(1.0));
 
     return vec4(color, 1.0);   

@@ -2,6 +2,7 @@
 x64/
 __pycache__/
 generated/
+deferred_renderer/shaders/*
 *.vcxproj.user
 *.ppm
 *.ply
