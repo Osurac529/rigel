@@ -39,7 +39,7 @@ public:
 
   BinaryInputStream &Read(std::vector<std::byte> &value);
 
-  BinaryInputStream &Read(std::byte *data, std::size_t size);
+  BinaryInputStream &Read(void *data, std::size_t size);
 
   template <typename T>
     requires std::is_enum_v<T>

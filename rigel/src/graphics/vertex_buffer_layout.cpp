@@ -66,36 +66,4 @@ webgpu::VertexBufferLayout VertexBufferLayout::Build() const {
   return webgpu::VertexBufferLayout{layout, attributes_};
 }
 
-void VertexBufferLayout::Load(utilities::BinaryInputStream &stream) {
-  stream.Read(step_mode_);
-  stream.Read(array_stride_);
-
-  std::size_t attribute_count = 0;
-  stream.Read(attribute_count);
-
-  attributes_.clear();
-  attributes_.reserve(attribute_count);
-
-  for (std::size_t i = 0; i < attribute_count; ++i) {
-    WGPUVertexAttribute attribute = WGPU_VERTEX_ATTRIBUTE_INIT;
-    stream.Read(attribute.format);
-    stream.Read(attribute.offset);
-    stream.Read(attribute.shaderLocation);
-
-    attributes_.push_back(std::move(attribute));
-  }
-}
-
-void VertexBufferLayout::Save(utilities::BinaryOutputStream &stream) const {
-  stream.Write(step_mode_);
-  stream.Write(array_stride_);
-  stream.Write(attributes_.size());
-
-  for (const WGPUVertexAttribute &attribute : attributes_) {
-    stream.Write(attribute.format);
-    stream.Write(attribute.offset);
-    stream.Write(attribute.shaderLocation);
-  }
-}
-
 } // namespace rigel::graphics

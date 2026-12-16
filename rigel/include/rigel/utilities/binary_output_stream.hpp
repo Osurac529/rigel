@@ -39,7 +39,7 @@ public:
 
   BinaryOutputStream &Write(const std::vector<std::byte> &value);
 
-  BinaryOutputStream &Write(const std::byte *data, std::size_t size);
+  BinaryOutputStream &Write(const void *data, std::size_t size);
 
   template <typename T>
     requires std::is_enum_v<T>

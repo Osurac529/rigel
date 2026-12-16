@@ -58,6 +58,8 @@
 #include "rigel/image/image_builder.hpp"
 #include "rigel/image/image_exporter.hpp"
 #include "rigel/image/image_importer.hpp"
+#include "rigel/marshall/binary_input_archive.hpp"
+#include "rigel/marshall/binary_output_archive.hpp"
 #include "rigel/math/mat3x3.hpp"
 #include "rigel/math/mat4x4.hpp"
 #include "rigel/math/math.hpp"

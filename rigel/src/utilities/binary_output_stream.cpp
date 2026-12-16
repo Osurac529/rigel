@@ -96,7 +96,7 @@ BinaryOutputStream &BinaryOutputStream::Write(const std::vector<std::byte> &valu
   return *this;
 }
 
-BinaryOutputStream &BinaryOutputStream::Write(const std::byte *data, const std::size_t size) {
+BinaryOutputStream &BinaryOutputStream::Write(const void *data, const std::size_t size) {
   stream_.write(reinterpret_cast<const char *>(data), size);
 
   return *this;

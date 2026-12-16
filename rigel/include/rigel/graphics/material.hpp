@@ -4,8 +4,6 @@
 #include <variant>
 
 #include "rigel/geometry/attribute_id.hpp"
-#include "rigel/utilities/binary_input_stream.hpp"
-#include "rigel/utilities/binary_output_stream.hpp"
 #include "webgpu/webgpu.hpp"
 
 namespace rigel::graphics {
@@ -18,6 +16,12 @@ public:
     std::uint32_t texture_index = EMPTY_MATERIAL_RESOURCE_INDEX;
     std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX;
     geometry::AttributeID texture_coordinate_attribute_id = geometry::EMPTY_ATTRIBUTE;
+
+    template <typename Archive> void operator()(Archive &archive) {
+      archive(texture_index);
+      archive(sampler_index);
+      archive(texture_coordinate_attribute_id);
+    }
   };
 
   [[nodiscard]] static webgpu::BindGroupLayout CreateBindGroupLayout(const webgpu::Device &device);
@@ -71,16 +75,17 @@ public:
 
   void Offset(std::uint32_t texture_offset, std::uint32_t sampler_offset);
 
-  void Load(utilities::BinaryInputStream &stream);
-
-  void Save(utilities::BinaryOutputStream &stream) const;
+  template <typename Archive> void operator()(Archive &archive) {
+    archive(albedo_);
+    archive(normal_);
+    archive(roughness_);
+    archive(metallic_);
+    archive(emissive_);
+    archive(occlusion_);
+  }
 
 private:
   static webgpu::BindGroupLayout bind_group_layout_;
-
-  void Load(utilities::BinaryInputStream &stream, Entry &entry);
-
-  void Save(utilities::BinaryOutputStream &stream, const Entry &entry) const;
 
   Entry albedo_;
   Entry normal_;

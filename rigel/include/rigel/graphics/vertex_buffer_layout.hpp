@@ -3,8 +3,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "rigel/utilities/binary_input_stream.hpp"
-#include "rigel/utilities/binary_output_stream.hpp"
+#include "rigel/marshall/marshall.hpp"
 
 #include <webgpu/webgpu.hpp>
 
@@ -28,9 +27,11 @@ public:
 
   [[nodiscard]] webgpu::VertexBufferLayout Build() const;
 
-  void Load(utilities::BinaryInputStream &stream);
-
-  void Save(utilities::BinaryOutputStream &stream) const;
+  template <typename Archive> void operator()(Archive &archive) {
+    archive(step_mode_);
+    archive(array_stride_);
+    archive(attributes_);
+  }
 
 private:
   WGPUVertexStepMode step_mode_ = WGPUVertexStepMode_Undefined;

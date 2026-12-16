@@ -1,9 +1,7 @@
 #pragma once
 
 #include <memory>
-
-#include "rigel/utilities/binary_input_stream.hpp"
-#include "rigel/utilities/binary_output_stream.hpp"
+#include <vector>
 
 #include <webgpu/webgpu.hpp>
 
@@ -22,9 +20,15 @@ struct CPUIndexBuffer {
 
   [[nodiscard]] std::uint32_t Append(const CPUIndexBuffer &index_buffer);
 
-  void Load(utilities::BinaryInputStream &stream);
+  template <typename Archive> void operator()(Archive &archive) {
+    archive(format);
 
-  void Save(utilities::BinaryOutputStream &stream) const;
+    if (!buffer) {
+      buffer = std::make_shared<std::vector<std::byte>>();
+    }
+
+    archive(*buffer);
+  }
 };
 
 } // namespace rigel::graphics

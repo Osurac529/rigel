@@ -97,7 +97,7 @@ BinaryInputStream &BinaryInputStream::Read(std::vector<std::byte> &value) {
   return *this;
 }
 
-BinaryInputStream &BinaryInputStream::Read(std::byte *data, const std::size_t size) {
+BinaryInputStream &BinaryInputStream::Read(void *data, const std::size_t size) {
   stream_.read(reinterpret_cast<char *>(data), size);
 
   return *this;

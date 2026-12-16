@@ -4,13 +4,15 @@
 #include <variant>
 #include <vector>
 
+#include "rigel/exception.hpp"
 #include "rigel/graphics/asset.hpp"
 #include "rigel/graphics/index_buffer_builder.hpp"
 #include "rigel/graphics/material.hpp"
 #include "rigel/graphics/vertex_buffer_builder.hpp"
 #include "rigel/image/image2d.hpp"
-#include "rigel/utilities/binary_input_stream.hpp"
-#include "rigel/utilities/binary_output_stream.hpp"
+#include "rigel/marshall/binary_input_archive.hpp"
+#include "rigel/marshall/binary_output_archive.hpp"
+#include "rigel/marshall/marshall.hpp"
 
 #include <webgpu/webgpu.hpp>
 
@@ -36,18 +38,19 @@ struct CPUVertexIndexBuffers {
   CPUVertexBuffer vertex_buffer;
   CPUIndexBuffer index_buffer;
 
-  void Load(utilities::BinaryInputStream &stream);
-
-  void Save(utilities::BinaryOutputStream &stream) const;
+  template <typename Archive> void operator()(Archive &archive) {
+    archive(vertex_buffer);
+    archive(index_buffer);
+  }
 };
 
 struct CPUTexture {
   image::AnyImage image;
   bool use_srgb = false;
 
-  void Load(utilities::BinaryInputStream &stream);
+  void operator()(marshall::BinaryOutputArchive &archive);
 
-  void Save(utilities::BinaryOutputStream &stream) const;
+  void operator()(marshall::BinaryInputArchive &archive);
 };
 
 struct CPUAssetLibrary {
@@ -64,6 +67,23 @@ struct CPUAssetLibrary {
   void Load(const std::filesystem::path &path);
 
   void Save(const std::filesystem::path &path) const;
+
+  template <typename Archive> void operator()(Archive &archive) {
+    auto version = VERSION;
+    archive(version);
+
+    if (VERSION != version) {
+      throw Exception("Asset library version mismatch.");
+    }
+
+    archive(samplers);
+    archive(textures);
+    archive(materials);
+    archive(vertex_index_buffers);
+    archive(assets);
+  }
+
+  static const std::uint32_t VERSION = 1;
 };
 
 } // namespace rigel::graphics

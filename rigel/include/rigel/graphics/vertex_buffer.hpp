@@ -1,10 +1,9 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include "rigel/graphics/vertex_buffer_layout.hpp"
-#include "rigel/utilities/binary_input_stream.hpp"
-#include "rigel/utilities/binary_output_stream.hpp"
 
 #include <webgpu/webgpu.hpp>
 
@@ -23,9 +22,15 @@ struct CPUVertexBuffer {
 
   [[nodiscard]] std::int32_t Append(const CPUVertexBuffer &vertex_buffer);
 
-  void Load(utilities::BinaryInputStream &stream);
+  template <typename Archive> void operator()(Archive &archive) {
+    archive(layout);
 
-  void Save(utilities::BinaryOutputStream &stream) const;
+    if (!buffer) {
+      buffer = std::make_shared<std::vector<std::byte>>();
+    }
+
+    archive(*buffer);
+  }
 };
 
 } // namespace rigel::graphics
