@@ -4,59 +4,10 @@
 #include <string_view>
 #include <thread>
 
-#include <nlohmann/json.hpp>
 #include <rigel/rigel.hpp>
 
 using namespace rigel;
 using namespace webgpu;
-
-[[nodiscard]] static nlohmann::json ParseJson(const std::filesystem::path &path) {
-
-  try {
-    std::ifstream stream(path);
-    stream.exceptions(std::ios_base::badbit | std::ios_base::failbit | std::ios_base::eofbit);
-
-    nlohmann::json json;
-
-    stream >> json;
-
-    return json;
-  } catch (const std::ifstream::failure &exception) {
-    throw rigel::Exception(
-        "Failed to read json from: " + path.string() + " error: " + exception.what());
-  }
-}
-
-[[nodiscard]] static std::uint16_t
-BuildMaterial(graphics::CPUAssetLibraryBuilder &builder, const nlohmann::json &material_json) {
-  graphics::CPUMaterialBuilder material_builder = builder.CreateMaterialBuilder();
-
-  if (material_json.contains("albedo")) {
-    material_builder.SetAlbedo(builder.Add(image::Image2DRGBA8(material_json["albedo"])));
-  }
-
-  if (material_json.contains("normal")) {
-    material_builder.SetNormal(builder.Add(image::Image2DRGB8(material_json["normal"])));
-  }
-
-  if (material_json.contains("roughness")) {
-    material_builder.SetRoughness(builder.Add(image::Image2DR8(material_json["roughness"])));
-  }
-
-  if (material_json.contains("metallic")) {
-    material_builder.SetMetallic(builder.Add(image::Image2DR8(material_json["metallic"])));
-  }
-
-  if (material_json.contains("emissive")) {
-    material_builder.SetEmissive(builder.Add(image::Image2DRGB8(material_json["emissive"])));
-  }
-
-  if (material_json.contains("occlusion")) {
-    material_builder.SetOcclusion(builder.Add(image::Image2DR8(material_json["occlusion"])));
-  }
-
-  return builder.Add(material_builder.Build());
-}
 
 int main() {
   try {
@@ -68,32 +19,14 @@ int main() {
     Device &device = application.device();
     Queue queue = device.GetQueue();
 
-    const nlohmann::json assets_json = ParseJson("C:\\Users\\miker\\to_rigel_mesh\\test.json");
-
-    graphics::CPUAssetLibraryBuilder asset_library_builder;
-
-    for (const nlohmann::json &asset_json : assets_json["assets"]) {
-      graphics::CPUAssetLibraryBuilder::Options options;
-      options.center = asset_json.value("center", false);
-
-      if (asset_json.contains("material")) {
-        options.forced_material_index =
-            BuildMaterial(asset_library_builder, asset_json["material"]);
-      }
-
-      asset_library_builder.Import(asset_json["geometry"], options);
-    }
-
-    asset_library_builder.Build().Save("hello");
-      
     graphics::AssetLibrary asset_library;
-    asset_library.Load("hello", device);
+    asset_library.Load("C:\\Users\\miker\\to_rigel_mesh\\asset_library.ral", device);
 
     graphics::Engine engine(
         device, application.window().GetWidth(), application.window().GetHeight(),
         application.GetCurrentTexture().GetFormat());
 
-    const graphics::Asset &asset = asset_library.assets[2];
+    const graphics::Asset &asset = asset_library.assets[0];
 
     graphics::AssetInstance asset_instance = engine.AddAsset(asset_library, asset);
 

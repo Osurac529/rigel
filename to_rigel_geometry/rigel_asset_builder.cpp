@@ -97,8 +97,7 @@ int main(int argc, const char **argv) {
       asset_library_builder.Import(asset_json["geometry"], options);
     }
 
-    // asset_library_builder.Build().Save(
-    //     arguments.Get<std::filesystem::path>(OUTPUT_ASSET_LIBRARY));
+    asset_library_builder.Build().Save(arguments.Get<std::filesystem::path>(OUTPUT_ASSET_LIBRARY));
   } catch (const std::exception &exception) {
     std::cout << exception.what() << std::endl;
 
