@@ -14,6 +14,12 @@ constexpr auto EMPTY_MATERIAL_RESOURCE_INDEX = std::numeric_limits<std::uint32_t
 
 class CPUMaterial {
 public:
+  struct Entry {
+    std::uint32_t texture_index = EMPTY_MATERIAL_RESOURCE_INDEX;
+    std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX;
+    geometry::AttributeID texture_coordinate_attribute_id = geometry::EMPTY_ATTRIBUTE;
+  };
+
   [[nodiscard]] static webgpu::BindGroupLayout CreateBindGroupLayout(const webgpu::Device &device);
 
   void SetAlbedo(
@@ -71,12 +77,6 @@ public:
 
 private:
   static webgpu::BindGroupLayout bind_group_layout_;
-
-  struct Entry {
-    std::uint32_t texture_index = EMPTY_MATERIAL_RESOURCE_INDEX;
-    std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX;
-    geometry::AttributeID texture_coordinate_attribute_id = geometry::EMPTY_ATTRIBUTE;
-  };
 
   void Load(utilities::BinaryInputStream &stream, Entry &entry);
 

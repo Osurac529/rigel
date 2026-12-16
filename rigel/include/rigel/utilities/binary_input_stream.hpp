@@ -7,8 +7,6 @@
 #include <type_traits>
 #include <vector>
 
-#include "rigel/math/math.hpp"
-
 namespace rigel::utilities {
 
 class BinaryInputStream {

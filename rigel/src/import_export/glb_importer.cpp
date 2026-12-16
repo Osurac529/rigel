@@ -1,5 +1,6 @@
 #include "glb_importer.hpp"
 
+#include <iostream>
 #include <unordered_map>
 #include <vector>
 
@@ -238,6 +239,21 @@ void SplitRoughnessMetallic(
   image_indices.push_back(asset_library_builder.Add(std::move(metallic)));
 }
 
+[[nodiscard]] graphics::CPUMaterial::Entry ParseMaterialTexture(
+    const nlohmann::json &material_texture_json,
+    const nlohmann::json &json,
+    const std::unordered_map<std::size_t, std::vector<std::uint32_t>> &image_index_map,
+    const std::unordered_map<std::size_t, std::uint32_t> &sampler_index_map) {
+  const nlohmann::json &texture_json =
+      json["textures"][material_texture_json["index"].get<std::size_t>()];
+
+  return graphics::CPUMaterial::Entry{
+      image_index_map.at(texture_json["source"].get<std::size_t>()).front(),
+      texture_json.contains("sampler") ? sampler_index_map.at(texture_json["sampler"])
+                                       : graphics::EMPTY_MATERIAL_RESOURCE_INDEX,
+      geometry::TEXTURE_ATTRIBUTE_BEGIN + material_texture_json.value("texcoord", 0)};
+}
+
 [[nodiscard]] std::uint16_t ReadMaterial(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const nlohmann::json &material_json,
@@ -254,15 +270,12 @@ void SplitRoughnessMetallic(
   }
 
   if (pbr_metallic_roughness_json.contains("baseColorTexture")) {
-    const nlohmann::json &base_color_texture_json = pbr_metallic_roughness_json["baseColorTexture"];
-    const nlohmann::json &texture_json =
-        json["textures"][base_color_texture_json["index"].get<std::size_t>()];
+    const auto &texture_sampler_attribute = ParseMaterialTexture(
+        pbr_metallic_roughness_json["baseColorTexture"], json, image_index_map, sampler_index_map);
 
     material_builder.SetAlbedo(
-        image_index_map.at(texture_json["source"].get<std::size_t>()).front(),
-        texture_json.contains("sampler") ? sampler_index_map.at(texture_json["sampler"])
-                                         : graphics::EMPTY_MATERIAL_RESOURCE_INDEX,
-        geometry::TEXTURE_ATTRIBUTE_BEGIN + base_color_texture_json.value("texcoord", 0));
+        texture_sampler_attribute.texture_index, texture_sampler_attribute.sampler_index,
+        texture_sampler_attribute.texture_coordinate_attribute_id);
   }
 
   if (pbr_metallic_roughness_json.contains("metallicRoughnessTexture")) {
@@ -299,15 +312,12 @@ void SplitRoughnessMetallic(
   }
 
   if (material_json.contains("normalTexture")) {
-    const nlohmann::json &normal_texture_json = material_json["normalTexture"];
-    const nlohmann::json &texture_json =
-        json["textures"][normal_texture_json["index"].get<std::size_t>()];
+    const auto &texture_sampler_attribute = ParseMaterialTexture(
+        material_json["normalTexture"], json, image_index_map, sampler_index_map);
 
     material_builder.SetNormal(
-        image_index_map.at(texture_json["source"].get<std::size_t>()).front(),
-        texture_json.contains("sampler") ? sampler_index_map.at(texture_json["sampler"])
-                                         : graphics::EMPTY_MATERIAL_RESOURCE_INDEX,
-        geometry::TEXTURE_ATTRIBUTE_BEGIN + normal_texture_json.value("texcoord", 0));
+        texture_sampler_attribute.texture_index, texture_sampler_attribute.sampler_index,
+        texture_sampler_attribute.texture_coordinate_attribute_id);
   }
 
   return asset_library_builder.Add(material_builder.Build());
@@ -529,6 +539,8 @@ void ReadMeshes(
                   utilities::FromString<std::uint32_t>(
                       attribute_name.substr(attribute_name.find('_') + 1)),
               accessor_index, json, buffers);
+        } else {
+          std::cout << "skipping attribute " << attribute_name << std::endl;
         }
       }
 

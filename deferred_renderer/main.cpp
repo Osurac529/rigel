@@ -30,8 +30,21 @@ int main() {
 
     graphics::AssetInstance asset_instance = engine.AddAsset(asset_library, asset);
 
-    application.SetOnResize([&engine](const std::uint32_t width, const std::uint32_t height) {
+    const float near_z = 0.1f;
+    const float vertical_field_of_view = math::ToRadians(60.0f);
+
+    math::mat4x4f camera_to_projection(
+        vertical_field_of_view,
+        static_cast<float>(application.window().GetWidth()) / application.window().GetHeight(),
+        near_z, 10'000.0f);
+    engine.SetCameraToProjection(camera_to_projection);
+
+    application.SetOnResize([&engine, &camera_to_projection, &vertical_field_of_view,
+                             &near_z](const std::uint32_t width, const std::uint32_t height) {
       engine.Resize(width, height);
+      camera_to_projection = math::mat4x4f(
+          vertical_field_of_view, static_cast<float>(width) / height, near_z, 10'000.0f);
+      engine.SetCameraToProjection(camera_to_projection);
     });
 
     // put a point light over the object
@@ -40,17 +53,9 @@ int main() {
             asset.sphere.center() + math::vec3f{0, asset.sphere.radius() * 2, 0},
             math::vec3f{1, 1, 1}, 0.1f, 0, 0.001f));
 
-    const float vertical_field_of_view = math::ToRadians(60.0f);
     float angle = 0;
     std::uint32_t frame_count = 0;
     auto last_time = std::chrono::steady_clock::now();
-    const float near_z = 0.1f;
-    const math::mat4x4f camera_to_projection(
-        vertical_field_of_view,
-        static_cast<float>(application.window().GetWidth()) / application.window().GetHeight(),
-        near_z, 10'000.0f);
-
-    engine.SetCameraToProjection(camera_to_projection);
 
     float fit_distance = asset.sphere.radius() / std::tan(vertical_field_of_view * 0.5f);
 
