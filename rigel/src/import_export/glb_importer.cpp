@@ -239,7 +239,7 @@ void SplitRoughnessMetallic(
   image_indices.push_back(asset_library_builder.Add(std::move(metallic)));
 }
 
-[[nodiscard]] graphics::CPUMaterial::Entry ParseMaterialTexture(
+[[nodiscard]] graphics::CPUMaterial::Entry ParseMaterialEntry(
     const nlohmann::json &material_texture_json,
     const nlohmann::json &json,
     const std::unordered_map<std::size_t, std::vector<std::uint32_t>> &image_index_map,
@@ -263,19 +263,16 @@ void SplitRoughnessMetallic(
   graphics::CPUMaterialBuilder material_builder = asset_library_builder.CreateMaterialBuilder();
   const nlohmann::json &pbr_metallic_roughness_json = material_json["pbrMetallicRoughness"];
 
-  if (pbr_metallic_roughness_json.contains("baseColorFactor")) {
-    const nlohmann::json &factor_json = pbr_metallic_roughness_json["baseColorFactor"];
-    material_builder.SetAlbedo(
-        math::vec4f(factor_json[0], factor_json[1], factor_json[2], factor_json[3]));
-  }
-
   if (pbr_metallic_roughness_json.contains("baseColorTexture")) {
-    const auto &texture_sampler_attribute = ParseMaterialTexture(
+    const graphics::CPUMaterial::Entry &entry = ParseMaterialEntry(
         pbr_metallic_roughness_json["baseColorTexture"], json, image_index_map, sampler_index_map);
 
     material_builder.SetAlbedo(
-        texture_sampler_attribute.texture_index, texture_sampler_attribute.sampler_index,
-        texture_sampler_attribute.texture_coordinate_attribute_id);
+        entry.texture_index, entry.sampler_index, entry.texture_coordinate_attribute_id);
+  } else if (pbr_metallic_roughness_json.contains("baseColorFactor")) {
+    const nlohmann::json &factor_json = pbr_metallic_roughness_json["baseColorFactor"];
+    material_builder.SetAlbedo(
+        math::vec4f{factor_json[0], factor_json[1], factor_json[2], factor_json[3]});
   }
 
   if (pbr_metallic_roughness_json.contains("metallicRoughnessTexture")) {
@@ -312,12 +309,34 @@ void SplitRoughnessMetallic(
   }
 
   if (material_json.contains("normalTexture")) {
-    const auto &texture_sampler_attribute = ParseMaterialTexture(
+    // todo: scale
+    const graphics::CPUMaterial::Entry &entry = ParseMaterialEntry(
         material_json["normalTexture"], json, image_index_map, sampler_index_map);
 
     material_builder.SetNormal(
-        texture_sampler_attribute.texture_index, texture_sampler_attribute.sampler_index,
-        texture_sampler_attribute.texture_coordinate_attribute_id);
+        entry.texture_index, entry.sampler_index, entry.texture_coordinate_attribute_id);
+  }
+
+  if (material_json.contains("emissiveTexture")) {
+    const graphics::CPUMaterial::Entry &entry = ParseMaterialEntry(
+        material_json["emissiveTexture"], json, image_index_map, sampler_index_map);
+
+    material_builder.SetEmissive(
+        entry.texture_index, entry.sampler_index, entry.texture_coordinate_attribute_id);
+    /// todo: emissiveFactor
+  } else if (material_json.contains("emissiveFactor")) {
+    const nlohmann::json &factor_json = pbr_metallic_roughness_json["emissiveFactor"];
+    material_builder.SetEmissive(math::vec3f{factor_json[0], factor_json[1], factor_json[2]});
+  }
+
+  if (material_json.contains("occlusionTexture")) {
+    // todo: strength
+    const nlohmann::json &occlusion_texture_json = material_json["occlusionTexture"];
+    const graphics::CPUMaterial::Entry &entry =
+        ParseMaterialEntry(occlusion_texture_json, json, image_index_map, sampler_index_map);
+
+    material_builder.SetOcclusion(
+        entry.texture_index, entry.sampler_index, entry.texture_coordinate_attribute_id);
   }
 
   return asset_library_builder.Add(material_builder.Build());
