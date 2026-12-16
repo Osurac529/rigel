@@ -3,7 +3,7 @@
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 
-#include "graphics/obj_importer.hpp"
+#include "../import_export/obj_importer.hpp"
 
 namespace rigel::geometry {
 

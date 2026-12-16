@@ -94,11 +94,11 @@
     <ClInclude Include="include\rigel\utilities\string.hpp" />
     <ClInclude Include="include\rigel\window.hpp" />
     <ClInclude Include="src\graphics\build_buffer.hpp" />
-    <ClInclude Include="src\graphics\obj_importer.hpp" />
-    <ClInclude Include="src\png_importer.hpp" />
-    <ClInclude Include="src\ppm_exporter.hpp" />
+    <ClInclude Include="src\import_export\obj_importer.hpp" />
+    <ClInclude Include="src\import_export\png_importer.hpp" />
+    <ClInclude Include="src\import_export\ppm_exporter.hpp" />
     <ClInclude Include="include\rigel\graphics\asset_library_builder.hpp" />
-    <ClInclude Include="src\graphics\glb_importer.hpp" />
+    <ClInclude Include="src\import_export\glb_importer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ext\miniz\miniz.c" />
@@ -127,7 +127,7 @@
     <ClCompile Include="src\graphics\vertex_buffer_layout.cpp" />
     <ClCompile Include="src\image\image_importer.cpp" />
     <ClCompile Include="src\graphics\lighting_render_pass.cpp" />
-    <ClCompile Include="src\graphics\obj_importer.cpp" />
+    <ClCompile Include="src\import_export\obj_importer.cpp" />
     <ClCompile Include="src\argument_parser\path_argument.cpp" />
     <ClCompile Include="src\geometry\pipeline.cpp" />
     <ClCompile Include="src\ply\ply_stream.cpp" />
@@ -145,11 +145,11 @@
     <ClCompile Include="src\exception.cpp" />
     <ClCompile Include="src\geometry\parametric_geometry_builder.cpp" />
     <ClCompile Include="src\geometry\geometry.cpp" />
-    <ClCompile Include="src\png_importer.cpp" />
+    <ClCompile Include="src\import_export\png_importer.cpp" />
     <ClCompile Include="src\graphics\point_light.cpp" />
-    <ClCompile Include="src\ppm_exporter.cpp" />
+    <ClCompile Include="src\import_export\ppm_exporter.cpp" />
     <ClCompile Include="src\graphics\render_targets.cpp" />
-    <ClCompile Include="src\graphics\glb_importer.cpp" />
+    <ClCompile Include="src\import_export\glb_importer.cpp" />
     <ClCompile Include="src\scene_graph\group.cpp" />
     <ClCompile Include="src\scene_graph\importer.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>

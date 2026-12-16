@@ -2,8 +2,8 @@
 
 #include "rigel/exception.hpp"
 
-#include "glb_importer.hpp"
-#include "obj_importer.hpp"
+#include "../import_export/glb_importer.hpp"
+#include "../import_export/obj_importer.hpp"
 
 namespace rigel::graphics {
 

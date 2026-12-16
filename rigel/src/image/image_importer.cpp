@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-#include "png_importer.hpp"
+#include "../import_export/png_importer.hpp"
 #include "rigel/exception.hpp"
 #include "rigel/image/image2d.hpp"
 #include "rigel/utilities/byte_suffix.hpp"

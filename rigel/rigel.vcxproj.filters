@@ -69,7 +69,7 @@
     <ClInclude Include="include\rigel\rigel.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\ppm_exporter.hpp">
+    <ClInclude Include="src\import_export\ppm_exporter.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\image\image2d_fwd.hpp">
@@ -120,7 +120,7 @@
     <ClInclude Include="include\rigel\geometry\geometry_importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\obj_importer.hpp">
+    <ClInclude Include="src\import_export\obj_importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\geometry\attribute.hpp">
@@ -156,7 +156,7 @@
     <ClInclude Include="ext\miniz\miniz.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\png_importer.hpp">
+    <ClInclude Include="src\import_export\png_importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\image\image_importer.hpp">
@@ -234,7 +234,7 @@
     <ClInclude Include="ext\nlohmann\json.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\graphics\glb_importer.hpp">
+    <ClInclude Include="src\import_export\glb_importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\math\quaternion.hpp">
@@ -311,7 +311,7 @@
     <ClCompile Include="src\image\image_exporter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\ppm_exporter.cpp">
+    <ClCompile Include="src\import_export\ppm_exporter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\geometry\vertex.cpp">
@@ -353,7 +353,7 @@
     <ClCompile Include="src\geometry\geometry_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\graphics\obj_importer.cpp">
+    <ClCompile Include="src\import_export\obj_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\bounding_volume\sphere.cpp">
@@ -383,7 +383,7 @@
     <ClCompile Include="ext\miniz\miniz.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\png_importer.cpp">
+    <ClCompile Include="src\import_export\png_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\image\image_importer.cpp">
@@ -428,7 +428,7 @@
     <ClCompile Include="src\scene_graph\transform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\graphics\glb_importer.cpp">
+    <ClCompile Include="src\import_export\glb_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\asset_library.cpp">
