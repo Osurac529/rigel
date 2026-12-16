@@ -3,6 +3,9 @@
 #include <cstdint>
 #include <vector>
 
+#include "rigel/utilities/binary_input_stream.hpp"
+#include "rigel/utilities/binary_output_stream.hpp"
+
 #include <webgpu/webgpu.hpp>
 
 namespace rigel::graphics {
@@ -24,6 +27,10 @@ public:
   [[nodiscard]] const std::vector<WGPUVertexAttribute> &attributes() const;
 
   [[nodiscard]] webgpu::VertexBufferLayout Build() const;
+
+  void Load(utilities::BinaryInputStream &stream);
+
+  void Save(utilities::BinaryOutputStream &stream) const;
 
 private:
   WGPUVertexStepMode step_mode_ = WGPUVertexStepMode_Undefined;

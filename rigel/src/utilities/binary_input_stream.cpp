@@ -15,6 +15,12 @@ BinaryInputStream &BinaryInputStream::Read(std::byte &value) {
   return *this;
 }
 
+BinaryInputStream &BinaryInputStream::Read(bool &value) {
+  stream_.read(reinterpret_cast<char *>(&value), sizeof(value));
+
+  return *this;
+}
+
 BinaryInputStream &BinaryInputStream::Read(std::int8_t &value) {
   stream_.read(reinterpret_cast<char *>(&value), sizeof(value));
 

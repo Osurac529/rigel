@@ -41,4 +41,14 @@ float Sphere::radius() const {
   return radius_;
 }
 
+void Sphere::Load(utilities::BinaryInputStream &stream) {
+  stream.Read(reinterpret_cast<std::byte *>(center_.data()), sizeof(center_));
+  stream.Read(radius_);
+}
+
+void Sphere::Save(utilities::BinaryOutputStream &stream) const {
+  stream.Write(reinterpret_cast<const std::byte *>(center_.data()), sizeof(center_));
+  stream.Write(radius_);
+}
+
 } // namespace rigel::bounding_volume

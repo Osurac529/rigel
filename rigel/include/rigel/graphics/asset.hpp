@@ -3,6 +3,8 @@
 #include <cstdint>
 
 #include "rigel/bounding_volume/sphere.hpp"
+#include "rigel/utilities/binary_input_stream.hpp"
+#include "rigel/utilities/binary_output_stream.hpp"
 
 namespace rigel::graphics {
 
@@ -17,6 +19,10 @@ struct Asset {
   std::uint32_t first_index;
   std::uint32_t index_count;
   bounding_volume::Sphere sphere;
+
+  void Load(utilities::BinaryInputStream &stream);
+
+  void Save(utilities::BinaryOutputStream &stream) const;
 };
 
 } // namespace rigel::graphics

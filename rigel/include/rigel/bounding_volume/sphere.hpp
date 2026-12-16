@@ -1,6 +1,8 @@
 #pragma once
 
 #include "rigel/math/math.hpp"
+#include "rigel/utilities/binary_input_stream.hpp"
+#include "rigel/utilities/binary_output_stream.hpp"
 
 namespace rigel {
 
@@ -25,6 +27,10 @@ public:
   [[nodiscard]] const math::vec3f &center() const;
 
   [[nodiscard]] float radius() const;
+
+  void Load(utilities::BinaryInputStream &stream);
+
+  void Save(utilities::BinaryOutputStream &stream) const;
 
 public:
   math::vec3f center_;

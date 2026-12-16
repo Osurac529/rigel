@@ -218,4 +218,34 @@ bool CPUMaterial::IsOcclusionEmpty() const {
   return EMPTY_MATERIAL_RESOURCE_INDEX == occlusion_.texture_index;
 }
 
+void CPUMaterial::Load(utilities::BinaryInputStream &stream) {
+  Load(stream, albedo_);
+  Load(stream, normal_);
+  Load(stream, roughness_);
+  Load(stream, metallic_);
+  Load(stream, emissive_);
+  Load(stream, occlusion_);
+}
+
+void CPUMaterial::Load(utilities::BinaryInputStream &stream, Entry &entry) {
+  stream.Read(entry.texture_index);
+  stream.Read(entry.sampler_index);
+  stream.Read(entry.texture_coordinate_attribute_id);
+}
+
+void CPUMaterial::Save(utilities::BinaryOutputStream &stream, const Entry &entry) const {
+  stream.Write(entry.texture_index);
+  stream.Write(entry.sampler_index);
+  stream.Write(entry.texture_coordinate_attribute_id);
+}
+
+void CPUMaterial::Save(utilities::BinaryOutputStream &stream) const {
+  Save(stream, albedo_);
+  Save(stream, normal_);
+  Save(stream, roughness_);
+  Save(stream, metallic_);
+  Save(stream, emissive_);
+  Save(stream, occlusion_);
+}
+
 } // namespace rigel::graphics

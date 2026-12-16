@@ -1,5 +1,6 @@
 #pragma once
 
+#include <filesystem>
 #include <variant>
 #include <vector>
 
@@ -8,6 +9,8 @@
 #include "rigel/graphics/material.hpp"
 #include "rigel/graphics/vertex_buffer_builder.hpp"
 #include "rigel/image/image2d.hpp"
+#include "rigel/utilities/binary_input_stream.hpp"
+#include "rigel/utilities/binary_output_stream.hpp"
 
 #include <webgpu/webgpu.hpp>
 
@@ -25,17 +28,26 @@ struct AssetLibrary {
   std::vector<webgpu::BindGroup> materials;
   std::vector<VertexIndexBuffers> vertex_index_buffers;
   std::vector<Asset> assets;
+
+  void Load(const std::filesystem::path &path, const webgpu::Device &device);
 };
 
 struct CPUVertexIndexBuffers {
   CPUVertexBuffer vertex_buffer;
   CPUIndexBuffer index_buffer;
+
+  void Load(utilities::BinaryInputStream &stream);
+
+  void Save(utilities::BinaryOutputStream &stream) const;
 };
 
-struct CPUTexture
-{
+struct CPUTexture {
   image::AnyImage image;
   bool use_srgb = false;
+
+  void Load(utilities::BinaryInputStream &stream);
+
+  void Save(utilities::BinaryOutputStream &stream) const;
 };
 
 struct CPUAssetLibrary {
@@ -48,6 +60,10 @@ struct CPUAssetLibrary {
   void Append(CPUAssetLibrary &&asset_library);
 
   [[nodiscard]] AssetLibrary Build(const webgpu::Device &device) const;
+
+  void Load(const std::filesystem::path &path);
+
+  void Save(const std::filesystem::path &path) const;
 };
 
 } // namespace rigel::graphics

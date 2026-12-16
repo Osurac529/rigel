@@ -18,4 +18,19 @@ std::int32_t CPUVertexBuffer::Append(const CPUVertexBuffer &vertex_buffer) {
   return base_vertex;
 }
 
+void CPUVertexBuffer::Load(utilities::BinaryInputStream &stream) {
+  layout.Load(stream);
+
+  if (!buffer) {
+    buffer = std::make_shared<std::vector<std::byte>>();
+  }
+
+  stream.Read(*buffer);
+}
+
+void CPUVertexBuffer::Save(utilities::BinaryOutputStream &stream) const {
+  layout.Save(stream);
+  stream.Write(*buffer);
+}
+
 } // namespace rigel::graphics

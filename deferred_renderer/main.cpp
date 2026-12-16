@@ -4,10 +4,8 @@
 #include <string_view>
 #include <thread>
 
-#include "rigel/generated/deferred_shaderper_draw_uniforms.hpp"
-#include "rigel/rigel.hpp"
-
 #include <nlohmann/json.hpp>
+#include <rigel/rigel.hpp>
 
 using namespace rigel;
 using namespace webgpu;
@@ -86,7 +84,10 @@ int main() {
       asset_library_builder.Import(asset_json["geometry"], options);
     }
 
-    graphics::AssetLibrary asset_library = asset_library_builder.Build().Build(device);
+    asset_library_builder.Build().Save("hello");
+      
+    graphics::AssetLibrary asset_library;
+    asset_library.Load("hello", device);
 
     graphics::Engine engine(
         device, application.window().GetWidth(), application.window().GetHeight(),

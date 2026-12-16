@@ -19,4 +19,19 @@ std::uint32_t CPUIndexBuffer::Append(const CPUIndexBuffer &index_buffer) {
   return first_index;
 }
 
+void CPUIndexBuffer::Load(utilities::BinaryInputStream &stream) {
+  stream.Read(format);
+
+  if (!buffer) {
+    buffer = std::make_shared<std::vector<std::byte>>();
+  }
+
+  stream.Read(*buffer);
+}
+
+void CPUIndexBuffer::Save(utilities::BinaryOutputStream &stream) const {
+  stream.Write(format);
+  stream.Write(*buffer);
+}
+
 } // namespace rigel::graphics

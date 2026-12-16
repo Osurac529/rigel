@@ -2,7 +2,6 @@
 
 #include "rigel/exception.hpp"
 #include "rigel/graphics/material.hpp"
-#include "rm_exporter.hpp"
 
 namespace rigel::geometry {
 

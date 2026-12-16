@@ -51,6 +51,8 @@
     <ClInclude Include="include\rigel\graphics\index_buffer_builder.hpp" />
     <ClInclude Include="include\rigel\graphics\lighting_render_pass.hpp" />
     <ClInclude Include="include\rigel\graphics\material.hpp" />
+    <ClInclude Include="include\rigel\graphics\material_builder.hpp" />
+    <ClInclude Include="include\rigel\graphics\material_resources.hpp" />
     <ClInclude Include="include\rigel\graphics\point_light.hpp" />
     <ClInclude Include="include\rigel\graphics\render_targets.hpp" />
     <ClInclude Include="include\rigel\graphics\texture2d.hpp" />
@@ -81,7 +83,6 @@
     <ClInclude Include="include\rigel\ply\ply_stream.hpp" />
     <ClInclude Include="include\rigel\rigel.hpp" />
     <ClInclude Include="include\rigel\scene_graph\group.hpp" />
-    <ClInclude Include="include\rigel\scene_graph\importer.hpp" />
     <ClInclude Include="include\rigel\scene_graph\leaf.hpp" />
     <ClInclude Include="include\rigel\scene_graph\node.hpp" />
     <ClInclude Include="include\rigel\scene_graph\renderable.hpp" />
@@ -97,15 +98,6 @@
     <ClInclude Include="src\png_importer.hpp" />
     <ClInclude Include="src\ppm_exporter.hpp" />
     <ClInclude Include="include\rigel\graphics\asset_library_builder.hpp" />
-    <ClInclude Include="src\rm_common.hpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="src\rm_exporter.hpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="src\rm_importer.hpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClInclude>
     <ClInclude Include="src\graphics\glb_importer.hpp" />
   </ItemGroup>
   <ItemGroup>
@@ -113,7 +105,10 @@
     <ClCompile Include="ext\spng\spng.c" />
     <ClCompile Include="src\argument_parser\argument.cpp" />
     <ClCompile Include="src\argument_parser\argument_parser.cpp" />
+    <ClCompile Include="src\graphics\asset.cpp" />
     <ClCompile Include="src\graphics\asset_library.cpp" />
+    <ClCompile Include="src\graphics\material_builder.cpp" />
+    <ClCompile Include="src\graphics\material_resources.cpp" />
     <ClCompile Include="src\utilities\binary_input_stream.cpp" />
     <ClCompile Include="src\utilities\binary_output_stream.cpp" />
     <ClCompile Include="src\argument_parser\choice_argument.cpp" />
@@ -154,12 +149,6 @@
     <ClCompile Include="src\graphics\point_light.cpp" />
     <ClCompile Include="src\ppm_exporter.cpp" />
     <ClCompile Include="src\graphics\render_targets.cpp" />
-    <ClCompile Include="src\rm_exporter.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="src\rm_importer.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="src\graphics\glb_importer.cpp" />
     <ClCompile Include="src\scene_graph\group.cpp" />
     <ClCompile Include="src\scene_graph\importer.cpp">

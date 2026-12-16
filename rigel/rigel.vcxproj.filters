@@ -144,9 +144,6 @@
     <ClInclude Include="include\rigel\geometry\geometry_exporter.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\rm_exporter.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="include\rigel\utilities\binary_output_stream.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -201,12 +198,6 @@
     <ClInclude Include="include\rigel\argument_parser\path_argument.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\rm_importer.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\rm_common.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="include\rigel\utilities\binary_input_stream.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -238,9 +229,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\scene_graph\state.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="include\rigel\scene_graph\importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ext\nlohmann\json.hpp">
@@ -283,6 +271,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\rigel\geometry\center_operator.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rigel\graphics\material_builder.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rigel\graphics\material_resources.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -380,9 +374,6 @@
     <ClCompile Include="src\geometry\geometry_exporter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\rm_exporter.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\utilities\binary_output_stream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -405,9 +396,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\argument_parser\path_argument.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\rm_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\utilities\binary_input_stream.cpp">
@@ -471,6 +459,15 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\geometry\center_operator.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\material_builder.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\material_resources.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\graphics\asset.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

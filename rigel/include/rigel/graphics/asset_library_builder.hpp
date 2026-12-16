@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <filesystem>
-#include <limits>
 #include <unordered_map>
 #include <vector>
 
@@ -11,6 +10,8 @@
 #include "rigel/graphics/asset_library.hpp"
 #include "rigel/graphics/index_buffer.hpp"
 #include "rigel/graphics/material.hpp"
+#include "rigel/graphics/material_builder.hpp"
+#include "rigel/graphics/material_resources.hpp"
 #include "rigel/graphics/vertex_buffer.hpp"
 #include "rigel/graphics/vertex_buffer_layout.hpp"
 #include "rigel/image/image2d.hpp"
@@ -19,76 +20,6 @@
 #include <webgpu/webgpu.hpp>
 
 namespace rigel::graphics {
-
-struct MaterialReources {
-  std::vector<WGPUSamplerDescriptor> samplers_;
-  std::vector<CPUTexture> textures_;
-  std::unordered_map<math::vec3f, std::size_t> vec3_textures_map_;
-  std::unordered_map<math::vec4f, std::size_t> vec4_textures_map_;
-  std::unordered_map<float, std::size_t> scalar_textures_map_;
-  std::uint32_t default_sampler_ = EMPTY_MATERIAL_RESOURCE_INDEX;
-
-  [[nodiscard]] std::uint32_t default_sampler();
-};
-
-class CPUMaterialBuilder {
-public:
-  explicit CPUMaterialBuilder(MaterialReources &material_resources);
-
-  CPUMaterialBuilder &SetAlbedo(
-      std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &SetAlbedo(
-      const math::vec4f &albedo,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &SetNormal(
-      std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &SetRoughness(
-      std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &
-  SetRoughness(float roughness, geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &SetMetallic(
-      std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &
-  SetMetallic(float metallic, geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &SetEmissive(
-      std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &SetEmissive(
-      const math::vec3f &emissive,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  CPUMaterialBuilder &SetOcclusion(
-      std::uint32_t image_index,
-      std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX,
-      geometry::AttributeID attribute_id = geometry::TEXTURE_ATTRIBUTE);
-
-  [[nodiscard]] CPUMaterial Build();
-
-private:
-  void SetNormal(const math::vec3f &normal, geometry::AttributeID attribute_id);
-
-  void SetOcclusion(float occlusion, geometry::AttributeID attribute_id);
-
-  CPUMaterial material_;
-  MaterialReources &material_resources_;
-};
 
 class CPUAssetLibraryBuilder {
 public:

@@ -4,11 +4,18 @@
 
 namespace rigel::utilities {
 
-BinaryOutputStream::BinaryOutputStream(const std::filesystem::path &path) : stream_(path, std::ofstream::binary) {
+BinaryOutputStream::BinaryOutputStream(const std::filesystem::path &path)
+    : stream_(path, std::ofstream::binary) {
   stream_.exceptions(std::ofstream::badbit | std::ofstream::eofbit | std::ofstream::failbit);
 }
 
 BinaryOutputStream &BinaryOutputStream::Write(const std::byte value) {
+  stream_.write(reinterpret_cast<const char *>(&value), sizeof(value));
+
+  return *this;
+}
+
+BinaryOutputStream &BinaryOutputStream::Write(const bool value) {
   stream_.write(reinterpret_cast<const char *>(&value), sizeof(value));
 
   return *this;
