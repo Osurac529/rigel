@@ -28,9 +28,9 @@ Sphere::Sphere(const geometry::Geometry &geometry) {
   radius_ = std::sqrt(radius_);
 }
 
-bool Sphere::Intersects(const Sphere &sphere) const {
-  return (center_ - sphere.center_).LengthSquared() <
-         radius_ * radius_ + sphere.radius_ * sphere.radius_;
+bool Sphere::Intersects(const Sphere &other) const {
+  return (center_ - other.center_).LengthSquared() <
+         radius_ * radius_ + other.radius_ * other.radius_;
 }
 
 const math::vec3f &Sphere::center() const {
@@ -39,6 +39,16 @@ const math::vec3f &Sphere::center() const {
 
 float Sphere::radius() const {
   return radius_;
+}
+
+void Sphere::Merge(const Sphere &other) {
+  if (0 == radius_) {
+    *this = other;
+    return;
+  }
+
+  radius_ = (radius_ + other.radius_ + center_.Distance(other.center_)) * 0.5f;
+  center_ = (center_ + other.center_) * 0.5f;
 }
 
 } // namespace rigel::bounding_volume

@@ -56,37 +56,39 @@ public:
     const T z_sq = quaternion.z() * quaternion.z();
 
     matrix_[0] = 1 - 2 * (y_sq + z_sq);
-    matrix_[1] = 2 * (quaternion.x() * quaternion.y() - quaternion.w() * quaternion.z());
-    matrix_[2] = 2 * (quaternion.x() * quaternion.z() + quaternion.w() * quaternion.y());
-    matrix_[3] = 2 * (quaternion.x() * quaternion.y() + quaternion.w() * quaternion.z());
+    matrix_[1] = 2 * (quaternion.x() * quaternion.y() + quaternion.w() * quaternion.z());
+    matrix_[2] = 2 * (quaternion.x() * quaternion.z() - quaternion.w() * quaternion.y());
+
+    matrix_[3] = 2 * (quaternion.x() * quaternion.y() - quaternion.w() * quaternion.z());
     matrix_[4] = 1 - 2 * (x_sq + z_sq);
-    matrix_[5] = 2 * (quaternion.y() * quaternion.z() - quaternion.w() * quaternion.x());
-    matrix_[6] = 2 * (quaternion.x() * quaternion.z() - quaternion.w() * quaternion.y());
-    matrix_[7] = 2 * (quaternion.y() * quaternion.z() + quaternion.w() * quaternion.x());
+    matrix_[5] = 2 * (quaternion.y() * quaternion.z() + quaternion.w() * quaternion.x());
+
+    matrix_[6] = 2 * (quaternion.x() * quaternion.z() + quaternion.w() * quaternion.y());
+    matrix_[7] = 2 * (quaternion.y() * quaternion.z() - quaternion.w() * quaternion.x());
     matrix_[8] = 1 - 2 * (x_sq + y_sq);
   }
 
-  explicit mat3x3(const MakeXRotationT, const T angle) {
+  explicit mat3x3(const MakeXRotationT, const T angle_radians) {
     // clang-format off
-    matrix_ = {1, 0,                0,                // column 0
-               0, std::cos(angle),  std::sin(angle),  // column 1
-               0, -std::sin(angle), std::cos(angle)}; // column 2
+    matrix_ = {1, 0,                        0,                        // column 0
+               0, std::cos(angle_radians),  std::sin(angle_radians),  // column 1
+               0, -std::sin(angle_radians), std::cos(angle_radians)}; // column 2
     // clang-format on
   }
 
-  explicit mat3x3(const MakeYRotationT, const T angle) {
+  explicit mat3x3(const MakeYRotationT, const T angle_radians) {
     // clang-format off
-    matrix_ = {std::cos(angle), 0, -std::sin(angle), // column 0
-               0,               1, 0,                // column 1
-               std::sin(angle), 0, std::cos(angle)}; // column 2
+    matrix_ = {std::cos(angle_radians), 0, -std::sin(angle_radians), // column 0
+               0,                       1, 0,                        // column 1
+               std::sin(angle_radians), 0, std::cos(angle_radians)}; // column 2
     // clang-format on
   }
 
-  explicit mat3x3(const MakeZRotationT, const T angle) {
+  explicit mat3x3(const MakeZRotationT, const T angle_radians) {
     // clang-format off
-    matrix_ = {std::cos(angle),  std::sin(angle), 0,  // column 0
-               -std::sin(angle), std::cos(angle), 0,  // column 1
-               0,                0,               1}; // column 2
+    matrix_ = {std::cos(angle_radians),  std::sin(angle_radians), 0,  // column 0
+               -std::sin(angle_radians), std::cos(angle_radians), 0,  // column 1
+               0,                        0,                       1}; // column 2
     // clang-format on
   }
 
@@ -97,15 +99,15 @@ public:
     matrix_[8] = scale.z();
   }
 
-  const T *data() const { return matrix_.data(); }
+  [[nodiscard]] const T *data() const { return matrix_.data(); }
 
-  T *data() { return matrix_.data(); }
+  [[nodiscard]] T *data() { return matrix_.data(); }
 
-  const std::size_t size() const { return matrix_.size(); }
+  [[nodiscard]] const std::size_t size() const { return matrix_.size(); }
 
-  std::size_t BytesSize() const { return size() * sizeof(T); }
+  [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
 
-  template <typename U> mat3x3<U> Cast() const {
+  template <typename U> [[nodiscard]] mat3x3<U> Cast() const {
     // clang-format off
     return mat3x3<U>(
         static_cast<U>(matrix_[0]),  static_cast<U>(matrix_[1]),  static_cast<U>(matrix_[2]),  
@@ -114,7 +116,7 @@ public:
     // clang-format on
   }
 
-  mat3x3 Transposed() const {
+  [[nodiscard]] mat3x3 Transposed() const {
     // clang-format off
     return mat3x3(matrix_[0], matrix_[1], matrix_[2], 
                   matrix_[3], matrix_[4], matrix_[5], 
@@ -130,18 +132,22 @@ public:
     return *this;
   }
 
-  const T *operator[](const std::size_t column_index) const {
+  [[nodiscard]] const T *operator[](const std::size_t column_index) const {
     return &matrix_[3ULL * column_index];
   }
 
-  vec3<T> row(const std::size_t row_index) const {
+  [[nodiscard]] vec3<T> row(const std::size_t row_index) const {
     return vec3<T>(matrix_[row_index], matrix_[row_index + 3], matrix_[row_index + 6]);
   }
 
-  vec3<T> column(const std::size_t column_index) const {
+  [[nodiscard]] vec3<T> column(const std::size_t column_index) const {
     return vec3<T>(
         matrix_[3ULL * column_index], matrix_[3ULL * column_index + 1],
         matrix_[3ULL * column_index + 2]);
+  }
+
+  void SetColumn(const std::size_t column_index, const vec3<T> &column) {
+    std::memcpy(matrix_.data() + column_index * 3ULL, column.data(), sizeof(column));
   }
 
   mat3x3 &Identity() {
@@ -151,7 +157,7 @@ public:
     return *this;
   }
 
-  T Determinant() const {
+  [[nodiscard]] T Determinant() const {
     return (matrix_[0] * matrix_[4] * matrix_[8] + matrix_[3] * matrix_[7] * matrix_[2] +
             matrix_[6] * matrix_[1] * matrix_[5]) -
            (matrix_[6] * matrix_[4] * matrix_[2] + matrix_[3] * matrix_[1] * matrix_[8] +
@@ -175,7 +181,7 @@ public:
     return *this;
   }
 
-  mat3x3 Minorsed() const {
+  [[nodiscard]] mat3x3 Minorsed() const {
     return mat3x3(
         matrix_[4] * matrix_[8] - matrix_[7] * matrix_[5],
         matrix_[3] * matrix_[8] - matrix_[6] * matrix_[5],
@@ -205,7 +211,7 @@ public:
     return *this;
   }
 
-  mat3x3 Cofactored() const {
+  [[nodiscard]] mat3x3 Cofactored() const {
     return mat3x3(
         matrix_[4] * matrix_[8] - matrix_[7] * matrix_[5],
         matrix_[6] * matrix_[5] - matrix_[3] * matrix_[8],
@@ -227,7 +233,7 @@ public:
     return *this;
   }
 
-  mat3x3 Adjugated() const { return Cofactored().Transposed(); }
+  [[nodiscard]] mat3x3 Adjugated() const { return Cofactored().Transposed(); }
 
   mat3x3 &Inverse() {
     const auto inverse_determinant = T(1) / Determinant();
@@ -241,7 +247,7 @@ public:
     return *this;
   }
 
-  mat3x3 Inversed() const { return (T(1) / Determinant()) * Adjugated(); }
+  [[nodiscard]] mat3x3 Inversed() const { return (T(1) / Determinant()) * Adjugated(); }
 
   friend mat3x3 operator*(const T scale, const mat3x3 &rhs) {
     return mat3x3(
@@ -271,6 +277,23 @@ public:
                   lhs.matrix_[1] * rhs.matrix_[6] + lhs.matrix_[4] * rhs.matrix_[7] + lhs.matrix_[7] * rhs.matrix_[8],
                   lhs.matrix_[2] * rhs.matrix_[6] + lhs.matrix_[5] * rhs.matrix_[7] + lhs.matrix_[8] * rhs.matrix_[8]);
     // clang-format on
+  }
+
+  mat3x3 &operator*=(const mat3x3 &rhs) {
+    *this = *this * rhs;
+    return *this;
+  }
+
+  friend vec3<T> operator*(const mat3x3 &matrix, const vec3<T> &vector) {
+    return vec3<T>{
+        matrix.matrix_[0] * vector.x() + matrix.matrix_[3] * vector.y() +
+            matrix.matrix_[6] * vector.z(),
+
+        matrix.matrix_[1] * vector.x() + matrix.matrix_[4] * vector.y() +
+            matrix.matrix_[7] * vector.z(),
+
+        matrix.matrix_[2] * vector.x() + matrix.matrix_[5] * vector.y() +
+            matrix.matrix_[8] * vector.z()};
   }
 
   friend std::ostream &operator<<(std::ostream &stream, const mat3x3 &rhs) {

@@ -36,6 +36,9 @@ public:
 
   [[nodiscard]] AssetInstance AddAsset(const AssetLibrary &asset_library, const Asset &asset);
 
+  bounding_volume::Sphere
+  AddScene(const AssetLibrary &asset_library, std::shared_ptr<scene_graph::Group> scene);
+
   // void RemoveAsset() {}
 
   void Resize(std::uint32_t width, std::uint32_t height);
@@ -76,10 +79,7 @@ private:
   BlitPass(const webgpu::CommandEncoder &command_encoder, const webgpu::TextureView &destination);
 
   struct AssetHolder {
-    explicit AssetHolder(
-        Engine& engine,
-        const Asset &asset,
-        const DrawUniform &draw_uniform);
+    explicit AssetHolder(Engine &engine, const Asset &asset, const DrawUniform &draw_uniform);
 
     std::int32_t base_vertex;
     std::uint32_t first_index;

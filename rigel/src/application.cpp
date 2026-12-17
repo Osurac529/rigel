@@ -268,7 +268,8 @@ webgpu::Texture Application::GetCurrentTexture() {
 }
 
 void Application::PollEvents(
-    std::function<void(int key, float mouse_x, float mouse_y)> input_handler) {
+    std::function<void(WPARAM wparam, LPARAM lparam, UINT message, float mouse_x, float mouse_y)>
+        input_handler) {
 #if defined(_WIN32)
   MSG msg;
 #elif defined(__linux__)
@@ -276,18 +277,18 @@ void Application::PollEvents(
 #endif
 
 #if defined(_WIN32)
-  while (::PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+  while (::PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
     if (WM_QUIT == msg.message) {
       done_ = true;
+      break;
+    }
+
+    if (input_handler) {
+      input_handler(msg.wParam, msg.lParam, msg.message, 0, 0);
     }
 
     ::TranslateMessage(&msg);
-
-    if (msg.message == WM_KEYDOWN && input_handler) {
-      input_handler(static_cast<int>(msg.wParam), 0, 0);
-    } else {
-      ::DispatchMessageW(&msg);
-    }
+    ::DispatchMessage(&msg);
   }
 #elif defined(__linux__)
   while (nullptr != (event = xcb_poll_for_event(connection))) {

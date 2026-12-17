@@ -30,10 +30,10 @@ public:
       const vec4<T> &column1,
       const vec4<T> &column2,
       const vec4<T> &column3) {
-    std::memcpy(&matrix_[0], column0.data(), column0.size() * sizeof(T));
-    std::memcpy(&matrix_[4], column1.data(), column1.size() * sizeof(T));
-    std::memcpy(&matrix_[8], column2.data(), column2.size() * sizeof(T));
-    std::memcpy(&matrix_[12], column3.data(), column3.size() * sizeof(T));
+    std::memcpy(&matrix_[0], column0.data(), sizeof(column0));
+    std::memcpy(&matrix_[4], column1.data(), sizeof(column1));
+    std::memcpy(&matrix_[8], column2.data(), sizeof(column2));
+    std::memcpy(&matrix_[12], column3.data(), sizeof(column3));
   }
 
   // clang-format off
@@ -138,15 +138,15 @@ public:
     matrix_[15] = T(1);
   }
 
-  const T *data() const { return matrix_.data(); }
+  [[nodiscard]] const T *data() const { return matrix_.data(); }
 
-  T *data() { return matrix_.data(); }
+  [[nodiscard]] T *data() { return matrix_.data(); }
 
-  const std::size_t size() const { return matrix_.size(); }
+  [[nodiscard]] const std::size_t size() const { return matrix_.size(); }
 
-  std::size_t BytesSize() const { return size() * sizeof(T); }
+  [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
 
-  template <typename U> mat4x4<U> Cast() const {
+  template <typename U> [[nodiscard]] mat4x4<U> Cast() const {
     // clang-format off
     return mat4x4<U>(
         static_cast<U>(matrix_[0]),  static_cast<U>(matrix_[1]),  static_cast<U>(matrix_[2]),  static_cast<U>(matrix_[3]),
@@ -156,7 +156,7 @@ public:
     // clang-format on
   }
 
-  mat4x4 Transposed() const {
+  [[nodiscard]] mat4x4 Transposed() const {
     // clang-format off
     return mat4x4(matrix_[0], matrix_[4], matrix_[8],  matrix_[12],
                   matrix_[1], matrix_[5], matrix_[9],  matrix_[13],
@@ -176,20 +176,24 @@ public:
     return *this;
   }
 
-  const T *operator[](const std::size_t column_index) const {
+  [[nodiscard]] const T *operator[](const std::size_t column_index) const {
     return &matrix_[4ULL * column_index];
   }
 
-  vec4<T> row(const std::size_t row_index) const {
+  [[nodiscard]] vec4<T> row(const std::size_t row_index) const {
     return vec3<T>(
         matrix_[row_index], matrix_[row_index + 4], matrix_[row_index + 8],
         matrix_[row_index + 12]);
   }
 
-  vec4<T> column(const std::size_t column_index) const {
+  [[nodiscard]] vec4<T> column(const std::size_t column_index) const {
     return vec4<T>(
         matrix_[4ULL * column_index], matrix_[4ULL * column_index + 1],
         matrix_[4ULL * column_index + 2], matrix_[4ULL * column_index + 3]);
+  }
+
+  void SetColumn(const std::size_t column_index, const vec4<T> &column) {
+    std::memcpy(matrix_.data() + column_index * 4ULL, column.data(), sizeof(column));
   }
 
   mat4x4 &Identity() {
@@ -221,6 +225,22 @@ public:
                   lhs.matrix_[2] * rhs.matrix_[12] + lhs.matrix_[6] * rhs.matrix_[13] + lhs.matrix_[10] * rhs.matrix_[14] + lhs.matrix_[14] * rhs.matrix_[15],
                   lhs.matrix_[3] * rhs.matrix_[12] + lhs.matrix_[7] * rhs.matrix_[13] + lhs.matrix_[11] * rhs.matrix_[14] + lhs.matrix_[15] * rhs.matrix_[15]);
     // clang-format on
+  }
+
+  friend vec4<T> operator*(const mat4x4 &matrix, const vec4<T> &vector) {
+    return vec4<T>{
+        matrix.matrix_[0] * vector.x() + matrix.matrix_[4] * vector.y() +
+            matrix.matrix_[8] * vector.z() + matrix.matrix_[12] * vector.w(),
+
+        matrix.matrix_[1] * vector.x() + matrix.matrix_[5] * vector.y() +
+            matrix.matrix_[9] * vector.z() + matrix.matrix_[13] * vector.w(),
+
+        matrix.matrix_[2] * vector.x() + matrix.matrix_[6] * vector.y() +
+            matrix.matrix_[10] * vector.z() + matrix.matrix_[14] * vector.w(),
+
+        matrix.matrix_[3] * vector.x() + matrix.matrix_[7] * vector.y() +
+            matrix.matrix_[11] * vector.z() + matrix.matrix_[15] * vector.w(),
+    };
   }
 
   friend std::ostream &operator<<(std::ostream &stream, const mat4x4 &rhs) {

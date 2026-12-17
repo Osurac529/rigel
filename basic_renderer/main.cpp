@@ -124,8 +124,9 @@ int main() {
       uniform_buffer.camera_to_projection(queue, projection_matrix);
       uniform_buffer.transform_matrix(queue, transform_matrix);
 
-      application.PollEvents(
-          [](const int key, const float, const float) { std::cout << key << std::endl; });
+      application.PollEvents([](WPARAM wparam, LPARAM, UINT, const float, const float) {
+        std::cout << wparam << std::endl;
+      });
 
       auto texture = application.GetCurrentTexture();
       auto texture_view = TextureViewBuilder().Build(texture);

@@ -16,20 +16,15 @@ namespace scene_graph {
 
 class Renderable : public Leaf {
 public:
-  [[nodiscard]] static std::shared_ptr<Renderable> Create(
-      std::shared_ptr<geometry::Geometry> geometry,
-      std::shared_ptr<graphics::CPUMaterial> material);
+  [[nodiscard]] static std::shared_ptr<Renderable> Create(std::uint32_t asset_index);
 
-  void Traverse(State &state) override;
+  [[nodiscard]] std::uint32_t asset_index() const { return asset_index_; }
 
 protected:
-  explicit Renderable(
-      std::shared_ptr<geometry::Geometry> geometry,
-      std::shared_ptr<graphics::CPUMaterial> material);
+  explicit Renderable(std::uint32_t asset_index);
 
 private:
-  std::shared_ptr<geometry::Geometry> geometry_;
-  std::shared_ptr<graphics::CPUMaterial> material_;
+  std::uint32_t asset_index_;
 };
 
 } // namespace scene_graph

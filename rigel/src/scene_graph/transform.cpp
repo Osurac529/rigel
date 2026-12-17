@@ -1,7 +1,5 @@
 #include "rigel/scene_graph/transform.hpp"
 
-#include "rigel/scene_graph/state.hpp"
-
 namespace rigel::scene_graph {
 
 std::shared_ptr<Transform> Transform::Create(const math::mat4x4f &matrix) {
@@ -14,10 +12,16 @@ std::shared_ptr<Transform> Transform::Create(const math::mat4x4f &matrix) {
 
 Transform::Transform(const math::mat4x4f &matrix) : matrix_(matrix) {}
 
-void Transform::Traverse(State &state) {
+void Transform::PreOrderTraverse(State state) {
   state.matrix = state.matrix * matrix_;
 
-  Group::Traverse(state);
+  Group::PreOrderTraverse(state);
+}
+
+void Transform::PostOrderTraverse(State state) {
+  state.matrix = state.matrix * matrix_;
+
+  Group::PostOrderTraverse(state);
 }
 
 const math::mat4x4f &Transform::matrix() const {

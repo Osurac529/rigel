@@ -8,10 +8,10 @@ namespace rigel {
 
 namespace glb {
 
-[[nodiscard]] void Import(
+void Import(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const std::filesystem::path &path,
-    const graphics::CPUAssetLibraryBuilder::Options& options);
+    const graphics::CPUAssetLibraryBuilder::Options &options);
 
 } // namespace glb
 

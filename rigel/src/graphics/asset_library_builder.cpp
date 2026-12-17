@@ -37,11 +37,11 @@ std::uint32_t CPUAssetLibraryBuilder::Add(WGPUSamplerDescriptor &&sampler) {
   return static_cast<std::uint32_t>(material_resources_.samplers_.size() - 1);
 }
 
-CPUAssetLibraryBuilder &CPUAssetLibraryBuilder::Add(const geometry::Geometry &geometry) {
+std::uint32_t CPUAssetLibraryBuilder::Add(const geometry::Geometry &geometry) {
   return Add(geometry, default_material());
 }
 
-CPUAssetLibraryBuilder &CPUAssetLibraryBuilder::Add(
+std::uint32_t CPUAssetLibraryBuilder::Add(
     const geometry::Geometry &geometry,
     const MaterialIndex material_index) {
   Asset asset;
@@ -73,7 +73,7 @@ CPUAssetLibraryBuilder &CPUAssetLibraryBuilder::Add(
 
   assets_.push_back(std::move(asset));
 
-  return *this;
+  return static_cast<std::uint32_t>(assets_.size() - 1);
 }
 
 MaterialIndex CPUAssetLibraryBuilder::Add(CPUMaterial &&material) {
@@ -94,6 +94,7 @@ CPUAssetLibrary CPUAssetLibraryBuilder::Build() {
   asset_library.samplers = std::move(material_resources_.samplers_);
   asset_library.textures = std::move(material_resources_.textures_);
   asset_library.vertex_index_buffers = std::move(vertex_index_buffers_);
+  asset_library.scenes = std::move(scenes_);
 
   return asset_library;
 }
@@ -123,6 +124,10 @@ void CPUAssetLibraryBuilder::Import(const std::filesystem::path &path, const Opt
   throw Exception(
       "Unknown asset import extension: " + extension.generic_string() +
       " from path: " + path.generic_string());
+}
+
+void CPUAssetLibraryBuilder::Add(const std::shared_ptr<scene_graph::Group> &scene) {
+  scenes_.push_back(scene);
 }
 
 } // namespace rigel::graphics

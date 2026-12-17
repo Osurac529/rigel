@@ -20,7 +20,9 @@ public:
 
   explicit Sphere(const geometry::Geometry &geometry);
 
-  [[nodiscard]] bool Intersects(const Sphere &sphere) const;
+  [[nodiscard]] bool Intersects(const Sphere &other) const;
+
+  void Merge(const Sphere &other);
 
   [[nodiscard]] const math::vec3f &center() const;
 

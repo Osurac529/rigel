@@ -11,7 +11,9 @@ class Group : public Leaf {
 public:
   [[nodiscard]] static std::shared_ptr<Group> Create();
 
-  void Traverse(State &state) override;
+  void PreOrderTraverse(State state) override;
+
+  void PostOrderTraverse(State state) override;
 
   void AddChild(std::shared_ptr<Node> child);
 

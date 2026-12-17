@@ -38,7 +38,9 @@ public:
 
   void Stop();
 
-  void PollEvents(std::function<void(int key, float mouse_x, float mouse_y)> input_handler = {});
+  void PollEvents(
+      std::function<void(WPARAM wparam, LPARAM lparam, UINT message, float mouse_x, float mouse_y)>
+          input_handler = {});
 
   [[nodiscard]] webgpu::Texture GetCurrentTexture();
 

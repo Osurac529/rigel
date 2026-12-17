@@ -5,7 +5,6 @@
 #include <functional>
 #include <istream>
 #include <ostream>
-#include <vector>
 
 namespace rigel::math {
 
@@ -19,31 +18,57 @@ template <typename T> class quaternion {
 public:
   explicit quaternion(const T x, const T y, const T z, const T w) : x_(x), y_(y), z_(z), w_(w) {}
 
-  const T &operator[](const std::size_t index) const { return (&x_)[index]; }
+  explicit quaternion(const vec3<T> &axis, const T angle_radians) {
+    const T half_angle = angle_radians * T{0.5};
+    const T sine = std::sin(half_angle);
 
-  const T &x() const { return x_; }
+    x_ = axis.x() * sine;
+    y_ = axis.y() * sine;
+    z_ = axis.z() * sine;
+    w_ = std::cos(half_angle);
+  }
 
-  const T &r() const { return x_; }
+  [[nodiscard]] const T &operator[](const std::size_t index) const { return (&x_)[index]; }
 
-  const T &y() const { return y_; }
+  [[nodiscard]] const T &x() const { return x_; }
 
-  const T &g() const { return y_; }
+  [[nodiscard]] const T &r() const { return x_; }
 
-  const T &z() const { return z_; }
+  [[nodiscard]] const T &y() const { return y_; }
 
-  const T &b() const { return z_; }
+  [[nodiscard]] const T &g() const { return y_; }
 
-  const T &w() const { return w_; }
+  [[nodiscard]] const T &z() const { return z_; }
 
-  const T &a() const { return w_; }
+  [[nodiscard]] const T &b() const { return z_; }
 
-  const T *data() const { return &x_; }
+  [[nodiscard]] const T &w() const { return w_; }
 
-  T *data() { return &x_; }
+  [[nodiscard]] const T &a() const { return w_; }
 
-  std::size_t size() const { return 4; }
+  [[nodiscard]] const T *data() const { return &x_; }
 
-  std::size_t BytesSize() const { return size() * sizeof(T); }
+  [[nodiscard]] T *data() { return &x_; }
+
+  [[nodiscard]] std::size_t size() const { return 4; }
+
+  [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
+
+  friend std::istream &operator>>(std::istream &stream, quaternion &rhs) {
+    return stream >> rhs.x_ >> rhs.y_ >> rhs.z_ >> rhs.w_;
+  }
+
+  friend std::wistream &operator>>(std::wistream &stream, quaternion &rhs) {
+    return stream >> rhs.x_ >> rhs.y_ >> rhs.z_ >> rhs.w_;
+  }
+
+  friend std::ostream &operator<<(std::ostream &stream, const quaternion &rhs) {
+    return stream << rhs.x_ << " " << rhs.y_ << " " << rhs.z_ << " " << rhs.w_;
+  }
+
+  friend std::wostream &operator<<(std::wostream &stream, const quaternion &rhs) {
+    return stream << rhs.x_ << " " << rhs.y_ << " " << rhs.z_ << " " << rhs.w_;
+  }
 
 private:
   T x_;
@@ -59,7 +84,8 @@ using quaternionf = quaternion<float>;
 namespace std {
 
 template <typename T> struct hash<rigel::math::quaternion<T>> {
-  std::size_t operator()(const rigel::math::quaternion<T> &quaternion) const noexcept {
+  [[nodiscard]] std::size_t
+  operator()(const rigel::math::quaternion<T> &quaternion) const noexcept {
     std::size_t hash = 17;
 
     hash = hash * 31 + hasher_(quaternion.x());

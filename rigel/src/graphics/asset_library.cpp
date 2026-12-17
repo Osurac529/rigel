@@ -166,6 +166,7 @@ AssetLibrary CPUAssetLibrary::Build(const webgpu::Device &device) const {
   }
 
   asset_library.assets = assets;
+  asset_library.scenes = scenes;
 
   return asset_library;
 }

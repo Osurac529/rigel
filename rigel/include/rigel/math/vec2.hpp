@@ -15,7 +15,7 @@ template <typename T> class vec4;
 // column vector
 template <typename T> class vec2 {
 public:
-  explicit vec2() : vec2(0, 0) {}
+  vec2() : vec2(0, 0) {}
 
   explicit vec2(const T x, const T y) : x_(x), y_(y) {}
 
@@ -25,47 +25,47 @@ public:
 
   explicit vec2(const std::vector<T> &data) : vec2(data[0], data[1]) {}
 
-  const T &operator[](const std::size_t index) const { return (&x_)[index]; }
+  [[nodiscard]] const T &operator[](const std::size_t index) const { return (&x_)[index]; }
 
-  const T &x() const { return x_; }
+  [[nodiscard]] const T &x() const { return x_; }
 
-  const T &r() const { return x_; }
+  [[nodiscard]] const T &r() const { return x_; }
 
-  const T &y() const { return y_; }
+  [[nodiscard]] const T &y() const { return y_; }
 
-  const T &g() const { return y_; }
+  [[nodiscard]] const T &g() const { return y_; }
 
-  const T *data() const { return &x_; }
+  [[nodiscard]] const T *data() const { return &x_; }
 
-  T *data() { return &x_; }
+  [[nodiscard]] T *data() { return &x_; }
 
-  std::size_t size() const { return 2; }
+  [[nodiscard]] std::size_t size() const { return 2; }
 
-  std::size_t BytesSize() const { return size() * sizeof(T); }
+  [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
 
-  template <typename U> vec2<U> Cast() const {
+  template <typename U> [[nodiscard]] vec2<U> Cast() const {
     return vec2<U>(static_cast<U>(x_), static_cast<U>(y_));
   }
 
-  T LengthSquared() const { return x_ * x_ + y_ * y_; }
+  [[nodiscard]] T LengthSquared() const { return x_ * x_ + y_ * y_; }
 
-  T Length() const { return std::sqrt(LengthSquared()); }
+  [[nodiscard]] T Length() const { return std::sqrt(LengthSquared()); }
 
-  T Dot(const vec2 &vec) const { return x_ * vec.x_ + y_ * vec.y_; }
+  [[nodiscard]] T Dot(const vec2 &vec) const { return x_ * vec.x_ + y_ * vec.y_; }
 
-  T Cross(const vec2 &rhs) const { return x_ * rhs.y_ - y_ * rhs.x_; }
+  [[nodiscard]] T Cross(const vec2 &rhs) const { return x_ * rhs.y_ - y_ * rhs.x_; }
 
-  vec2 Normalized() const { return *this / Length(); }
+  [[nodiscard]] vec2 Normalized() const { return *this / Length(); }
 
-  T &operator[](const std::size_t index) { return (&x_)[index]; }
+  [[nodiscard]] T &operator[](const std::size_t index) { return (&x_)[index]; }
 
-  T &x() { return x_; }
+  [[nodiscard]] T &x() { return x_; }
 
-  T &r() { return x_; }
+  [[nodiscard]] T &r() { return x_; }
 
-  T &y() { return y_; }
+  [[nodiscard]] T &y() { return y_; }
 
-  T &g() { return y_; }
+  [[nodiscard]] T &g() { return y_; }
 
   vec2<T> &Set(const T x, const T y) {
     x_ = x;
@@ -73,6 +73,7 @@ public:
 
     return *this;
   }
+
   vec2 &Normalize() {
     const T length = Length();
     x_ /= length;
@@ -86,6 +87,8 @@ public:
   }
 
   vec2 operator-() const { return vec2(-x_, -y_); }
+
+  vec2 operator-() { return vec2(-x_, -y_); }
 
   vec2 &operator++() {
     ++x_;
@@ -226,7 +229,7 @@ using vec2b = vec2<bool>;
 namespace std {
 
 template <typename T> struct hash<rigel::math::vec2<T>> {
-  std::size_t operator()(const rigel::math::vec2<T> &vec) const noexcept {
+  [[nodiscard]] std::size_t operator()(const rigel::math::vec2<T> &vec) const noexcept {
     std::size_t hash = 17;
 
     hash = hash * 31 + hasher_(vec.x());

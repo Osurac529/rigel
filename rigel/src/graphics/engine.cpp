@@ -1,5 +1,7 @@
 #include "rigel/graphics/engine.hpp"
 
+#include "rigel/scene_graph/renderable.hpp"
+
 namespace rigel::graphics {
 
 namespace {
@@ -154,6 +156,41 @@ AssetInstance Engine::AddAsset(const AssetLibrary &asset_library, const Asset &a
   draw_group.assets.emplace_back(*this, asset, draw_uniform);
 
   return AssetInstance{std::move(draw_uniform)};
+}
+
+bounding_volume::Sphere
+Engine::AddScene(const AssetLibrary &asset_library, std::shared_ptr<scene_graph::Group> scene) {
+  scene_graph::State state;
+  bounding_volume::Sphere sphere;
+
+  state.function = std::make_shared<scene_graph::State::Function>(
+      [this, &sphere, &asset_library](
+          const std::shared_ptr<scene_graph::Node> &node, const scene_graph::State &state) {
+        if (std::shared_ptr<scene_graph::Renderable> renderable =
+                std::dynamic_pointer_cast<scene_graph::Renderable>(node);
+            renderable) {
+          const Asset &asset = asset_library.assets[renderable->asset_index()];
+
+          const float scale = std::max(
+              math::vec3f(state.matrix.column(0)).Length(),
+              std::max(
+                  math::vec3f(state.matrix.column(1)).Length(),
+                  math::vec3f(state.matrix.column(2)).Length()));
+
+          bounding_volume::Sphere transformed_sphere(
+              (state.matrix * asset.sphere.center().Homogeneous()).Unhomogeneous(),
+              asset.sphere.radius() * scale);
+
+          sphere.Merge(transformed_sphere);
+
+          AssetInstance asset_instance = AddAsset(asset_library, asset);
+          asset_instance.draw_uniform.local_to_world(queue_, state.matrix);
+        }
+      });
+
+  scene->PostOrderTraverse(state);
+
+  return sphere;
 }
 
 void Engine::Resize(const std::uint32_t width, const std::uint32_t height) {

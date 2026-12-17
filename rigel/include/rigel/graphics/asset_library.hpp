@@ -13,6 +13,7 @@
 #include "rigel/marshall/binary_input_archive.hpp"
 #include "rigel/marshall/binary_output_archive.hpp"
 #include "rigel/marshall/marshall.hpp"
+#include "rigel/scene_graph/group.hpp"
 
 #include <webgpu/webgpu.hpp>
 
@@ -30,6 +31,7 @@ struct AssetLibrary {
   std::vector<webgpu::BindGroup> materials;
   std::vector<VertexIndexBuffers> vertex_index_buffers;
   std::vector<Asset> assets;
+  std::vector<std::shared_ptr<scene_graph::Group>> scenes;
 
   void Load(const std::filesystem::path &path, const webgpu::Device &device);
 };
@@ -59,7 +61,8 @@ struct CPUAssetLibrary {
   std::vector<CPUMaterial> materials;
   std::vector<CPUVertexIndexBuffers> vertex_index_buffers;
   std::vector<Asset> assets;
-
+  std::vector<std::shared_ptr<scene_graph::Group>> scenes;
+  
   void Append(CPUAssetLibrary &&asset_library);
 
   [[nodiscard]] AssetLibrary Build(const webgpu::Device &device) const;

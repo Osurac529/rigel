@@ -16,6 +16,7 @@
 #include "rigel/graphics/vertex_buffer_layout.hpp"
 #include "rigel/image/image2d.hpp"
 #include "rigel/math/math.hpp"
+#include "rigel/scene_graph/group.hpp"
 
 #include <webgpu/webgpu.hpp>
 
@@ -30,17 +31,19 @@ public:
 
   void Import(const std::filesystem::path &path, const Options &options = {});
 
-  CPUAssetLibraryBuilder &Add(const geometry::Geometry &geometry);
+  void Add(const std::shared_ptr<scene_graph::Group> &sscene);
 
-  CPUAssetLibraryBuilder &Add(const geometry::Geometry &geometry, MaterialIndex material_index);
+  std::uint32_t Add(const geometry::Geometry &geometry);
 
-  [[nodiscard]] std::uint32_t Add(image::Image2DR8 &&image);
+  std::uint32_t Add(const geometry::Geometry &geometry, MaterialIndex material_index);
 
-  [[nodiscard]] std::uint32_t Add(image::Image2DRG8 &&image);
+  std::uint32_t Add(image::Image2DR8 &&image);
 
-  [[nodiscard]] std::uint32_t Add(image::Image2DRGB8 &&image);
+  std::uint32_t Add(image::Image2DRG8 &&image);
 
-  [[nodiscard]] std::uint32_t Add(image::Image2DRGBA8 &&image);
+  std::uint32_t Add(image::Image2DRGB8 &&image);
+
+  std::uint32_t Add(image::Image2DRGBA8 &&image);
 
   template <typename T> [[nodiscard]] const T &Get(const std::uint32_t image_index) const {
     return std::get<T>(material_resources_.textures_[image_index].image);
@@ -84,6 +87,7 @@ private:
   MaterialIndex default_material_ = EMPTY_MATERIAL_INDEX;
   std::vector<CPUMaterial> materials_;
   std::vector<Asset> assets_;
+  std::vector<std::shared_ptr<scene_graph::Group>> scenes_;
   MaterialReources material_resources_;
 };
 

@@ -10,10 +10,20 @@ std::shared_ptr<Group> Group::Create() {
   return std::make_shared<GroupPassThrough>();
 }
 
-void Group::Traverse(State &state) {
+void Group::PreOrderTraverse(State state) {
+  Node::PreOrderTraverse(state);
+
   for (const std::shared_ptr<Node> &child : children_) {
-    child->Traverse(state);
+    child->PreOrderTraverse(state);
   }
+}
+
+void Group::PostOrderTraverse(State state) {
+  for (const std::shared_ptr<Node> &child : children_) {
+    child->PostOrderTraverse(state);
+  }
+
+  Node::PostOrderTraverse(state);
 }
 
 void Group::AddChild(std::shared_ptr<Node> child) {

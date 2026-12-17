@@ -325,7 +325,7 @@ void SplitRoughnessMetallic(
         entry.texture_index, entry.sampler_index, entry.texture_coordinate_attribute_id);
     /// todo: emissiveFactor
   } else if (material_json.contains("emissiveFactor")) {
-    const nlohmann::json &factor_json = pbr_metallic_roughness_json["emissiveFactor"];
+    const nlohmann::json &factor_json = material_json["emissiveFactor"];
     material_builder.SetEmissive(math::vec3f{factor_json[0], factor_json[1], factor_json[2]});
   }
 
@@ -373,11 +373,10 @@ void SplitRoughnessMetallic(
   throw Exception("Unsupported number of image channels.");
 }
 
-#if 0
 void ReadScenes(
-    scene_graph::Group &root,
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const nlohmann::json &json,
-    const std::vector<std::vector<Primitive>> &meshes) {
+    const std::unordered_map<std::size_t, std::vector<std::uint32_t>> &mesh_index_map) {
   const auto &nodes_json = json["nodes"];
   std::vector<std::shared_ptr<scene_graph::Node>> nodes(nodes_json.size());
 
@@ -387,8 +386,10 @@ void ReadScenes(
     std::shared_ptr<scene_graph::Node> node;
 
     if (node_json.contains("matrix")) {
-      node = scene_graph::Transform::Create(
-          math::mat4x4f{node_json["matrix"].get<std::array<float, 16>>()});
+      math::mat4x4f matrix(node_json["matrix"].get<std::array<float, 16>>());
+      const math::mat4x4f HANDEDNESS(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1);
+
+      node = scene_graph::Transform::Create(HANDEDNESS * matrix * HANDEDNESS);
     } else if (
         node_json.contains("translation") || node_json.contains("rotation") ||
         node_json.contains("scale")) {
@@ -425,13 +426,12 @@ void ReadScenes(
     }
 
     if (node_json.contains("mesh")) {
-      const std::vector<Primitive> &primitives = meshes[node_json["mesh"].get<std::uint32_t>()];
+      const std::vector<std::uint32_t> assets =
+          mesh_index_map.at(node_json["mesh"].get<std::size_t>());
 
       if (!node) {
-        if (1 == primitives.size()) {
-          node =
-              scene_graph::Renderable::Create(primitives.front().mesh, primitives.front().material);
-          nodes[i] = std::move(node);
+        if (1 == assets.size()) {
+          nodes[i] = scene_graph::Renderable::Create(assets.front());
           continue;
         } else {
           node = scene_graph::Group::Create();
@@ -440,8 +440,8 @@ void ReadScenes(
 
       auto group = std::dynamic_pointer_cast<scene_graph::Group>(node);
 
-      for (const Primitive &primitive : primitives) {
-        group->AddChild(scene_graph::Renderable::Create(primitive.mesh, primitive.material));
+      for (const std::uint32_t &asset_index : assets) {
+        group->AddChild(scene_graph::Renderable::Create(asset_index));
       }
     }
 
@@ -464,24 +464,17 @@ void ReadScenes(
   if (json.contains("scenes")) {
     const nlohmann::json &scenes_json = json["scenes"];
 
-    if (1 == scenes_json.size()) {
-      for (const std::uint32_t node_index : scenes_json.front()["nodes"]) {
-        root.AddChild(nodes[node_index]);
-      }
-    } else {
-      for (const nlohmann::json &scene_json : scenes_json) {
-        std::shared_ptr<scene_graph::Group> scene = scene_graph::Group::Create();
+    for (const nlohmann::json &scene_json : scenes_json) {
+      std::shared_ptr<scene_graph::Group> scene = scene_graph::Group::Create();
 
-        root.AddChild(scene);
-
-        for (const std::uint32_t node_index : scene_json["nodes"]) {
-          scene->AddChild(nodes[node_index]);
-        }
+      for (const std::uint32_t node_index : scene_json["nodes"]) {
+        scene->AddChild(nodes[node_index]);
       }
+
+      asset_library_builder.Add(scene);
     }
   }
 }
-#endif
 
 [[nodiscard]] std::unordered_map<std::size_t, std::uint16_t> ReadMaterials(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
@@ -518,12 +511,13 @@ void ReadScenes(
   return image_index_map;
 }
 
-void ReadMeshes(
+[[nodiscard]] std::unordered_map<std::size_t, std::vector<std::uint32_t>> ReadMeshes(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const graphics::CPUAssetLibraryBuilder::Options &options,
     const nlohmann::json &json,
     const std::unordered_map<std::size_t, graphics::MaterialIndex> &material_index_map,
     const std::vector<std::vector<std::byte>> &buffers) {
+  std::unordered_map<std::size_t, std::vector<std::uint32_t>> mesh_index_map;
   geometry::Pipeline pipeline;
 
   pipeline.Register(std::make_unique<geometry::ComputeTangentsOperator>());
@@ -533,7 +527,11 @@ void ReadMeshes(
     pipeline.Register(std::make_unique<geometry::CenterOperator>());
   }
 
-  for (const nlohmann::json &mesh_json : json["meshes"]) {
+  const nlohmann::json &meshes_json = json["meshes"];
+
+  for (std::size_t mesh_index = 0; mesh_index < meshes_json.size(); ++mesh_index) {
+    const nlohmann::json &mesh_json = meshes_json[mesh_index];
+
     for (const nlohmann::json &primitive_json : mesh_json["primitives"]) {
       geometry::Geometry geometry(ToTopology(primitive_json.value("mode", 4)));
 
@@ -572,15 +570,17 @@ void ReadMeshes(
       }
 
       if (primitive_json.contains("material")) {
-        asset_library_builder.Add(
+        mesh_index_map[mesh_index].push_back(asset_library_builder.Add(
             geometry, graphics::EMPTY_MATERIAL_INDEX == options.forced_material_index
                           ? material_index_map.at(primitive_json["material"])
-                          : options.forced_material_index);
+                          : options.forced_material_index));
       } else {
-        asset_library_builder.Add(geometry);
+        mesh_index_map[mesh_index].push_back(asset_library_builder.Add(geometry));
       }
     }
   }
+
+  return mesh_index_map;
 }
 
 } // namespace
@@ -653,7 +653,10 @@ void Import(
     const std::unordered_map<std::size_t, graphics::MaterialIndex> material_index_map =
         ReadMaterials(asset_library_builder, json, image_index_map, sampler_index_map);
 
-    ReadMeshes(asset_library_builder, options, json, material_index_map, buffers);
+    const std::unordered_map<std::size_t, std::vector<std::uint32_t>> mesh_index_map =
+        ReadMeshes(asset_library_builder, options, json, material_index_map, buffers);
+
+    ReadScenes(asset_library_builder, json, mesh_index_map);
   } catch (const std::ofstream::failure &failure) {
     throw Exception("Failed to read: " + path.string() + " :" + failure.what());
   }

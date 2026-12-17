@@ -15,7 +15,7 @@ template <typename T> class vec3;
 // column vector
 template <typename T> class vec4 {
 public:
-  explicit vec4() : vec4(0, 0, 0, 0) {}
+  vec4() : vec4(0, 0, 0, 0) {}
 
   explicit vec4(const T x, const T y, const T z, const T w) : x_(x), y_(y), z_(z), w_(w) {}
 
@@ -33,61 +33,65 @@ public:
 
   explicit vec4(const std::vector<T> &data) : vec4(data[0], data[1], data[2], data[3]) {}
 
-  const T &operator[](const std::size_t index) const { return (&x_)[index]; }
+  [[nodiscard]] const T &operator[](const std::size_t index) const { return (&x_)[index]; }
 
-  const T &x() const { return x_; }
+  [[nodiscard]] const T &x() const { return x_; }
 
-  const T &r() const { return x_; }
+  [[nodiscard]] const T &r() const { return x_; }
 
-  const T &y() const { return y_; }
+  [[nodiscard]] const T &y() const { return y_; }
 
-  const T &g() const { return y_; }
+  [[nodiscard]] const T &g() const { return y_; }
 
-  const T &z() const { return z_; }
+  [[nodiscard]] const T &z() const { return z_; }
 
-  const T &b() const { return z_; }
+  [[nodiscard]] const T &b() const { return z_; }
 
-  const T &w() const { return w_; }
+  [[nodiscard]] const T &w() const { return w_; }
 
-  const T &a() const { return w_; }
+  [[nodiscard]] const T &a() const { return w_; }
 
-  const T *data() const { return &x_; }
+  [[nodiscard]] const T *data() const { return &x_; }
 
-  T *data() { return &x_; }
+  [[nodiscard]] T *data() { return &x_; }
 
-  std::size_t size() const { return 4; }
+  [[nodiscard]] std::size_t size() const { return 4; }
 
-  std::size_t BytesSize() const { return size() * sizeof(T); }
+  [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
 
-  template <typename U> vec4<U> Cast() const {
+  template <typename U> [[nodiscard]] vec4<U> Cast() const {
     return vec4<U>(static_cast<U>(x_), static_cast<U>(y_), static_cast<U>(z_), static_cast<U>(w_));
   }
 
-  T LengthSquared() const { return x_ * x_ + y_ * y_ + z_ * z_ + w_ * w_; }
+  [[nodiscard]] T LengthSquared() const { return x_ * x_ + y_ * y_ + z_ * z_ + w_ * w_; }
 
-  T Length() const { return std::sqrt(LengthSquared()); }
+  [[nodiscard]] T Length() const { return std::sqrt(LengthSquared()); }
 
-  T Dot(const vec4 &vec) const { return x_ * vec.x_ + y_ * vec.y_ + z_ * vec.z_ + w_ * vec.w_; }
+  [[nodiscard]] T Dot(const vec4 &vec) const {
+    return x_ * vec.x_ + y_ * vec.y_ + z_ * vec.z_ + w_ * vec.w_;
+  }
 
-  vec4 Normalized() const { return *this / Length(); }
+  [[nodiscard]] vec4 Normalized() const { return *this / Length(); }
 
-  T &operator[](const std::size_t index) { return (&x_)[index]; }
+  [[nodiscard]] vec3<T> Unhomogeneous() const { return vec3<T>{x_ / w_, y_ / w_, z_ / w_}; }
 
-  T &x() { return x_; }
+  [[nodiscard]] T &operator[](const std::size_t index) { return (&x_)[index]; }
 
-  T &r() { return x_; }
+  [[nodiscard]] T &x() { return x_; }
 
-  T &y() { return y_; }
+  [[nodiscard]] T &r() { return x_; }
 
-  T &g() { return y_; }
+  [[nodiscard]] T &y() { return y_; }
 
-  T &z() { return z_; }
+  [[nodiscard]] T &g() { return y_; }
 
-  T &b() { return z_; }
+  [[nodiscard]] T &z() { return z_; }
 
-  T &w() { return w_; }
+  [[nodiscard]] T &b() { return z_; }
 
-  T &a() { return w_; }
+  [[nodiscard]] T &w() { return w_; }
+
+  [[nodiscard]] T &a() { return w_; }
 
   vec4<T> &Set(const T x, const T y, const T z, const T w) {
     x_ = x;
@@ -113,6 +117,8 @@ public:
   }
 
   vec4 operator-() const { return vec4(-x_, -y_, -z_, -w_); }
+
+  vec4 operator-() { return vec4(-x_, -y_, -z_, -w_); }
 
   vec4 &operator++() {
     ++x_;
@@ -285,7 +291,7 @@ using vec4b = vec4<bool>;
 namespace std {
 
 template <typename T> struct hash<rigel::math::vec4<T>> {
-  std::size_t operator()(const rigel::math::vec4<T> &vec) const noexcept {
+  [[nodiscard]] std::size_t operator()(const rigel::math::vec4<T> &vec) const noexcept {
     std::size_t hash = 17;
 
     hash = hash * 31 + hasher_(vec.x());

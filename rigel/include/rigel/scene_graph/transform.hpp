@@ -9,7 +9,9 @@ class Transform : public Group {
 public:
   [[nodiscard]] static std::shared_ptr<Transform> Create(const math::mat4x4f &matrix = {});
 
-  void Traverse(State &state) override;
+  void PreOrderTraverse(State state) override;
+
+  void PostOrderTraverse(State state) override;
 
   [[nodiscard]] const math::mat4x4f &matrix() const;
 

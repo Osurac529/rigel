@@ -66,6 +66,8 @@
     <ClInclude Include="include\rigel\image\image_exporter.hpp" />
     <ClInclude Include="include\rigel\image\image2d_fwd.hpp" />
     <ClInclude Include="include\rigel\image\image_importer.hpp" />
+    <ClInclude Include="include\rigel\input\keyboard.hpp" />
+    <ClInclude Include="include\rigel\input\mouse.hpp" />
     <ClInclude Include="include\rigel\marshall\binary_input_archive.hpp" />
     <ClInclude Include="include\rigel\marshall\binary_output_archive.hpp" />
     <ClInclude Include="include\rigel\marshall\marshall.hpp" />
@@ -89,7 +91,6 @@
     <ClInclude Include="include\rigel\scene_graph\leaf.hpp" />
     <ClInclude Include="include\rigel\scene_graph\node.hpp" />
     <ClInclude Include="include\rigel\scene_graph\renderable.hpp" />
-    <ClInclude Include="include\rigel\scene_graph\state.hpp" />
     <ClInclude Include="include\rigel\scene_graph\transform.hpp" />
     <ClInclude Include="include\rigel\utilities\binary_input_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\binary_output_stream.hpp" />
@@ -111,6 +112,8 @@
     <ClCompile Include="src\graphics\asset_library.cpp" />
     <ClCompile Include="src\graphics\material_builder.cpp" />
     <ClCompile Include="src\graphics\material_resources.cpp" />
+    <ClCompile Include="src\input\keyboard.cpp" />
+    <ClCompile Include="src\input\mouse.cpp" />
     <ClCompile Include="src\utilities\binary_input_stream.cpp" />
     <ClCompile Include="src\utilities\binary_output_stream.cpp" />
     <ClCompile Include="src\argument_parser\choice_argument.cpp" />
