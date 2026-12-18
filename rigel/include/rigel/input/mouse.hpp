@@ -43,6 +43,7 @@ private:
   bool left_button_ = false;
   bool middle_button_ = false;
   bool right_button_ = false;
+  bool inside_window_ = false;
 };
 
 } // namespace rigel::input

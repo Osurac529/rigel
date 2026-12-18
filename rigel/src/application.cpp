@@ -270,6 +270,7 @@ webgpu::Texture Application::GetCurrentTexture() {
 void Application::HandleEvents(const std::function<void(const Event &)> &input_handler) {
   Event event{};
   event.order = EventOrder::BEGIN;
+  event.window_handle = window_.GetHandle();
 
   if (input_handler) {
     input_handler(event);

@@ -17,8 +17,7 @@ private:
 class Camera {
 public:
   explicit Camera(const std::uint32_t width, const std::uint32_t height)
-      : near_z_(0.1f), far_z_(10'000), vertical_field_of_view_(60),
-        aspect_ratio_(static_cast<float>(width) / height) {
+      : aspect_ratio_(static_cast<float>(width) / height) {
     UpdateProjection();
   }
 
@@ -38,15 +37,15 @@ public:
   }
 
   void StrafeLeft(const float scale = 1) {
-    math::vec4f column = camera_to_world_.column(3);
-    column -= camera_to_world_.column(0) * scale;
-    camera_to_world_.SetColumn(3, column);
+    math::vec3f position = GetPosition();
+    position -= math::vec3f{camera_to_world_.column(0)} * scale;
+    camera_to_world_.SetColumn(3, position.Homogeneous());
   }
 
   void StrafeRight(const float scale = 1) {
-    math::vec4f column = camera_to_world_.column(3);
-    column += camera_to_world_.column(0) * scale;
-    camera_to_world_.SetColumn(3, column);
+    math::vec3f position = GetPosition();
+    position += math::vec3f{camera_to_world_.column(0)} * scale;
+    camera_to_world_.SetColumn(3, position.Homogeneous());
   }
 
   void MoveForward(const float scale = 1) {
@@ -62,30 +61,22 @@ public:
   }
 
   void Orient(const float heading_degrees, const float pitch_degrees) {
-    math::mat3x3f orientation(camera_to_world_);
-
-    auto y_axis = orientation.column(1);
-
-    orientation =
-        // math::mat3x3f{math::quaternionf{math::vec3f(0, 1, 0), math::ToRadians(heading_degrees)}}
-        // *
-        math::mat3x3f{math::quaternionf{y_axis, math::ToRadians(heading_degrees)}} * orientation;
-
-    auto x_axis = orientation.column(0);
-
-    orientation =
-        // math::mat3x3f{math::quaternionf{math::vec3f(1, 0, 0), math::ToRadians(pitch_degrees)}} *
-        math::mat3x3f{math::quaternionf{x_axis, math::ToRadians(pitch_degrees)}} * orientation;
+    heading_angle_ += heading_degrees;
+    pitch_angle_ += pitch_degrees;
 
     const math::vec4f position = camera_to_world_.column(3);
-    camera_to_world_ = math::mat4x4f(orientation);
+
+    camera_to_world_ = math::mat4x4f(
+        math::mat3x3f(math::MakeYRotation, math::ToRadians(heading_angle_)) *
+        math::mat3x3f(math::MakeXRotation, math::ToRadians(pitch_angle_)));
+
     camera_to_world_.SetColumn(3, position);
   }
 
   void LookAt(
       const math::vec3f &eye,
       const math::vec3f &target,
-      const math::vec3f &up = math::vec3f{0, 1, 0}) {
+      const math::vec3f &up = math::vec3f::Y_AXIS) {
     const math::vec3f z_axis = (target - eye).Normalized();
     const math::vec3f x_axis = up.Cross(z_axis).Normalized();
     const math::vec3f y_axis = z_axis.Cross(x_axis);
@@ -97,24 +88,30 @@ public:
   }
 
   void SetPosition(const math::vec3f &position) {
-    camera_to_world_.SetColumn(3, math::vec4f(position, 1));
+    camera_to_world_.SetColumn(3, position.Homogeneous());
   }
 
-  math::vec3f GetPosition() const { return math::vec3f(camera_to_world_.column(3)); }
+  [[nodiscard]] math::vec3f GetPosition() const { return math::vec3f(camera_to_world_.column(3)); }
 
-  math::mat4x4f world_to_camera() const {
+  [[nodiscard]] math::mat4x4f world_to_camera() const {
     math::mat3x3f orientation(camera_to_world_);
     orientation.Transpose();
 
     math::mat4x4f world_to_camera(orientation);
-    world_to_camera.SetColumn(3, math::vec4f(-(orientation * GetPosition())));
+    world_to_camera.SetColumn(3, math::vec4f(-(orientation * GetPosition()), 1));
 
     return world_to_camera;
   }
 
-  const math::mat4x4f &camera_to_world() const { return camera_to_world_; }
+  [[nodiscard]] const math::mat4x4f &camera_to_world() const { return camera_to_world_; }
 
-  const math::mat4x4f &camera_to_projection() const { return camera_to_projection_; }
+  [[nodiscard]] const math::mat4x4f &camera_to_projection() const { return camera_to_projection_; }
+
+  [[nodiscard]] float vertical_field_of_view() const { return vertical_field_of_view_; }
+
+  [[nodiscard]] float aspect_ratio() const { return aspect_ratio_; }
+
+  [[nodiscard]] float near_z() const { return near_z_; }
 
 private:
   void UpdateProjection() {
@@ -122,10 +119,12 @@ private:
         math::mat4x4f(math::ToRadians(vertical_field_of_view_), aspect_ratio_, near_z_, far_z_);
   }
 
-  float near_z_;
-  float far_z_;
-  float vertical_field_of_view_; // degrees
-  float aspect_ratio_;
+  float near_z_ = 0.1f;
+  float far_z_ = 10'000;
+  float vertical_field_of_view_ = 60;
+  float aspect_ratio_ = 1;
+  float heading_angle_ = 0;
+  float pitch_angle_ = 0;
   math::mat4x4f camera_to_world_;
   math::mat4x4f camera_to_projection_;
 };

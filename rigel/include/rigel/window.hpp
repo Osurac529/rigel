@@ -20,6 +20,7 @@ enum class EventOrder { BEGIN, SEQUENTIAL };
 
 struct Event {
   EventOrder order;
+  WindowHandle window_handle;
 
 #if defined(_WIN32)
   WPARAM wparam;

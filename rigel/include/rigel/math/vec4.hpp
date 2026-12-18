@@ -21,13 +21,13 @@ public:
 
   explicit vec4(const vec2<T> &xy, const vec2<T> &zw) : vec4(xy.x(), xy.y(), zw.x(), zw.y()) {}
 
-  explicit vec4(const vec2<T> &xy, const T z, const T w = 1) : vec4(xy.x(), xy.y(), z, w) {}
+  explicit vec4(const vec2<T> &xy, const T z, const T w) : vec4(xy.x(), xy.y(), z, w) {}
 
   explicit vec4(const T x, const T y, const vec2<T> &zw) : vec4(x, y, zw.x(), zw.y()) {}
 
-  explicit vec4(const T x, const vec2<T> &yz, const T w = 1) : vec4(x, yz.x(), yz.y(), w) {}
+  explicit vec4(const T x, const vec2<T> &yz, const T w) : vec4(x, yz.x(), yz.y(), w) {}
 
-  explicit vec4(const vec3<T> &xyz, const T w = 1) : vec4(xyz.x(), xyz.y(), xyz.z(), w) {}
+  explicit vec4(const vec3<T> &xyz, const T w) : vec4(xyz.x(), xyz.y(), xyz.z(), w) {}
 
   explicit vec4(const T x, const vec3<T> &yzw) : vec4(x, yzw.x(), yzw.y(), yzw.z()) {}
 
@@ -60,7 +60,7 @@ public:
   [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
 
   template <typename U> [[nodiscard]] vec4<U> Cast() const {
-    return vec4<U>(static_cast<U>(x_), static_cast<U>(y_), static_cast<U>(z_), static_cast<U>(w_));
+    return vec4<U>{static_cast<U>(x_), static_cast<U>(y_), static_cast<U>(z_), static_cast<U>(w_)};
   }
 
   [[nodiscard]] T LengthSquared() const { return x_ * x_ + y_ * y_ + z_ * z_ + w_ * w_; }
@@ -116,9 +116,9 @@ public:
     return x_ == other.x_ && y_ == other.y_ && z_ == other.z_ && w_ == other.w_;
   }
 
-  vec4 operator-() const { return vec4(-x_, -y_, -z_, -w_); }
+  vec4 operator-() const { return vec4{-x_, -y_, -z_, -w_}; }
 
-  vec4 operator-() { return vec4(-x_, -y_, -z_, -w_); }
+  vec4 operator-() { return vec4{-x_, -y_, -z_, -w_}; }
 
   vec4 &operator++() {
     ++x_;
@@ -159,31 +159,31 @@ public:
   auto operator<=>(const vec4 &) const = default;
 
   friend vec4 operator+(const vec4 &lhs, const vec4 &rhs) {
-    return vec4(lhs.x_ + rhs.x_, lhs.y_ + rhs.y_, lhs.z_ + rhs.z_, lhs.w_ + rhs.w_);
+    return vec4{lhs.x_ + rhs.x_, lhs.y_ + rhs.y_, lhs.z_ + rhs.z_, lhs.w_ + rhs.w_};
   }
 
   friend vec4 operator-(const vec4 &lhs, const vec4 &rhs) {
-    return vec4(lhs.x_ - rhs.x_, lhs.y_ - rhs.y_, lhs.z_ - rhs.z_, lhs.w_ - rhs.w_);
+    return vec4{lhs.x_ - rhs.x_, lhs.y_ - rhs.y_, lhs.z_ - rhs.z_, lhs.w_ - rhs.w_};
   }
 
   friend vec4 operator*(const vec4 &lhs, const vec4 &rhs) {
-    return vec4(lhs.x_ * rhs.x_, lhs.y_ * rhs.y_, lhs.z_ * rhs.z_, lhs.w_ * rhs.w_);
+    return vec4{lhs.x_ * rhs.x_, lhs.y_ * rhs.y_, lhs.z_ * rhs.z_, lhs.w_ * rhs.w_};
   }
 
   friend vec4 operator*(const T &lhs, const vec4 &rhs) {
-    return vec4(lhs * rhs.x_, lhs * rhs.y_, lhs * rhs.z_, lhs * rhs.w_);
+    return vec4{lhs * rhs.x_, lhs * rhs.y_, lhs * rhs.z_, lhs * rhs.w_};
   }
 
   friend vec4 operator*(const vec4 &lhs, const T &rhs) {
-    return vec4(lhs.x_ * rhs, lhs.y_ * rhs, lhs.z_ * rhs, lhs.w_ * rhs);
+    return vec4{lhs.x_ * rhs, lhs.y_ * rhs, lhs.z_ * rhs, lhs.w_ * rhs};
   }
 
   friend vec4 operator/(const vec4 &lhs, const vec4 &rhs) {
-    return vec4(lhs.x_ / rhs.x_, lhs.y_ / rhs.y_, lhs.z_ / rhs.z_, lhs.w_ / rhs.w_);
+    return vec4{lhs.x_ / rhs.x_, lhs.y_ / rhs.y_, lhs.z_ / rhs.z_, lhs.w_ / rhs.w_};
   }
 
   friend vec4 operator/(const vec4 &lhs, const T &rhs) {
-    return vec4(lhs.x_ / rhs, lhs.y_ / rhs, lhs.z_ / rhs, lhs.w_ / rhs);
+    return vec4{lhs.x_ / rhs, lhs.y_ / rhs, lhs.z_ / rhs, lhs.w_ / rhs};
   }
 
   vec4 &operator+=(const vec4 &rhs) {

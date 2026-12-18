@@ -250,11 +250,19 @@ public:
     return stream << rhs.x_ << " " << rhs.y_ << " " << rhs.z_;
   }
 
+  static const vec3 X_AXIS;
+  static const vec3 Y_AXIS;
+  static const vec3 Z_AXIS;
+
 private:
   T x_;
   T y_;
   T z_;
 };
+
+template <typename T> const vec3<T> vec3<T>::X_AXIS(1, 0, 0);
+template <typename T> const vec3<T> vec3<T>::Y_AXIS(0, 1, 0);
+template <typename T> const vec3<T> vec3<T>::Z_AXIS(0, 0, 1);
 
 using vec3f = vec3<float>;
 using vec3i = vec3<std::int32_t>;

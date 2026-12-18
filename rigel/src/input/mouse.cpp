@@ -50,6 +50,10 @@ Mouse::~Mouse() {
 }
 
 void Mouse::ParseInput(const LPARAM lparam) {
+  if (!inside_window_) {
+    return;
+  }
+
   constexpr UINT ERROR_CODE = static_cast<UINT>(-1);
   RAWINPUT raw_input;
   UINT size = sizeof(raw_input);
@@ -105,6 +109,14 @@ void Mouse::HandleEvent(const Event &event) {
   }
 
   switch (event.message) {
+  case WM_MOUSEMOVE:
+    inside_window_ = true;
+    break;
+
+  case WM_MOUSELEAVE:
+    inside_window_ = false;
+    break;
+
   case WM_INPUT: {
     ParseInput(event.lparam);
     break;

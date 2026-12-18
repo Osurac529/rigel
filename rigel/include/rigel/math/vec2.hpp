@@ -214,10 +214,16 @@ public:
     return stream << rhs.x_ << " " << rhs.y_;
   }
 
+  static const vec2 X_AXIS;
+  static const vec2 Y_AXIS;
+
 private:
   T x_;
   T y_;
 };
+
+template <typename T> const vec2<T> vec2<T>::X_AXIS(1, 0);
+template <typename T> const vec2<T> vec2<T>::Y_AXIS(0, 1);
 
 using vec2f = vec2<float>;
 using vec2i = vec2<std::int32_t>;
