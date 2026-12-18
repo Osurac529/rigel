@@ -16,6 +16,18 @@ using WindowHandle = xcb_window_t;
 
 namespace rigel {
 
+enum class EventOrder { BEGIN, SEQUENTIAL };
+
+struct Event {
+  EventOrder order;
+
+#if defined(_WIN32)
+  WPARAM wparam;
+  LPARAM lparam;
+  UINT message;
+#endif
+};
+
 class Window {
 public:
   Window(const std::string &title, const std::uint32_t width, std::uint32_t height);

@@ -267,30 +267,38 @@ webgpu::Texture Application::GetCurrentTexture() {
   return surface_texture.texture();
 }
 
-void Application::PollEvents(
-    std::function<void(WPARAM wparam, LPARAM lparam, UINT message, float mouse_x, float mouse_y)>
-        input_handler) {
-#if defined(_WIN32)
-  MSG msg;
-#elif defined(__linux__)
-  xcb_generic_event_t *event = nullptr;
-#endif
+void Application::HandleEvents(const std::function<void(const Event &)> &input_handler) {
+  Event event{};
+  event.order = EventOrder::BEGIN;
+
+  if (input_handler) {
+    input_handler(event);
+  }
+
+  event.order = EventOrder::SEQUENTIAL;
 
 #if defined(_WIN32)
+  MSG msg;
   while (::PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
     if (WM_QUIT == msg.message) {
       done_ = true;
       break;
     }
 
+    event.lparam = msg.lParam;
+    event.wparam = msg.wParam;
+    event.message = msg.message;
+
     if (input_handler) {
-      input_handler(msg.wParam, msg.lParam, msg.message, 0, 0);
+      input_handler(event);
     }
 
     ::TranslateMessage(&msg);
     ::DispatchMessage(&msg);
   }
 #elif defined(__linux__)
+  xcb_generic_event_t *event = nullptr;
+
   while (nullptr != (event = xcb_poll_for_event(connection))) {
     switch (event->response_type & ~0x80) {
     case XCB_EXPOSE: {
@@ -306,9 +314,7 @@ void Application::PollEvents(
 
     ::free(event);
   }
-#endif
 
-#if defined(__linux__)
   xcb_disconnect(connection);
 #endif
 }

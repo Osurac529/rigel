@@ -64,10 +64,18 @@ public:
   void Orient(const float heading_degrees, const float pitch_degrees) {
     math::mat3x3f orientation(camera_to_world_);
 
-    orientation *=
-        math::mat3x3f{math::quaternionf{math::vec3f(0, 1, 0), math::ToRadians(heading_degrees)}};
-    orientation *=
-        math::mat3x3f{math::quaternionf{math::vec3f(1, 0, 0), math::ToRadians(pitch_degrees)}};
+    auto y_axis = orientation.column(1);
+
+    orientation =
+        // math::mat3x3f{math::quaternionf{math::vec3f(0, 1, 0), math::ToRadians(heading_degrees)}}
+        // *
+        math::mat3x3f{math::quaternionf{y_axis, math::ToRadians(heading_degrees)}} * orientation;
+
+    auto x_axis = orientation.column(0);
+
+    orientation =
+        // math::mat3x3f{math::quaternionf{math::vec3f(1, 0, 0), math::ToRadians(pitch_degrees)}} *
+        math::mat3x3f{math::quaternionf{x_axis, math::ToRadians(pitch_degrees)}} * orientation;
 
     const math::vec4f position = camera_to_world_.column(3);
     camera_to_world_ = math::mat4x4f(orientation);
@@ -129,23 +137,6 @@ int main() {
     device_limits.maxColorAttachmentBytesPerSample = 36;
     Application application({.device_limits = device_limits});
 
-    for (const float angle : std::array{0.0f, 30.0f, 45.0f, 60.0f, 90.0f}) {
-      const float angle_radians = math::ToRadians(angle);
-      const math::quaternionf quaternion(math::vec3f{1, 0, 0}, angle_radians);
-      const math::mat3x3f quat_to_mat(quaternion);
-      const math::mat3x3f rot_mat(math::MakeXRotation, angle_radians);
-      const math::vec3f point(0, 1, 0);
-
-      std::cout << "=======================" << std::endl;
-      std::cout << "angle: " << angle << std::endl;
-      std::cout << "quat: " << quaternion << std::endl;
-      std::cout << "quat to mat:\n" << quat_to_mat << std::endl;
-      std::cout << "rot mat:\n" << rot_mat << std::endl;
-      std::cout << "point: " << point << std::endl;
-      std::cout << "quat mat point: " << quat_to_mat * point << std::endl;
-      std::cout << "rot mat point: " << rot_mat * point << std::endl;
-    }
-
     Device &device = application.device();
     Queue queue = device.GetQueue();
 
@@ -165,7 +156,6 @@ int main() {
 
     const auto sphere = engine.AddScene(asset_library, asset_library.scenes[0]);
 
-    const float mouse_sensitivity = 0.1f;
     const float near_z = 0.1f;
     const float vertical_field_of_view = math::ToRadians(60.0f);
 
@@ -179,14 +169,10 @@ int main() {
       engine.SetCameraToProjection(camera.camera_to_projection());
     });
 
-    // put a point light over the object
-    // const graphics::PointLight point_light(
-    //    sphere.center() + math::vec3f{0, 0, -sphere.radius() * 2}, math::vec3f{1, 1, 1}, 1, 0,
-    //    0.001f);
+    // put a point light in front of object
     const graphics::PointLight point_light(
         sphere.radius() * 4, sphere.center() + math::vec3f{0, 0, -sphere.radius() * 2},
         math::vec3f{1, 1, 1});
-    std::cout << "point light: " << point_light.radius() << std::endl;
     engine.AddLight(point_light);
 
     float angle = 0;
@@ -199,17 +185,20 @@ int main() {
       fit_distance = near_z + sphere.radius();
     }
 
-    camera.LookAt(math::vec3f{1, 1, 1}.Normalized() * (-fit_distance * 5), math::vec3f(0, 0, 0));
-    // const math::vec3f camera_position(0, 0, -fit_distance * 5);
-    // const math::mat4x4 world_to_camera(camera_position, math::vec3f(0, 0, 0), math::vec3f(0, 1,
-    // 0));
+    const math::vec3f home_camera_position(0, 0, -fit_distance);
+    const math::vec3f home_camera_target(0, 0, 0);
+
+    camera.LookAt(home_camera_position, home_camera_target);
     engine.SetWorldToCamera(camera.world_to_camera());
 
-    std::cout << "center: " << sphere.center() << " radius: " << sphere.radius()
-              << " camera position:" << camera.GetPosition() << std::endl;
+    std::cout << "center: " << sphere.center() << " radius: " << sphere.radius() << std::endl
+              << "point light: " << point_light.position() << " " << point_light.radius()
+              << std::endl
+              << "camera position:" << camera.GetPosition() << std::endl;
 
     input::Keyboard keyboard;
-    input::Mouse mouse;
+    input::Mouse mouse(application.window().GetHandle());
+    mouse.sensitivity(0.4f);
 
     while (application.IsRunning()) {
       angle += 0.005f;
@@ -220,12 +209,10 @@ int main() {
 
       // asset_instance.draw_uniform.local_to_world(queue, transform_matrix);
 
-      application.PollEvents(
-          [&keyboard,
-           &mouse](WPARAM wparam, LPARAM lparam, UINT message, const float, const float) {
-            keyboard.Poll(wparam, lparam, message);
-            mouse.Poll(wparam, lparam, message);
-          });
+      application.HandleEvents([&keyboard, &mouse](const Event &event) {
+        keyboard.HandleEvent(event);
+        mouse.HandleEvent(event);
+      });
 
       if (keyboard.IsDown(input::Key::K_ESCAPE)) {
         application.Stop();
@@ -248,15 +235,11 @@ int main() {
       }
 
       if (keyboard.IsDown(input::Key::K_R)) {
-        camera.LookAt(math::vec3f{0, 0, -fit_distance * 5}, math::vec3f(0, 0, 0));
+        camera.LookAt(home_camera_position, home_camera_target);
       }
 
       if (mouse.IsLeftButtonDown()) {
-        // std::cout << mouse.GetRelativeX() << " "
-        //         << mouse.GetRelativeY() << std::endl;
-        camera.Orient(
-            static_cast<float>(mouse.GetRelativeX()) * mouse_sensitivity,
-            static_cast<float>(mouse.GetRelativeY()) * mouse_sensitivity);
+        camera.Orient(mouse.GetRelativeX(), mouse.GetRelativeY());
       }
 
       engine.SetWorldToCamera(camera.world_to_camera());

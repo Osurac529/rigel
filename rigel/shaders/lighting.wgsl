@@ -198,10 +198,10 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
                             roughness_metallic);
     }
 
-    //let ambient = vec3f(0.003) * albedo * occlusion;
-    //var color = ambient + Lo;
-    var color = Lo;
+    let ambient = vec3f(0.003) * albedo * occlusion;
+    var color = ambient + Lo;
 
+    //var color = Lo;
     //color = color / (color + vec3(1.0));
 
     return vec4(color, 1.0);   

@@ -1,94 +1,114 @@
 #include "rigel/input/mouse.hpp"
 
+#include "rigel/exception.hpp"
+
+#include <cmath>
 #include <iostream>
 
+#include <hidusage.h>
 #include <windowsx.h>
 
 namespace rigel::input {
 
-void Mouse::PollMouseLocation(const LPARAM lparam, const bool mouse_button_down) {
-  if (!mouse_button_down) {
-    last_x_ = x_;
-    last_y_ = y_;
-  }
+namespace {
 
-  x_ = GET_X_LPARAM(lparam);
-  y_ = GET_Y_LPARAM(lparam);
+void ShowCursor() {
+  while (::ShowCursor(TRUE) < 0)
+    ;
+}
 
-  if (mouse_button_down) {
-    last_x_ = x_;
-    last_y_ = y_;
+void HideCursor() {
+  while (::ShowCursor(FALSE) >= 0)
+    ;
+}
+
+} // namespace
+
+Mouse::Mouse(const WindowHandle &window_handle) {
+  RAWINPUTDEVICE raw_input_device{};
+
+  raw_input_device.usUsagePage = HID_USAGE_PAGE_GENERIC;
+  raw_input_device.usUsage = HID_USAGE_GENERIC_MOUSE;
+  raw_input_device.hwndTarget = window_handle;
+
+  if (!RegisterRawInputDevices(&raw_input_device, 1, sizeof(raw_input_device))) {
+    throw Exception("Could not register for mouse input.");
   }
 }
 
-void Mouse::Poll(const WPARAM wparam, const LPARAM lparam, const UINT message) {
-  last_x_ = x_;
-  last_y_ = y_;
+Mouse::~Mouse() {
+  RAWINPUTDEVICE raw_input_device{};
 
-  switch (message) {
-    // order matters, need to check for buttons before WM_MOUSEMOVE
-  case WM_LBUTTONDOWN:
+  raw_input_device.usUsagePage = HID_USAGE_PAGE_GENERIC;
+  raw_input_device.usUsage = HID_USAGE_GENERIC_MOUSE;
+  raw_input_device.dwFlags = RIDEV_REMOVE;
+
+  if (!RegisterRawInputDevices(&raw_input_device, 1, sizeof(raw_input_device))) {
+    // do not throw exception in a destructor
+    std::cout << "Could not register for mouse input." << std::endl;
+  }
+}
+
+void Mouse::ParseInput(const LPARAM lparam) {
+  constexpr UINT ERROR_CODE = static_cast<UINT>(-1);
+  RAWINPUT raw_input;
+  UINT size = sizeof(raw_input);
+
+  if (ERROR_CODE == GetRawInputData(
+                        reinterpret_cast<HRAWINPUT>(lparam), RID_INPUT, &raw_input, &size,
+                        sizeof(RAWINPUTHEADER))) {
+    throw Exception("GetRawInputData error.");
+  }
+
+  if (RIM_TYPEMOUSE != raw_input.header.dwType) {
+    return;
+  }
+
+  const RAWMOUSE &raw_mouse = raw_input.data.mouse;
+
+  // MOUSE_MOVE_RELATIVE is useless because it is zero.
+  if (0 == (raw_mouse.usFlags & MOUSE_MOVE_ABSOLUTE)) {
+    relative_x_ += raw_mouse.lLastX * scale_;
+    relative_y_ += raw_mouse.lLastY * scale_;
+  }
+
+  if (raw_mouse.usButtonFlags & RI_MOUSE_LEFT_BUTTON_DOWN) {
     left_button_ = true;
-    PollMouseLocation(lparam, left_button_);
-    std::cout << "LEFT DOWN" << std::endl;
-    break;
-
-  case WM_LBUTTONUP:
+    HideCursor();
+  } else if (raw_mouse.usButtonFlags & RI_MOUSE_LEFT_BUTTON_UP) {
     left_button_ = false;
-    PollMouseLocation(lparam, left_button_);
-    std::cout << "LEFT UP" << std::endl;
-    break;
+    ShowCursor();
+  }
 
-  case WM_MBUTTONDOWN:
-    std::cout << "MID DOWN" << std::endl;
+  if (raw_mouse.usButtonFlags & RI_MOUSE_MIDDLE_BUTTON_DOWN) {
     middle_button_ = true;
-    PollMouseLocation(lparam, middle_button_);
-    break;
-
-  case WM_MBUTTONUP:
-    std::cout << "MID UP" << std::endl;
+  } else if (raw_mouse.usButtonFlags & RI_MOUSE_MIDDLE_BUTTON_UP) {
     middle_button_ = false;
-    PollMouseLocation(lparam, middle_button_);
-    break;
+  }
 
-  case WM_RBUTTONDOWN:
-    std::cout << "RIGHT DOWN" << std::endl;
+  if (raw_mouse.usButtonFlags & RI_MOUSE_RIGHT_BUTTON_DOWN) {
     right_button_ = true;
-    PollMouseLocation(lparam, right_button_);
-    break;
-
-  case WM_RBUTTONUP:
-    std::cout << "RIGHT UP" << std::endl;
+  } else if (raw_mouse.usButtonFlags & RI_MOUSE_RIGHT_BUTTON_UP) {
     right_button_ = false;
-    PollMouseLocation(lparam, right_button_);
-    break;
-
-  case WM_MOUSEMOVE: {
-    std::cout << "MOUSE MOVE" << std::endl;
-    last_x_ = x_;
-    last_y_ = y_;
-
-    x_ = GET_X_LPARAM(lparam);
-    y_ = GET_Y_LPARAM(lparam);
-
-    // std::cout << last_x_ << " " << last_y_ << " " << x_ << " " << y_ << std::endl;
-    break;
   }
 
-  case WM_MOUSEWHEEL: {
-    // Positive = scrolled forward/away from user; Negative = scrolled backward/toward user
-    const short delta = GET_WHEEL_DELTA_WPARAM(wparam);
-    mouse_wheel_ += static_cast<float>(delta) / WHEEL_DELTA;
+  if ((raw_mouse.usButtonFlags & RI_MOUSE_HWHEEL) || (raw_mouse.usButtonFlags & RI_MOUSE_WHEEL)) {
+    mouse_wheel_ += raw_mouse.usButtonData / static_cast<float>(WHEEL_DELTA);
+  }
+}
 
-    break;
+void Mouse::HandleEvent(const Event &event) {
+  if (EventOrder::BEGIN == event.order) {
+    relative_x_ = 0;
+    relative_y_ = 0;
+    mouse_wheel_ = 0;
   }
 
-  default:
-    // no mouse activity
-    last_x_ = x_;
-    last_y_ = y_;
-    std::cout << "mouse stopped" << std::endl;
+  switch (event.message) {
+  case WM_INPUT: {
+    ParseInput(event.lparam);
     break;
+  }
   }
 }
 
@@ -104,24 +124,25 @@ bool Mouse::IsRightButtonDown() const {
   return right_button_;
 }
 
-std::int32_t Mouse::GetX() const {
-  return x_;
+float Mouse::GetRelativeX() const {
+  return relative_x_;
 }
 
-std::int32_t Mouse::GetY() const {
-  return y_;
-}
-
-std::int32_t Mouse::GetRelativeX() const {
-  return x_ - last_x_;
-}
-
-std::int32_t Mouse::GetRelativeY() const {
-  return y_ - last_y_;
+float Mouse::GetRelativeY() const {
+  return relative_y_;
 }
 
 float Mouse::GetMouseWheel() const {
   return mouse_wheel_;
+}
+
+void Mouse::sensitivity(const float sensitivity) {
+  sensitivity_ = sensitivity;
+  scale_ = sensitivity_ * sensitivity_ * sensitivity_;
+}
+
+float Mouse::sensitivity() const {
+  return sensitivity_;
 }
 
 } // namespace rigel::input

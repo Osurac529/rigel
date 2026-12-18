@@ -2,6 +2,8 @@
 
 #include "rigel/exception.hpp"
 
+#include <windows.h>
+
 namespace rigel::input {
 
 namespace {
@@ -134,17 +136,17 @@ namespace {
 
 Keyboard::Keyboard() : keyboard_(static_cast<std::size_t>(Key::SIZE), false) {}
 
-void Keyboard::Poll(const WPARAM wparam, const LPARAM lparam, const UINT message) {
-  switch (message) {
+void Keyboard::HandleEvent(const Event &event) {
+  switch (event.message) {
   case WM_KEYDOWN:
   case WM_SYSKEYDOWN: {
-    keyboard_[static_cast<std::size_t>(ToKey(wparam, lparam))] = true;
+    keyboard_[static_cast<std::size_t>(ToKey(event.wparam, event.lparam))] = true;
     break;
   }
 
   case WM_KEYUP:
   case WM_SYSKEYUP: {
-    keyboard_[static_cast<std::size_t>(ToKey(wparam, lparam))] = false;
+    keyboard_[static_cast<std::size_t>(ToKey(event.wparam, event.lparam))] = false;
     break;
   }
   }

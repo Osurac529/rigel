@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include <windows.h>
+#include "rigel/window.hpp"
 
 namespace rigel::input {
 
@@ -76,7 +76,7 @@ class Keyboard {
 public:
   Keyboard();
 
-  void Poll(WPARAM wparam, LPARAM lparam, UINT message);
+  void HandleEvent(const Event &event);
 
   [[nodiscard]] bool IsDown(const Key key) const;
 
