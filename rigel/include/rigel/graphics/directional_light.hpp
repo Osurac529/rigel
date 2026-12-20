@@ -21,13 +21,13 @@ public:
 
   void Validate() const;
 
-public:
+private:
   // This is specifically done to match the WGSL memory layout in the shader. Size = 32 bytes
   // Order matters.
   alignas(16) math::vec3f direction_;
-  std::array<std::byte, 4> padding1_;
+  std::array<std::byte, 4> padding1_ = {};
   alignas(16) math::vec3f color_;
-  std::array<std::byte, 4> padding2_;
+  std::array<std::byte, 4> padding2_ = {};
 };
 
 } // namespace rigel::graphics

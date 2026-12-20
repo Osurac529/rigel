@@ -15,12 +15,12 @@ public:
   Binding() = default;
 
   explicit Binding(
-      const Buffer &buffer,
-      const Sampler &sampler,
-      const TextureView &texture_view,
+      Buffer buffer,
+      Sampler sampler,
+      TextureView texture_view,
       const WGPUBindGroupEntry &binding_group_entry);
 
-  const WGPUBindGroupEntry &Get();
+  [[nodiscard]] const WGPUBindGroupEntry &Get();
 
 private:
   Buffer buffer_;
@@ -41,7 +41,7 @@ public:
 
   BindingBuilder &SetTextureView(const TextureView &texture_view);
 
-  Binding Build() const;
+  [[nodiscard]] Binding Build() const;
 
 private:
   Buffer buffer_;

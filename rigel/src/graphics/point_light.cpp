@@ -112,7 +112,7 @@ void PointLight::Validate() const {
 }
 
 float PointLight::ComputeDiscriminant() const {
-  const float max_channel = std::max(std::max(color_.r(), color_.g()), color_.b());
+  const float max_channel = std::max({color_.r(), color_.g(), color_.b()});
 
   return linear_attenuation_ * linear_attenuation_ -
          4.0f * exponential_attenuation_ * (constant_attenuation_ - 256.0f * max_channel);

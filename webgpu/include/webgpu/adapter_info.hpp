@@ -21,28 +21,28 @@ public:
 
   ~AdapterInfo();
 
-  std::string_view vendor() const;
+  [[nodiscard]] std::string_view vendor() const;
 
-  std::string_view architecture() const;
+  [[nodiscard]] std::string_view architecture() const;
 
-  std::string_view device() const;
+  [[nodiscard]] std::string_view device() const;
 
-  std::string_view description() const;
+  [[nodiscard]] std::string_view description() const;
 
-  WGPUBackendType backendType() const;
+  [[nodiscard]] WGPUBackendType backendType() const;
 
-  WGPUAdapterType adapterType() const;
+  [[nodiscard]] WGPUAdapterType adapterType() const;
 
-  std::uint32_t vendorID() const;
+  [[nodiscard]] std::uint32_t vendorID() const;
 
-  std::uint32_t deviceID() const;
+  [[nodiscard]] std::uint32_t deviceID() const;
 
-  std::uint32_t subgroupMinSize() const;
+  [[nodiscard]] std::uint32_t subgroupMinSize() const;
 
-  std::uint32_t subgroupMaxSize() const;
+  [[nodiscard]] std::uint32_t subgroupMaxSize() const;
 
 private:
-  WGPUAdapterInfo adapter_info_;
+  WGPUAdapterInfo adapter_info_ = WGPU_ADAPTER_INFO_INIT;
 };
 
 } // namespace webgpu

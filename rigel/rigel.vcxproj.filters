@@ -291,6 +291,12 @@
     <ClInclude Include="include\rigel\input\mouse.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\rigel\graphics\camera.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rigel\utilities\safe_numeric_cast.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\application.cpp">
@@ -425,9 +431,6 @@
     <ClCompile Include="src\graphics\directional_light.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\scene_graph\importer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\scene_graph\leaf.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -485,6 +488,9 @@
     <ClCompile Include="src\input\mouse.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics\camera.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" />
@@ -505,5 +511,6 @@
     <None Include="shaders\p_n_t_uv0_uv1.wgsl" />
     <None Include="shaders\p_n_uv0.wgsl" />
     <None Include="shaders\p_n_uv0_uv1.wgsl" />
+    <None Include="ext\.clang-tidy" />
   </ItemGroup>
 </Project>

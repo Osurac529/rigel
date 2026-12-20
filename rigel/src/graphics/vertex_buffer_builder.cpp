@@ -37,7 +37,7 @@ public:
   explicit Serializer(std::byte *&data_ptr, const std::uint32_t index)
       : data_ptr_(data_ptr), index_(index) {}
 
-  void operator()(std::monostate) {}
+  void operator()([[maybe_unused]] std::monostate ignored) {}
 
   template <typename T> void operator()(const std::vector<T> &attribute) {
     const auto size = sizeof(T);
@@ -55,18 +55,18 @@ public:
   explicit FormatMapper(WGPUVertexFormat &format, const bool half_float)
       : format_(format), half_float_(half_float) {}
 
-  void operator()(std::monostate) {}
+  void operator()([[maybe_unused]] std::monostate ignored) {}
 
-  void operator()(const std::vector<math::vec2f> &) {
+  void operator()([[maybe_unused]] const std::vector<math::vec2f> &ignored) {
     format_ = half_float_ ? WGPUVertexFormat_Float16x2 : WGPUVertexFormat_Float32x2;
   }
 
-  void operator()(const std::vector<math::vec3f> &) {
+  void operator()([[maybe_unused]] const std::vector<math::vec3f> &ignored) {
     // there is no 3 component format for half float
     format_ = half_float_ ? WGPUVertexFormat_Float16x4 : WGPUVertexFormat_Float32x3;
   }
 
-  void operator()(const std::vector<math::vec4f> &) {
+  void operator()([[maybe_unused]] const std::vector<math::vec4f> &ignored) {
     format_ = half_float_ ? WGPUVertexFormat_Float16x4 : WGPUVertexFormat_Float32x4;
   }
 
@@ -88,15 +88,14 @@ BuildAttributeIdToFormat(const geometry::Geometry &geometry, const bool half_flo
   return attribute_id_to_format;
 }
 
-
-
 } // namespace
 
-VertexBufferBuilder::VertexBufferBuilder(const Options &options) : options_(options) {}
+VertexBufferBuilder::VertexBufferBuilder(const VertexBufferBuilderOptions &options)
+    : options_(options) {}
 
 VertexBufferBuilder::VertexBufferBuilder(
     const std::unordered_map<geometry::AttributeID, std::uint32_t> &attribute_id_to_location,
-    const Options &options)
+    const VertexBufferBuilderOptions &options)
     : attribute_id_to_location_(attribute_id_to_location), options_(options) {}
 
 VertexBufferBuilder &VertexBufferBuilder::Add(const geometry::Geometry &geometry) {

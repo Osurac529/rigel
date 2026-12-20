@@ -75,7 +75,8 @@ SamplerBuilder &SamplerBuilder::SetMaxAnisotropy(const std::uint16_t max_anisotr
 }
 
 Sampler SamplerBuilder::Build(const Device &device) {
-  return Sampler(wgpuDeviceCreateSampler(device.handle(), &descriptor_));
+  return Sampler{wgpuDeviceCreateSampler(
+      device.handle(), &descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

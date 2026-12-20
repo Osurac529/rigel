@@ -10,7 +10,8 @@ ChoiceArgument::ChoiceArgument(
     const bool required,
     const std::optional<std::string> &default_value,
     const std::unordered_set<std::string> &choices)
-    : Argument(name, description, required, 1), default_value_(default_value), choices_(choices) {}
+    : Argument(std::move(name), std::move(description), required, 1), default_value_(default_value),
+      choices_(choices) {}
 
 ArgumentValue ChoiceArgument::Parse(ArgumentIterator &argument_iterator) const {
   std::string choice = argument_iterator.Next();

@@ -7,7 +7,8 @@ Argument::Argument(
     std::string description,
     const bool required,
     const std::size_t quantity)
-    : name_(name), description_(description), required_(required), quantity_(quantity) {}
+    : name_(std::move(name)), description_(std::move(description)), required_(required),
+      quantity_(quantity) {}
 
 std::string Argument::GetHelp() const {
   return description_;

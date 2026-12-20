@@ -9,7 +9,7 @@ namespace webgpu {
 class SurfaceConfigurator {
 public:
   explicit SurfaceConfigurator(
-      const Surface &surface,
+      Surface surface,
       const WGPUSurfaceConfiguration &configuration = WGPU_SURFACE_CONFIGURATION_INIT);
 
   SurfaceConfigurator(const SurfaceConfigurator &) = default;

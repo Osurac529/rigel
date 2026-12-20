@@ -40,9 +40,9 @@ public:
 
   virtual ~Object() { Release(); }
 
-  T &handle() { return object_; }
+  [[nodiscard]] T &handle() { return object_; }
 
-  const T &handle() const { return object_; }
+  [[nodiscard]] const T &handle() const { return object_; }
 
   explicit operator bool() const { return object_ != nullptr; }
 

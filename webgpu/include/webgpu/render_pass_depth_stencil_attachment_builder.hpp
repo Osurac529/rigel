@@ -13,7 +13,7 @@ public:
   RenderPassDepthStencilAttachment() = default;
 
   explicit RenderPassDepthStencilAttachment(
-      const TextureView &view,
+      TextureView view,
       const WGPURenderPassDepthStencilAttachment &attachment);
 
   const WGPURenderPassDepthStencilAttachment &Get();

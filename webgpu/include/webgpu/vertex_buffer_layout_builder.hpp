@@ -32,7 +32,7 @@ public:
 
   VertexBufferLayoutBuilder &SetStride(std::uint64_t stride);
 
-  VertexBufferLayout Build() const;
+  [[nodiscard]] VertexBufferLayout Build() const;
 
 private:
   std::vector<WGPUVertexAttribute> attributes_;

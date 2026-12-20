@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdio>
 
 #include "rigel/rigel.hpp"
 
@@ -6,8 +7,8 @@
 
 using namespace rigel;
 
-const std::string ASSETS = "assets";
-const std::string OUTPUT_ASSET_LIBRARY = "output_asset_library";
+constexpr std::string_view ASSETS("assets");
+constexpr std::string_view OUTPUT_ASSET_LIBRARY("output_asset_library");
 
 [[nodiscard]] static argument_parser::ArgumentValues
 ParseCommandLineArguments(int argc, const char **argv) {
@@ -86,7 +87,7 @@ int main(int argc, const char **argv) {
     graphics::CPUAssetLibraryBuilder asset_library_builder;
 
     for (const nlohmann::json &asset_json : assets_json["assets"]) {
-      graphics::CPUAssetLibraryBuilder::Options options;
+      graphics::CPUAssetLibraryBuilderOptions options;
       options.center = asset_json.value("center", false);
 
       if (asset_json.contains("material")) {
@@ -99,7 +100,11 @@ int main(int argc, const char **argv) {
 
     asset_library_builder.Build().Save(arguments.Get<std::filesystem::path>(OUTPUT_ASSET_LIBRARY));
   } catch (const std::exception &exception) {
-    std::cout << exception.what() << std::endl;
+    std::puts(exception.what());
+
+    return EXIT_FAILURE;
+  } catch (...) {
+    std::puts("Unknown error\n");
 
     return EXIT_FAILURE;
   }

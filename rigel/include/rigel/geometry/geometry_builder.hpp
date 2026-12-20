@@ -11,21 +11,21 @@ namespace rigel::geometry {
 
 class Geometry;
 
+enum class IndexMode : std::uint8_t {
+  AUTO, // use 16-bit indices if they fit
+  FULL  // always use 32-bit even if they can fit into 16-bit
+};
+
+struct GeometryBuilderOptions {
+  IndexMode index_mode = IndexMode::AUTO;
+  Topology topology = Topology::TRIANGLE_LIST;
+};
+
 class GeometryBuilder {
 public:
-  enum class IndexMode {
-    AUTO, // use 16-bit indices if they fit
-    FULL  // always use 32-bit even if they can fit into 16-bit
-  };
-
-  struct Options {
-    IndexMode index_mode = IndexMode::AUTO;
-    Topology topology = Topology::TRIANGLE_LIST;
-  };
-
   GeometryBuilder &Add(const Vertex &vertex);
 
-  [[nodiscard]] Geometry Build(const Options &options = {});
+  [[nodiscard]] Geometry Build(const GeometryBuilderOptions &options = {});
 
 private:
   std::uint32_t next_index_ = 0;

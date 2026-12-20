@@ -11,7 +11,12 @@ class Mouse {
 public:
   explicit Mouse(const WindowHandle &window_handle);
 
-  ~Mouse();
+  Mouse(const Mouse &) = default;
+  Mouse(Mouse &&) = default;
+  Mouse &operator=(const Mouse &) = default;
+  Mouse &operator=(Mouse &&) = default;
+
+  ~Mouse() noexcept;
 
   void HandleEvent(const Event &event);
 
@@ -25,6 +30,7 @@ public:
 
   [[nodiscard]] float GetRelativeY() const;
 
+  // positive is forward away from user, negative is backward toward the user
   [[nodiscard]] float GetMouseWheel() const;
 
   void sensitivity(float sensitivity);
@@ -37,9 +43,9 @@ private:
   // valid values are [0,1]
   float sensitivity_ = 1.0f;
   float scale_ = 1.0;
-  float mouse_wheel_ = 0;
   float relative_x_ = 0;
   float relative_y_ = 0;
+  float mouse_wheel_ = 0;
   bool left_button_ = false;
   bool middle_button_ = false;
   bool right_button_ = false;

@@ -37,7 +37,7 @@ public:
   [[nodiscard]] AssetInstance AddAsset(const AssetLibrary &asset_library, const Asset &asset);
 
   bounding_volume::Sphere
-  AddScene(const AssetLibrary &asset_library, std::shared_ptr<scene_graph::Group> scene);
+  AddScene(const AssetLibrary &asset_library, const std::shared_ptr<scene_graph::Group> &scene);
 
   // void RemoveAsset() {}
 

@@ -17,6 +17,11 @@ class Argument {
 public:
   explicit Argument(std::string name, std::string description, bool required, std::size_t quantity);
 
+  Argument(const Argument &) = default;
+  Argument(Argument &&) = default;
+  Argument &operator=(const Argument &) = default;
+  Argument &operator=(Argument &&) = default;
+
   virtual ~Argument() = default;
 
   [[nodiscard]] virtual ArgumentValue Parse(ArgumentIterator &argument_iterator) const = 0;

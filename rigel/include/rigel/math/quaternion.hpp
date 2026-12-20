@@ -16,9 +16,10 @@ template <typename T> class mat3x3;
 
 template <typename T> class quaternion {
 public:
-  explicit quaternion(const T x, const T y, const T z, const T w) : x_(x), y_(y), z_(z), w_(w) {}
+  explicit quaternion(const T x, const T y, const T z, const T w) noexcept
+      : x_(x), y_(y), z_(z), w_(w) {}
 
-  explicit quaternion(const vec3<T> &axis, const T angle_radians) {
+  explicit quaternion(const vec3<T> &axis, const T angle_radians) noexcept {
     const T half_angle = angle_radians * T{0.5};
     const T sine = std::sin(half_angle);
 

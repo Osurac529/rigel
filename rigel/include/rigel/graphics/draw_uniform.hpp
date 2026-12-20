@@ -12,7 +12,7 @@ public:
 
   void local_to_world(webgpu::Queue &queue, const math::mat4x4f &local_to_world_matrix);
 
-  const webgpu::Buffer &buffer() const { return buffer_; }
+  [[nodiscard]] const webgpu::Buffer &buffer() const { return buffer_; }
 
 private:
   webgpu::Buffer buffer_;

@@ -6,12 +6,13 @@
 #include "rigel/argument_parser/argument.hpp"
 #include "rigel/argument_parser/argument_iterator.hpp"
 #include "rigel/exception.hpp"
+#include "rigel/utilities/safe_numeric_cast.hpp"
 
 namespace rigel::argument_parser {
 
 namespace {
 
-const std::string HELP("help");
+const std::string_view HELP("help");
 
 }
 
@@ -44,13 +45,11 @@ bool ArgumentParser::HasMutuallyExclusiveCounterPart(
     return false;
   }
 
-  for (const auto &counter_part : iter->second) {
-    if (argument_values.contains(counter_part)) {
-      return true;
-    }
-  }
-
-  return false;
+  return std::ranges::any_of(
+      iter->second.begin(), iter->second.end(),
+      [&argument_values](const std::string &counter_part) {
+        return argument_values.contains(counter_part);
+      });
 }
 
 ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
@@ -71,7 +70,7 @@ ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
   while (argument_iterator.HasNext()) {
     const std::string argument = argument_iterator.Next();
 
-    if (0 == argument.find("--")) {
+    if (argument.starts_with("--")) {
       const std::string name = argument.substr(2);
 
       if (HELP == name) {
@@ -121,10 +120,10 @@ ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
 void ArgumentParser::ShowHelpAndExit() const {
   std::cout << help_ << '\n';
 
-  std::size_t max_width = 0;
+  std::streamsize max_width = 0;
 
   for (const auto &[name, argument] : arguments_) {
-    max_width = std::max(max_width, name.length() + 2);
+    max_width = std::max(max_width, utilities::SafeNumericCast<std::streamsize>(name.length() + 2));
   }
 
   for (const auto &[name, argument] : arguments_) {

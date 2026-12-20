@@ -32,7 +32,7 @@ void DeviceCallback(
 
     oss << "Device callback error: status: " << status;
 
-    if (message.data) {
+    if (nullptr != message.data) {
       oss << " message: " << std::string_view(message.data, message.length);
     }
 
@@ -244,7 +244,8 @@ Device DeviceBuilder::Build(const Adapter &adapter) {
   descriptor_.requiredFeatures = required_features_.data();
   descriptor_.requiredLimits = &limits_;
 
-  WGPURequestDeviceCallbackInfo callback_info = WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT;
+  WGPURequestDeviceCallbackInfo callback_info =
+      WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT; // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
   callback_info.callback = DeviceCallback;
   CallbackUserdata user_data;
   callback_info.userdata1 = &user_data;
@@ -255,7 +256,7 @@ Device DeviceBuilder::Build(const Adapter &adapter) {
     throw Exception("Device request callback did not happen.");
   }
 
-  return Device(user_data.device);
+  return Device{user_data.device}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

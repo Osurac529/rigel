@@ -17,7 +17,7 @@ namespace rigel::graphics {
 
 [[nodiscard]] IndexBuffer BuildIndexBuffer(
     const webgpu::Device &device,
-    const WGPUIndexFormat format,
+    WGPUIndexFormat format,
     const std::vector<std::byte> &buffer);
 
 } // namespace rigel::graphics

@@ -68,7 +68,7 @@ public:
     }
   }
 
-  void operator()(const void *data, const std::size_t bytes_size) {
+  void operator()(const void *data, const std::streamsize bytes_size) {
     stream_.Write(data, bytes_size);
   }
 

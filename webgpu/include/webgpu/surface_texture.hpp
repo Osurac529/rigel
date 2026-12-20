@@ -10,9 +10,9 @@ class SurfaceTexture {
 public:
   explicit SurfaceTexture(const WGPUSurfaceTexture &surface_texture);
 
-  Texture &texture();
+  [[nodiscard]] Texture &texture();
 
-  WGPUSurfaceGetCurrentTextureStatus status() const;
+  [[nodiscard]] WGPUSurfaceGetCurrentTextureStatus status() const;
 
 private:
   Texture texture_;

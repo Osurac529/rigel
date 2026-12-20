@@ -8,12 +8,12 @@
 namespace rigel::graphics {
 
 struct IndexBuffer {
-  WGPUIndexFormat format;
+  WGPUIndexFormat format = WGPUIndexFormat_Undefined;
   webgpu::Buffer buffer;
 };
 
 struct CPUIndexBuffer {
-  WGPUIndexFormat format;
+  WGPUIndexFormat format = WGPUIndexFormat_Undefined;
   std::shared_ptr<std::vector<std::byte>> buffer;
 
   [[nodiscard]] IndexBuffer Build(const webgpu::Device &device) const;

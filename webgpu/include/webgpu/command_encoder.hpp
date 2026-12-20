@@ -20,7 +20,7 @@ public:
       const Device &device,
       const WGPUCommandEncoderDescriptor &descriptor = WGPU_COMMAND_ENCODER_DESCRIPTOR_INIT);
 
-  CommandBuffer
+  [[nodiscard]] CommandBuffer
   Finish(const WGPUCommandBufferDescriptor &descriptor = WGPU_COMMAND_BUFFER_DESCRIPTOR_INIT) const;
 };
 

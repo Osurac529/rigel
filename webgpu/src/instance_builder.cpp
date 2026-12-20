@@ -18,10 +18,12 @@ InstanceBuilder &InstanceBuilder::SetTimedWaitAnyMaxCount(const std::size_t coun
 
 Instance InstanceBuilder::Build() {
 #ifdef _DEBUG
-  WGPUInstanceExtras instance_extras = {};
-  instance_extras.chain.sType = static_cast<WGPUSType>(WGPUSType_InstanceExtras);
-  instance_extras.flags = WGPUInstanceFlag_Debug | WGPUInstanceFlag_Validation;
-  //| WGPUInstanceFlag_GPUBasedValidation;
+  WGPUInstanceExtras instance_extras = {}; // NOLINT
+  instance_extras.chain.sType =
+      static_cast<WGPUSType>( // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
+          WGPUSType_InstanceExtras);
+  instance_extras.flags =
+      WGPUInstanceFlag_Debug | WGPUInstanceFlag_Validation | WGPUInstanceFlag_GPUBasedValidation;
 
   descriptor_.nextInChain = reinterpret_cast<WGPUChainedStruct *>(&instance_extras);
 #endif
@@ -29,7 +31,7 @@ Instance InstanceBuilder::Build() {
   descriptor_.requiredFeatures = feature_names_.data();
   descriptor_.requiredLimits = &instance_limits_;
 
-  return Instance(wgpuCreateInstance(&descriptor_));
+  return Instance{wgpuCreateInstance(&descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

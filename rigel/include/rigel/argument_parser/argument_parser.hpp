@@ -41,6 +41,10 @@ public:
     return std::get<T>(iter->second);
   }
 
+  template <typename T> [[nodiscard]] const T &Get(const std::string_view &name) const {
+    return Get<T>(std::string{name});
+  }
+
 private:
   std::unordered_map<std::string, ArgumentValue> argument_values_;
 };

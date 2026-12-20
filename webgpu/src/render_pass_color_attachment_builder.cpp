@@ -3,16 +3,16 @@
 namespace webgpu {
 
 RenderPassColorAttachment::RenderPassColorAttachment(
-    const TextureView &view,
-    const TextureView &resolve_target,
+    TextureView view,
+    TextureView resolve_target,
     const WGPURenderPassColorAttachment &attachment)
-    : view_(view), resolve_target_(resolve_target), attachment_(attachment) {}
+    : view_(std::move(view)), resolve_target_(std::move(resolve_target)), attachment_(attachment) {}
 
 RenderPassColorAttachment::RenderPassColorAttachment(
     const WGPUTextureView &view,
-    const TextureView &resolve_target,
+    TextureView resolve_target,
     const WGPURenderPassColorAttachment &attachment)
-    : weak_view_(view), resolve_target_(resolve_target), attachment_(attachment) {}
+    : weak_view_(view), resolve_target_(std::move(resolve_target)), attachment_(attachment) {}
 
 const WGPURenderPassColorAttachment &RenderPassColorAttachment::Get() {
   attachment_.view = view_ ? view_.handle() : weak_view_;
@@ -94,7 +94,7 @@ RenderPassColorAttachmentBuilder::SetClearValue(const WGPUColor &clear_value) {
 RenderPassColorAttachment RenderPassColorAttachmentBuilder::Build() const {
   is_dirty_ = false;
 
-  if (weak_view_) {
+  if (nullptr != weak_view_) {
     return RenderPassColorAttachment(weak_view_, resolve_target_, attachment_);
   }
 

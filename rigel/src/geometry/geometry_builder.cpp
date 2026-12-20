@@ -19,7 +19,7 @@ public:
     mesh_.Set(attribute_id_, index_, attribute);
   }
 
-  void operator()(std::monostate)  {}
+  void operator()([[maybe_unused]] std::monostate ignored) {}
 
 private:
   Geometry &mesh_;
@@ -42,7 +42,7 @@ GeometryBuilder &GeometryBuilder::Add(const Vertex &vertex) {
   return *this;
 }
 
-Geometry GeometryBuilder::Build(const Options &options) {
+Geometry GeometryBuilder::Build(const GeometryBuilderOptions &options) {
   if (vertex_to_index_.empty()) {
     return {};
   }

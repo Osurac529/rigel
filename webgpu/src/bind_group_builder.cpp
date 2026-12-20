@@ -34,7 +34,8 @@ BindGroup BindGroupBuilder::Build(const Device &device, const std::string &label
   descriptor_.entries = wgpu_bindings.data();
   descriptor_.layout = layout_.handle();
 
-  return BindGroup(wgpuDeviceCreateBindGroup(device.handle(), &descriptor_));
+  return BindGroup{wgpuDeviceCreateBindGroup(
+      device.handle(), &descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

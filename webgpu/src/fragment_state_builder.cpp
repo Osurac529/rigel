@@ -3,11 +3,12 @@
 namespace webgpu {
 
 FragmentState::FragmentState(
-    const ShaderModule &shader_module,
-    const std::string &entry_point,
+    ShaderModule shader_module,
+    std::string entry_point,
     const std::vector<ColorTargetState> &targets,
     const WGPUFragmentState &state)
-    : shader_module_(shader_module), entry_point_(entry_point), targets_(targets), state_(state) {}
+    : shader_module_(std::move(shader_module)), entry_point_(std::move(entry_point)),
+      targets_(targets), state_(state) {}
 
 const WGPUFragmentState &FragmentState::Get() {
   state_.entryPoint.data = entry_point_.data();

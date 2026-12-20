@@ -8,7 +8,7 @@
 
 namespace rigel::ply {
 
-enum class Topology { TRIANGLE, LINE, POINT };
+enum class Topology : std::uint8_t { TRIANGLE, LINE, POINT };
 
 class PlyStream {
 public:

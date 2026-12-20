@@ -40,7 +40,7 @@ private:
 namespace std {
 
 template <> struct hash<rigel::geometry::Vertex> {
-  [[nodiscard]] inline size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
+  [[nodiscard]] size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
     return vertex.hash();
   }
 };

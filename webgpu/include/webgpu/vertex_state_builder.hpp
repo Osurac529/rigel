@@ -15,8 +15,8 @@ public:
   VertexState() = default;
 
   explicit VertexState(
-      const ShaderModule &shader_module,
-      const std::string &entry_point,
+      ShaderModule shader_module,
+      std::string entry_point,
       const std::vector<VertexBufferLayout> &buffer_layouts);
 
   const WGPUVertexState &Get();
@@ -35,7 +35,7 @@ public:
 
   VertexStateBuilder &SetShader(const ShaderModule &shader, std::string entry_point);
 
-  VertexState Build() const;
+  [[nodiscard]] VertexState Build() const;
 
 private:
   ShaderModule shader_module_;

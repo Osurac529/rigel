@@ -16,11 +16,11 @@ public:
 
   explicit Surface(Instance &instance, void *hwnd, void *hinstance);
 
-  WGPUTextureFormat GetPreferredFormat(const Adapter &adapter) const;
+  [[nodiscard]] WGPUTextureFormat GetPreferredFormat(const Adapter &adapter) const;
 
-  SurfaceTexture GetCurrentTexture() const;
+  [[nodiscard]] SurfaceTexture GetCurrentTexture() const;
 
-  WGPUStatus Present() const;
+  [[nodiscard]] WGPUStatus Present() const;
 };
 
 } // namespace webgpu

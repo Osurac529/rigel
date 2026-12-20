@@ -35,7 +35,7 @@ public:
     return values;
   }
 
-  std::string GetHelp() const override {
+  [[nodiscard]] std::string GetHelp() const override {
     std::ostringstream stream;
 
     stream << description();

@@ -7,6 +7,11 @@
 
 namespace rigel::graphics {
 
+CPUAssetLibraryBuilder::VertexIndexBuffersKey::VertexIndexBuffersKey(
+    VertexBufferLayout layout,
+    WGPUIndexFormat format)
+    : layout(std::move(layout)), format(format) {}
+
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DR8 &&image) {
   material_resources_.textures_.emplace_back(std::move(image));
 
@@ -31,8 +36,8 @@ std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DRGBA8 &&image) {
   return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
-std::uint32_t CPUAssetLibraryBuilder::Add(WGPUSamplerDescriptor &&sampler) {
-  material_resources_.samplers_.push_back(std::move(sampler));
+std::uint32_t CPUAssetLibraryBuilder::Add(const WGPUSamplerDescriptor &sampler) {
+  material_resources_.samplers_.push_back(sampler);
 
   return static_cast<std::uint32_t>(material_resources_.samplers_.size() - 1);
 }
@@ -52,7 +57,7 @@ std::uint32_t CPUAssetLibraryBuilder::Add(
 
   CPUVertexBuffer vertex_buffer = VertexBufferBuilder().Add(geometry).Build();
   CPUIndexBuffer index_buffer = IndexBufferBuilder().Add(geometry).Build();
-  const VertexIndexBuffersKey key = {vertex_buffer.layout, index_buffer.format};
+  const VertexIndexBuffersKey key(vertex_buffer.layout, index_buffer.format);
 
   const auto iter = vertex_index_buffers_map_.find(key);
 
@@ -71,13 +76,13 @@ std::uint32_t CPUAssetLibraryBuilder::Add(
     asset.vertex_index_buffer = iter->second;
   }
 
-  assets_.push_back(std::move(asset));
+  assets_.push_back(asset);
 
   return static_cast<std::uint32_t>(assets_.size() - 1);
 }
 
-MaterialIndex CPUAssetLibraryBuilder::Add(CPUMaterial &&material) {
-  materials_.push_back(std::move(material));
+MaterialIndex CPUAssetLibraryBuilder::Add(const CPUMaterial &material) {
+  materials_.push_back(material);
 
   return static_cast<MaterialIndex>(materials_.size() - 1);
 }
@@ -108,7 +113,9 @@ MaterialIndex CPUAssetLibraryBuilder::default_material() {
   return default_material_;
 }
 
-void CPUAssetLibraryBuilder::Import(const std::filesystem::path &path, const Options &options) {
+void CPUAssetLibraryBuilder::Import(
+    const std::filesystem::path &path,
+    const CPUAssetLibraryBuilderOptions &options) {
   const std::filesystem::path extension = path.extension();
 
   if (".obj" == extension) {

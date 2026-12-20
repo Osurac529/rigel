@@ -85,7 +85,8 @@ TextureView TextureViewBuilder::Build(const Texture &texture) {
     }
   }
 
-  return TextureView(wgpuTextureCreateView(texture.handle(), &descriptor_));
+  return TextureView{wgpuTextureCreateView(
+      texture.handle(), &descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

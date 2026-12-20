@@ -66,7 +66,7 @@ private:
   void SetOcclusion(float occlusion, geometry::AttributeID attribute_id);
 
   CPUMaterial material_;
-  MaterialReources &material_resources_;
+  MaterialReources *material_resources_;
 };
 
 } // namespace rigel::graphics

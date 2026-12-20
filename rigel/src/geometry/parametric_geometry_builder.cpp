@@ -9,7 +9,9 @@ namespace rigel::geometry {
 
 // Mesh BuildSphere(float radius, std::uint32_t subdivisions);
 
-Geometry ParametricGeometryBuilder::BuildCube(const math::vec3f &size, const Options &options) {
+Geometry ParametricGeometryBuilder::BuildCube(
+    const math::vec3f &size,
+    const ParametricGeometryBuilderOptions &options) {
   const std::vector<math::vec3f> positions = {
       // clang-format off
       math::vec3f{-0.5f, -0.5f, -0.5f},
@@ -146,7 +148,7 @@ Geometry ParametricGeometryBuilder::BuildCube(const math::vec3f &size, const Opt
   return mesh;
 }
 
-Geometry ParametricGeometryBuilder::BuildCube(const Options &options) {
+Geometry ParametricGeometryBuilder::BuildCube(const ParametricGeometryBuilderOptions &options) {
   return BuildCube(math::vec3f{1, 1, 1}, options);
 }
 

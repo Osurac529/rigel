@@ -96,14 +96,14 @@ public:
   }
 
   void Resize(const std::uint32_t width, const std::uint32_t height, const Pixel &pixel) {
-    data_.resize(static_cast<std::size_t>(width * height), pixel);
+    data_.resize(width * height, pixel);
     width_ = width;
     height_ = height;
   }
 
   [[nodiscard]] std::uint32_t BytesPerRow() const { return sizeof(Pixel) * width_; }
 
-  [[nodiscard]] const std::size_t BytesSize() const { return sizeof(Pixel) * width_ * height_; }
+  [[nodiscard]] std::size_t BytesSize() const { return sizeof(Pixel) * width_ * height_; }
 
   [[nodiscard]] const Pixel *data() const { return data_.data(); }
 

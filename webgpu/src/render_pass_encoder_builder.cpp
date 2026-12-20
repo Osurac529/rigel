@@ -20,7 +20,9 @@ RenderPassEncoderBuilder &RenderPassEncoderBuilder::SetRenderPassColorAttachment
     color_attachments_.resize(index + 1);
   }
 
-  color_attachments_[index] = render_pass_color_attachment;
+  color_attachments_
+      [index] = // NOLINT(cppcoreguidelines-pro-bounds-avoid-unchecked-container-access)
+      render_pass_color_attachment;
   is_dirty_ = true;
 
   return *this;
@@ -54,8 +56,8 @@ RenderPassEncoder RenderPassEncoderBuilder::Build(const CommandEncoder &command_
     }
   }
 
-  return RenderPassEncoder(
-      wgpuCommandEncoderBeginRenderPass(command_encoder.handle(), &descriptor_));
+  return RenderPassEncoder{wgpuCommandEncoderBeginRenderPass(
+      command_encoder.handle(), &descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

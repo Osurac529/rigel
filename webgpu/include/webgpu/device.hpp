@@ -14,11 +14,11 @@ class Device : public Object<WGPUDevice, wgpuDeviceAddRef, wgpuDeviceRelease> {
 public:
   using Object::Object;
 
-  WGPULimits GetLimits() const;
+  [[nodiscard]] WGPULimits GetLimits() const;
 
-  std::vector<WGPUFeatureName> GetFeatures() const;
+  [[nodiscard]] std::vector<WGPUFeatureName> GetFeatures() const;
 
-  Queue GetQueue() const;
+  [[nodiscard]] Queue GetQueue() const;
 };
 
 } // namespace webgpu

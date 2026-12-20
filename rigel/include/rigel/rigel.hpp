@@ -32,6 +32,7 @@
 #include "rigel/graphics/asset_library.hpp"
 #include "rigel/graphics/asset_library_builder.hpp"
 #include "rigel/graphics/blit_render_pass.hpp"
+#include "rigel/graphics/camera.hpp"
 #include "rigel/graphics/color_render_target.hpp"
 #include "rigel/graphics/deferred_renderer.hpp"
 #include "rigel/graphics/depth_stencil_render_target.hpp"

@@ -22,7 +22,8 @@ VertexBufferLayoutBuilder &VertexBufferLayoutBuilder::AddAttribute(
     const WGPUVertexFormat format,
     const std::uint64_t offset,
     const std::uint32_t shader_location) {
-  WGPUVertexAttribute vertex_attribute = WGPU_VERTEX_ATTRIBUTE_INIT;
+  WGPUVertexAttribute vertex_attribute =
+      WGPU_VERTEX_ATTRIBUTE_INIT; // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
   vertex_attribute.format = format;
   vertex_attribute.offset = offset;
   vertex_attribute.shaderLocation = shader_location;

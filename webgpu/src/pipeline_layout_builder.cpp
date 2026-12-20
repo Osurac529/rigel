@@ -30,7 +30,8 @@ PipelineLayout PipelineLayoutBuilder::Build(const Device &device) {
   descriptor_.bindGroupLayoutCount = wgpu_bind_group_layouts.size();
   descriptor_.bindGroupLayouts = wgpu_bind_group_layouts.data();
 
-  return PipelineLayout(wgpuDeviceCreatePipelineLayout(device.handle(), &descriptor_));
+  return PipelineLayout{wgpuDeviceCreatePipelineLayout(
+      device.handle(), &descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

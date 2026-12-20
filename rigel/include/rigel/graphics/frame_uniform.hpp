@@ -14,7 +14,7 @@ public:
 
   void camera_to_projection(webgpu::Queue &queue, const math::mat4x4f &value);
 
-  const webgpu::Buffer &buffer() const { return buffer_; }
+  [[nodiscard]] const webgpu::Buffer &buffer() const { return buffer_; }
 
 private:
   webgpu::Buffer buffer_;

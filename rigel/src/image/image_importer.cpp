@@ -14,7 +14,10 @@ namespace rigel::image {
 namespace {
 
 template <typename T>
-void ImportInternal(T &image, const std::filesystem::path &path, const ImageImporter::Options &) {
+void ImportInternal(
+    T &image,
+    const std::filesystem::path &path,
+    [[maybe_unused]] const ImageImporter::Options &options) {
   const std::filesystem::path extension = path.extension().generic_string();
 
   if (".png" == extension) {
@@ -45,7 +48,7 @@ void ImportInternal(
     T &image,
     const std::byte *data,
     const std::size_t size,
-    const ImageImporter::Options &) {
+    [[maybe_unused]] const ImageImporter::Options &options) {
   if (IsPNG(data, size)) {
     png::Import(image, data, size);
 
@@ -59,6 +62,8 @@ void ImportInternal(
 }
 
 } // namespace
+
+ImageImporter::Options::Options() = default;
 
 void ImageImporter::Import(
     Image2DR8 &image,

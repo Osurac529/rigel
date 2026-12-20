@@ -1,6 +1,7 @@
 #include "rigel/utilities/binary_input_stream.hpp"
 
 #include "rigel/exception.hpp"
+#include "rigel/utilities/safe_numeric_cast.hpp"
 
 namespace rigel::utilities {
 
@@ -78,7 +79,7 @@ BinaryInputStream &BinaryInputStream::Read(float &value) {
 BinaryInputStream &BinaryInputStream::Read(std::string &value) {
   value.clear();
 
-  std::uint16_t length;
+  std::uint16_t length = 0;
   Read(length);
 
   stream_.read(value.data(), length);
@@ -87,17 +88,18 @@ BinaryInputStream &BinaryInputStream::Read(std::string &value) {
 }
 
 BinaryInputStream &BinaryInputStream::Read(std::vector<std::byte> &value) {
-  std::size_t size;
+  std::size_t size = 0;
   Read(size);
 
   value.resize(size);
 
-  stream_.read(reinterpret_cast<char *>(value.data()), value.size());
+  stream_.read(
+      reinterpret_cast<char *>(value.data()), SafeNumericCast<std::streamsize>(value.size()));
 
   return *this;
 }
 
-BinaryInputStream &BinaryInputStream::Read(void *data, const std::size_t size) {
+BinaryInputStream &BinaryInputStream::Read(void *data, const std::streamsize size) {
   stream_.read(reinterpret_cast<char *>(data), size);
 
   return *this;

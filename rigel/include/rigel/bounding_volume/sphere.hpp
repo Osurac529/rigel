@@ -33,7 +33,7 @@ public:
     archive(radius_);
   }
 
-public:
+private:
   math::vec3f center_;
   float radius_ = 0;
 };

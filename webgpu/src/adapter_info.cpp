@@ -16,19 +16,19 @@ AdapterInfo::~AdapterInfo() {
 }
 
 std::string_view AdapterInfo::vendor() const {
-  return std::string_view(adapter_info_.vendor.data, adapter_info_.vendor.length);
+  return {adapter_info_.vendor.data, adapter_info_.vendor.length};
 }
 
 std::string_view AdapterInfo::architecture() const {
-  return std::string_view(adapter_info_.architecture.data, adapter_info_.architecture.length);
+  return {adapter_info_.architecture.data, adapter_info_.architecture.length};
 }
 
 std::string_view AdapterInfo::device() const {
-  return std::string_view(adapter_info_.device.data, adapter_info_.device.length);
+  return {adapter_info_.device.data, adapter_info_.device.length};
 }
 
 std::string_view AdapterInfo::description() const {
-  return std::string_view(adapter_info_.description.data, adapter_info_.description.length);
+  return {adapter_info_.description.data, adapter_info_.description.length};
 }
 
 WGPUBackendType AdapterInfo::backendType() const {

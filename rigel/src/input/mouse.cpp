@@ -13,13 +13,13 @@ namespace rigel::input {
 namespace {
 
 void ShowCursor() {
-  while (::ShowCursor(TRUE) < 0)
-    ;
+  while (::ShowCursor(TRUE) < 0) {
+  }
 }
 
 void HideCursor() {
-  while (::ShowCursor(FALSE) >= 0)
-    ;
+  while (::ShowCursor(FALSE) >= 0) {
+  }
 }
 
 } // namespace
@@ -31,21 +31,26 @@ Mouse::Mouse(const WindowHandle &window_handle) {
   raw_input_device.usUsage = HID_USAGE_GENERIC_MOUSE;
   raw_input_device.hwndTarget = window_handle;
 
-  if (!RegisterRawInputDevices(&raw_input_device, 1, sizeof(raw_input_device))) {
+  if (0 == RegisterRawInputDevices(&raw_input_device, 1, sizeof(raw_input_device))) {
     throw Exception("Could not register for mouse input.");
   }
 }
 
-Mouse::~Mouse() {
-  RAWINPUTDEVICE raw_input_device{};
+Mouse::~Mouse() noexcept {
+  try {
+    RAWINPUTDEVICE raw_input_device{};
 
-  raw_input_device.usUsagePage = HID_USAGE_PAGE_GENERIC;
-  raw_input_device.usUsage = HID_USAGE_GENERIC_MOUSE;
-  raw_input_device.dwFlags = RIDEV_REMOVE;
+    raw_input_device.usUsagePage = HID_USAGE_PAGE_GENERIC;
+    raw_input_device.usUsage = HID_USAGE_GENERIC_MOUSE;
+    raw_input_device.dwFlags = RIDEV_REMOVE;
 
-  if (!RegisterRawInputDevices(&raw_input_device, 1, sizeof(raw_input_device))) {
-    // do not throw exception in a destructor
-    std::cout << "Could not register for mouse input." << std::endl;
+    if (0 == RegisterRawInputDevices(&raw_input_device, 1, sizeof(raw_input_device))) {
+      // do not throw exception in a destructor
+      std::cout << "Could not register for mouse input.\n";
+    }
+  } catch (...) {
+    // std::cout << "unknown exception\n";
+    std::abort();
   }
 }
 
@@ -59,8 +64,8 @@ void Mouse::ParseInput(const LPARAM lparam) {
   UINT size = sizeof(raw_input);
 
   if (ERROR_CODE == GetRawInputData(
-                        reinterpret_cast<HRAWINPUT>(lparam), RID_INPUT, &raw_input, &size,
-                        sizeof(RAWINPUTHEADER))) {
+                        reinterpret_cast<HRAWINPUT>(lparam), // NOLINT(performance-no-int-to-ptr)
+                        RID_INPUT, &raw_input, &size, sizeof(RAWINPUTHEADER))) {
     throw Exception("GetRawInputData error.");
   }
 
@@ -68,36 +73,42 @@ void Mouse::ParseInput(const LPARAM lparam) {
     return;
   }
 
-  const RAWMOUSE &raw_mouse = raw_input.data.mouse;
+  const RAWMOUSE &raw_mouse =
+      raw_input.data.mouse; // NOLINT(cppcoreguidelines-pro-type-union-access)
+  const USHORT button_flags =
+      raw_mouse.usButtonFlags; // NOLINT(cppcoreguidelines-pro-type-union-access)
 
   // MOUSE_MOVE_RELATIVE is useless because it is zero.
   if (0 == (raw_mouse.usFlags & MOUSE_MOVE_ABSOLUTE)) {
-    relative_x_ += raw_mouse.lLastX * scale_;
-    relative_y_ += raw_mouse.lLastY * scale_;
+    relative_x_ += static_cast<float>(raw_mouse.lLastX) * scale_;
+    relative_y_ += static_cast<float>(raw_mouse.lLastY) * scale_;
   }
 
-  if (raw_mouse.usButtonFlags & RI_MOUSE_LEFT_BUTTON_DOWN) {
+  if (0 != (button_flags & RI_MOUSE_LEFT_BUTTON_DOWN)) {
     left_button_ = true;
     HideCursor();
-  } else if (raw_mouse.usButtonFlags & RI_MOUSE_LEFT_BUTTON_UP) {
+  } else if (0 != (button_flags & RI_MOUSE_LEFT_BUTTON_UP)) {
     left_button_ = false;
     ShowCursor();
   }
 
-  if (raw_mouse.usButtonFlags & RI_MOUSE_MIDDLE_BUTTON_DOWN) {
+  if (0 != (button_flags & RI_MOUSE_MIDDLE_BUTTON_DOWN)) {
     middle_button_ = true;
-  } else if (raw_mouse.usButtonFlags & RI_MOUSE_MIDDLE_BUTTON_UP) {
+  } else if (0 != (button_flags & RI_MOUSE_MIDDLE_BUTTON_UP)) {
     middle_button_ = false;
   }
 
-  if (raw_mouse.usButtonFlags & RI_MOUSE_RIGHT_BUTTON_DOWN) {
+  if (0 != (button_flags & RI_MOUSE_RIGHT_BUTTON_DOWN)) {
     right_button_ = true;
-  } else if (raw_mouse.usButtonFlags & RI_MOUSE_RIGHT_BUTTON_UP) {
+  } else if (0 != (button_flags & RI_MOUSE_RIGHT_BUTTON_UP)) {
     right_button_ = false;
   }
 
-  if ((raw_mouse.usButtonFlags & RI_MOUSE_HWHEEL) || (raw_mouse.usButtonFlags & RI_MOUSE_WHEEL)) {
-    mouse_wheel_ += raw_mouse.usButtonData / static_cast<float>(WHEEL_DELTA);
+  if (0 != (button_flags & RI_MOUSE_WHEEL)) {
+    const auto wheel_delta = static_cast<std::int16_t>(
+        raw_mouse.usButtonData); // NOLINT(cppcoreguidelines-pro-type-union-access)
+
+    mouse_wheel_ += static_cast<float>(wheel_delta) / WHEEL_DELTA;
   }
 }
 
@@ -108,19 +119,12 @@ void Mouse::HandleEvent(const Event &event) {
     mouse_wheel_ = 0;
   }
 
-  switch (event.message) {
-  case WM_MOUSEMOVE:
+  if (WM_MOUSEMOVE == event.message) {
     inside_window_ = true;
-    break;
-
-  case WM_MOUSELEAVE:
+  } else if (WM_MOUSELEAVE == event.message) {
     inside_window_ = false;
-    break;
-
-  case WM_INPUT: {
+  } else if (WM_INPUT == event.message) {
     ParseInput(event.lparam);
-    break;
-  }
   }
 }
 

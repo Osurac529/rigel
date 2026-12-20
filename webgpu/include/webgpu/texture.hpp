@@ -10,23 +10,23 @@ class Texture : public Object<WGPUTexture, wgpuTextureAddRef, wgpuTextureRelease
 public:
   using Object::Object;
 
-  WGPUTextureFormat GetFormat() const;
+  [[nodiscard]] WGPUTextureFormat GetFormat() const;
 
-  std::uint32_t GetDepthOrArrayLayers() const;
+  [[nodiscard]] std::uint32_t GetDepthOrArrayLayers() const;
 
-  WGPUTextureDimension GetDimension() const;
+  [[nodiscard]] WGPUTextureDimension GetDimension() const;
 
-  std::uint32_t GetWidth() const;
+  [[nodiscard]] std::uint32_t GetWidth() const;
 
-  std::uint32_t GetHeight() const;
+  [[nodiscard]] std::uint32_t GetHeight() const;
 
-  std::uint32_t GetMipLevelCount() const;
+  [[nodiscard]] std::uint32_t GetMipLevelCount() const;
 
-  std::uint32_t GetSampleCount() const;
+  [[nodiscard]] std::uint32_t GetSampleCount() const;
 
-  WGPUTextureViewDimension GetTextureBindingViewDimension() const;
+  [[nodiscard]] WGPUTextureViewDimension GetTextureBindingViewDimension() const;
 
-  WGPUTextureUsage GetUsage() const;
+  [[nodiscard]] WGPUTextureUsage GetUsage() const;
 };
 
 } // namespace webgpu

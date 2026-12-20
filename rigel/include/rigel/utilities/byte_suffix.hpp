@@ -4,7 +4,7 @@
 
 namespace rigel::utilities {
 
-inline constexpr std::byte operator""_b(unsigned long long int val) {
+constexpr std::byte operator""_b(unsigned long long int val) {
   return static_cast<std::byte>(val);
 }
 

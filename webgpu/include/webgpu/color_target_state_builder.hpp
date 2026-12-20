@@ -18,7 +18,7 @@ public:
 private:
   WGPUBlendState blend_state_ = WGPU_BLEND_STATE_INIT;
   WGPUColorTargetState state_ = WGPU_COLOR_TARGET_STATE_INIT;
-  bool is_blend_set_;
+  bool is_blend_set_ = false;
 };
 
 class ColorTargetStateBuilder {

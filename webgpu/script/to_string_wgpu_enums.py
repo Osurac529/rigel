@@ -17,7 +17,7 @@ def skip_comment(stream):
 
 def generate_stream_operator_impl(name: str, source_stream, header_stream):
     header_stream.write(
-        f"std::ostream& operator<<(std::ostream& out, const {name} value);\n"
+        f"std::ostream& operator<<(std::ostream& out, {name} value);\n"
     )
     source_stream.write(
         f"\n\nstd::ostream& operator<<(std::ostream& out, const {name} value) {{\n"
@@ -27,7 +27,7 @@ def generate_stream_operator_impl(name: str, source_stream, header_stream):
 
 
 def generate_to_string_impl(stream, name: str, source_stream, header_stream):
-    header_stream.write(f"\nstd::string_view ToString(const {name} value);\n")
+    header_stream.write(f"\nstd::string_view ToString({name} value);\n")
     source_stream.write(f"\nstd::string_view ToString(const {name} value) {{\n")
     source_stream.write(f"  switch(value) {{")
 

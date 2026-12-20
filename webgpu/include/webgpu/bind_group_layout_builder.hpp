@@ -14,7 +14,7 @@ class BindGroupLayoutBuilder {
 public:
   BindGroupLayoutBuilder &AddLayoutEntry(const WGPUBindGroupLayoutEntry &entry);
 
-  BindGroupLayout Build(const Device &device, const std::string &label = {});
+  [[nodiscard]] BindGroupLayout Build(const Device &device, const std::string &label = {});
 
 private:
   std::vector<WGPUBindGroupLayoutEntry> entries_;

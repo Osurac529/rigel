@@ -3,12 +3,12 @@
 namespace webgpu {
 
 Binding::Binding(
-    const Buffer &buffer,
-    const Sampler &sampler,
-    const TextureView &texture_view,
+    Buffer buffer,
+    Sampler sampler,
+    TextureView texture_view,
     const WGPUBindGroupEntry &binding_group_entry)
-    : buffer_(buffer), sampler_(sampler), texture_view_(texture_view),
-      binding_group_entry_(binding_group_entry) {}
+    : buffer_(std::move(buffer)), sampler_(std::move(sampler)),
+      texture_view_(std::move(texture_view)), binding_group_entry_(binding_group_entry) {}
 
 const WGPUBindGroupEntry &Binding::Get() {
   binding_group_entry_.buffer = buffer_.handle();

@@ -16,7 +16,7 @@
     <ProjectGuid>{c19d6f38-5ac1-4037-83cb-031ee03064d8}</ProjectGuid>
     <RootNamespace>deferredrenderer</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-	<DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
@@ -45,6 +45,16 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClangTidyChecks />
+    <MaxNumberOfProcesses>0</MaxNumberOfProcesses>
+    <EnableClangTidyCodeAnalysis>true</EnableClangTidyCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClangTidyChecks />
+    <MaxNumberOfProcesses>0</MaxNumberOfProcesses>
+    <EnableClangTidyCodeAnalysis>true</EnableClangTidyCodeAnalysis>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <WarningLevel>Level4</WarningLevel>
@@ -109,8 +119,8 @@
       <ClInclude Include="generated\**\*.hpp" />
     </ItemGroup>
   </Target>
-  <Target Name="CopyShaders" BeforeTargets="PrepareForBuild">	
-	<Message Importance="High" Text="Copying shaders..." />
-	<Exec Command="xcopy /D /Y ..\rigel\shaders\* shaders"/>
+  <Target Name="CopyShaders" BeforeTargets="PrepareForBuild">
+    <Message Importance="High" Text="Copying shaders..." />
+    <Exec Command="xcopy /D /Y ..\rigel\shaders\* shaders" />
   </Target>
 </Project>

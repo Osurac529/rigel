@@ -34,7 +34,7 @@ public:
       WGPUStorageTextureAccess access = WGPUStorageTextureAccess_WriteOnly,
       WGPUTextureViewDimension view_dimension = WGPUTextureViewDimension_2D);
 
-  const WGPUBindGroupLayoutEntry &Build() const;
+  [[nodiscard]] const WGPUBindGroupLayoutEntry &Build() const;
 
 private:
   WGPUBindGroupLayoutEntry entry_ = WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT;

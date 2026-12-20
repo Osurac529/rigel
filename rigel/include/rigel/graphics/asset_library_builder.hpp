@@ -22,16 +22,16 @@
 
 namespace rigel::graphics {
 
+struct CPUAssetLibraryBuilderOptions {
+  bool center = false;
+  MaterialIndex forced_material_index = EMPTY_MATERIAL_INDEX;
+};
+
 class CPUAssetLibraryBuilder {
 public:
-  struct Options {
-    bool center = false;
-    MaterialIndex forced_material_index = EMPTY_MATERIAL_INDEX;
-  };
+  void Import(const std::filesystem::path &path, const CPUAssetLibraryBuilderOptions &options = {});
 
-  void Import(const std::filesystem::path &path, const Options &options = {});
-
-  void Add(const std::shared_ptr<scene_graph::Group> &sscene);
+  void Add(const std::shared_ptr<scene_graph::Group> &scene);
 
   std::uint32_t Add(const geometry::Geometry &geometry);
 
@@ -50,13 +50,13 @@ public:
   }
 
   template <typename T> void Set(const std::uint32_t image_index, T &&image, const bool use_srgb) {
-    material_resources_.textures_[image_index].image = std::move(image);
+    material_resources_.textures_[image_index].image = std::forward<T>(image);
     material_resources_.textures_[image_index].use_srgb = use_srgb;
   }
 
-  [[nodiscard]] std::uint32_t Add(WGPUSamplerDescriptor &&sampler);
+  [[nodiscard]] std::uint32_t Add(const WGPUSamplerDescriptor &sampler);
 
-  [[nodiscard]] MaterialIndex Add(CPUMaterial &&material);
+  [[nodiscard]] MaterialIndex Add(const CPUMaterial &material);
 
   [[nodiscard]] CPUMaterialBuilder CreateMaterialBuilder();
 
@@ -66,13 +66,14 @@ private:
   [[nodiscard]] MaterialIndex default_material();
 
   struct VertexIndexBuffersKey {
+    explicit VertexIndexBuffersKey(VertexBufferLayout layout, WGPUIndexFormat format);
 
     [[nodiscard]] bool operator==(const VertexIndexBuffersKey &other) const noexcept {
       return layout == other.layout && format == other.format;
     }
 
     VertexBufferLayout layout;
-    WGPUIndexFormat format;
+    WGPUIndexFormat format = WGPUIndexFormat_Undefined;
   };
 
   struct VertexIndexBuffersKeyHasher {

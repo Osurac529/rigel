@@ -69,10 +69,10 @@ geometry::Topology ToTopology(const std::uint32_t mode) {
 }
 
 struct AccessInformation {
-  const std::byte *data_ptr;
-  std::uint32_t count;
-  ComponentType component_type;
-  std::uint32_t byte_stride;
+  const std::byte *data_ptr = nullptr;
+  std::uint32_t count = 0;
+  ComponentType component_type = ComponentType::BYTE;
+  std::uint32_t byte_stride = 0;
   std::string type;
 };
 
@@ -513,7 +513,7 @@ void ReadScenes(
 
 [[nodiscard]] std::unordered_map<std::size_t, std::vector<std::uint32_t>> ReadMeshes(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
-    const graphics::CPUAssetLibraryBuilder::Options &options,
+    const graphics::CPUAssetLibraryBuilderOptions &options,
     const nlohmann::json &json,
     const std::unordered_map<std::size_t, graphics::MaterialIndex> &material_index_map,
     const std::vector<std::vector<std::byte>> &buffers) {
@@ -588,7 +588,7 @@ void ReadScenes(
 void Import(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const std::filesystem::path &path,
-    const graphics::CPUAssetLibraryBuilder::Options &options) {
+    const graphics::CPUAssetLibraryBuilderOptions &options) {
   try {
     utilities::BinaryInputStream stream(path);
 

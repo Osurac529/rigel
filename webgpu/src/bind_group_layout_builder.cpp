@@ -21,7 +21,8 @@ BindGroupLayout BindGroupLayoutBuilder::Build(const Device &device, const std::s
   descriptor_.entryCount = entries_.size();
   descriptor_.entries = entries_.data();
 
-  return BindGroupLayout(wgpuDeviceCreateBindGroupLayout(device.handle(), &descriptor_));
+  return BindGroupLayout{wgpuDeviceCreateBindGroupLayout(
+      device.handle(), &descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

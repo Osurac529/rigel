@@ -14,11 +14,11 @@ class Adapter : public Object<WGPUAdapter, wgpuAdapterAddRef, wgpuAdapterRelease
 public:
   using Object::Object;
 
-  AdapterInfo GetInfo() const;
+  [[nodiscard]] AdapterInfo GetInfo() const;
 
-  WGPULimits GetLimits() const;
+  [[nodiscard]] WGPULimits GetLimits() const;
 
-  std::vector<WGPUFeatureName> GetFeatures() const;
+  [[nodiscard]] std::vector<WGPUFeatureName> GetFeatures() const;
 };
 
 } // namespace webgpu

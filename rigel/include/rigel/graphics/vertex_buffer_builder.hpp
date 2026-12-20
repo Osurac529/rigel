@@ -20,24 +20,24 @@ class Geometry;
 
 namespace graphics {
 
+struct VertexBufferBuilderOptions {
+  bool half_float = false;
+  bool instanced = false;
+};
+
 class VertexBufferBuilder {
 public:
-  struct Options {
-    bool half_float = false;
-    bool instanced = false;
-  };
-
   // An empty attribute_id_to_location means the attribute id and locations are the same.
-  explicit VertexBufferBuilder(const Options &options = {});
+  explicit VertexBufferBuilder(const VertexBufferBuilderOptions &options = {});
 
   explicit VertexBufferBuilder(
       const std::unordered_map<geometry::AttributeID, std::uint32_t> &attribute_id_to_location,
-      const Options &options = {});
+      const VertexBufferBuilderOptions &options = {});
 
   VertexBufferBuilder(const VertexBufferBuilder &) = delete;
   VertexBufferBuilder &operator=(const VertexBufferBuilder &) = delete;
 
-  VertexBufferBuilder(VertexBufferBuilder &&) = default;
+  VertexBufferBuilder(VertexBufferBuilder &&) noexcept = default;
   VertexBufferBuilder &operator=(VertexBufferBuilder &&) = default;
 
   ~VertexBufferBuilder() = default;
@@ -53,7 +53,7 @@ private:
   std::unordered_map<geometry::AttributeID, WGPUVertexFormat> attribute_id_to_format_;
   webgpu::VertexBufferLayout layout_;
   std::shared_ptr<std::vector<std::byte>> buffer_ = std::make_shared<std::vector<std::byte>>();
-  Options options_;
+  VertexBufferBuilderOptions options_;
   std::uint64_t stride_ = 0;
 };
 

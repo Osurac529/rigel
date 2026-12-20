@@ -23,10 +23,11 @@ std::vector<WGPUFeatureName> Adapter::GetFeatures() const {
   WGPUSupportedFeatures wgpu_features = WGPU_SUPPORTED_FEATURES_INIT;
   wgpuAdapterGetFeatures(handle(), &wgpu_features);
 
-  std::vector<WGPUFeatureName> features(wgpu_features.featureCount);
+  std::vector<WGPUFeatureName> features;
+  features.reserve(wgpu_features.featureCount);
 
   for (std::size_t i = 0; i < wgpu_features.featureCount; ++i) {
-    features[i] = wgpu_features.features[i];
+    features.push_back(wgpu_features.features[i]);
   }
 
   wgpuSupportedFeaturesFreeMembers(wgpu_features);

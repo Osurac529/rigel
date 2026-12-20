@@ -16,33 +16,54 @@ namespace rigel::argument_parser {
 
 class Argument;
 
-template <typename Derived> class ArgumentBuilder {
+template <typename Builder, typename Derived> class ArgumentBuilder {
+  friend Derived;
+  friend Builder;
+
 public:
-  Derived &SetName(const std::string &name) {
+  Builder &SetName(const std::string &name) {
     name_ = name;
 
-    return *static_cast<Derived *>(this);
+    return *static_cast<Builder *>(this);
   }
 
-  Derived &SetDescription(const std::string &description) {
+  Builder &SetName(const std::string_view &name) {
+    name_ = name;
+
+    return *static_cast<Builder *>(this);
+  }
+
+  Builder &SetDescription(const std::string &description) {
     description_ = description;
 
-    return *static_cast<Derived *>(this);
+    return *static_cast<Builder *>(this);
   }
 
-  Derived &SetRequired(const bool required) {
+  Builder &SetRequired(const bool required) {
     required_ = required;
 
-    return *static_cast<Derived *>(this);
+    return *static_cast<Builder *>(this);
   }
 
-protected:
+  [[nodiscard]] const std::string &description() const { return description_; }
+
+  [[nodiscard]] const std::string &name() const { return name_; }
+
+  [[nodiscard]] bool required() const { return required_; }
+
+private:
+  ArgumentBuilder() = default;
+
   std::string description_;
   std::string name_;
   bool required_ = false;
 };
 
-template <typename Derived> class ArgumentBuilderWithQuantity : public ArgumentBuilder<Derived> {
+template <typename Derived>
+class ArgumentBuilderWithQuantity
+    : public ArgumentBuilder<Derived, ArgumentBuilderWithQuantity<Derived>> {
+  friend Derived;
+
 public:
   Derived &SetQuantity(const std::size_t quantity) {
     quantity_ = quantity;
@@ -50,11 +71,15 @@ public:
     return *static_cast<Derived *>(this);
   }
 
-protected:
+  [[nodiscard]] std::size_t quantity() const { return quantity_; }
+
+private:
+  ArgumentBuilderWithQuantity() = default;
+
   std::size_t quantity_ = 1;
 };
 
-class ChoiceArgumentBuilder : public ArgumentBuilder<ChoiceArgumentBuilder> {
+class ChoiceArgumentBuilder : public ArgumentBuilder<ChoiceArgumentBuilder, ChoiceArgumentBuilder> {
 public:
   ChoiceArgumentBuilder &SetChoices(const std::unordered_set<std::string> &choices) {
     choices_ = choices;
@@ -70,7 +95,7 @@ public:
 
   [[nodiscard]] std::unique_ptr<Argument> Build() {
     return std::make_unique<ChoiceArgument>(
-        name_, description_, required_, default_value_, choices_);
+        name(), description(), required(), default_value_, choices_);
   }
 
 private:
@@ -107,7 +132,7 @@ public:
 
   [[nodiscard]] std::unique_ptr<Argument> Build() {
     return std::make_unique<PrimitiveArgument<T>>(
-        this->name_, this->description_, this->required_, this->quantity_, min_, max_,
+        this->name(), this->description(), this->required(), this->quantity(), min_, max_,
         default_value_);
   }
 
@@ -122,7 +147,9 @@ using UIint32ArgumentBuilder = PrimitiveArgumentBuilder<std::uint32_t>;
 
 class PathArgumentBuilder : public ArgumentBuilderWithQuantity<PathArgumentBuilder> {
 public:
-  PathArgumentBuilder &SetDefault(const std::filesystem::path default_value) {
+  PathArgumentBuilder() = default;
+
+  PathArgumentBuilder &SetDefault(const std::filesystem::path &default_value) {
     default_value_ = std::make_optional<std::vector<std::filesystem::path>>(1, default_value);
 
     return *this;
@@ -136,7 +163,7 @@ public:
 
   [[nodiscard]] std::unique_ptr<Argument> Build() {
     return std::make_unique<PathArgument>(
-        name_, description_, required_, quantity_, default_value_);
+        name(), description(), required(), quantity(), default_value_);
   }
 
 private:

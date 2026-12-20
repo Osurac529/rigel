@@ -65,7 +65,8 @@ RenderPipeline RenderPipelineBuilder::Build(const Device &device) {
     descriptor_.depthStencil = &depth_stencil_state_;
   }
 
-  return RenderPipeline(wgpuDeviceCreateRenderPipeline(device.handle(), &descriptor_));
+  return RenderPipeline{wgpuDeviceCreateRenderPipeline(
+      device.handle(), &descriptor_)}; // NOLINT(modernize-return-braced-init-list)
 }
 
 } // namespace webgpu

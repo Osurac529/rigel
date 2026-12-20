@@ -6,75 +6,80 @@
 #include "rigel/exception.hpp"
 #include "rigel/graphics/texture2d.hpp"
 #include "rigel/graphics/texture2d_builder.hpp"
+#include "rigel/utilities/safe_numeric_cast.hpp"
 
 namespace rigel::graphics {
 
 namespace {
 
-std::uint16_t next_asseter_library_id = 0;
-
 [[nodiscard]] std::uint16_t NextAttributeLibraryId() {
-  if (std::numeric_limits<decltype(next_asseter_library_id)>::max() == next_asseter_library_id) {
+  static std::uint16_t next_asset_library_id = 0;
+
+  if (std::numeric_limits<decltype(next_asset_library_id)>::max() == next_asset_library_id) {
     throw Exception("Out of asset library ids.");
   }
 
-  return next_asseter_library_id++;
+  return next_asset_library_id++;
 }
 
 class TextureViewBuilder {
 public:
   explicit TextureViewBuilder(const bool use_srgb, const webgpu::Device &device)
-      : use_srgb_(use_srgb), device_(device) {}
+      : use_srgb_(use_srgb), device_(&device) {}
 
   template <typename T> void operator()(const T &image) {
     texture_view_ = Texture2DBuilder()
                         .SetUseSRGB(use_srgb_)
                         .SetUsage(WGPUTextureUsage_TextureBinding)
-                        .Build(device_, image)
+                        .Build(*device_, image)
                         .View();
   }
 
-  template <> void operator()(const std::monostate &) {}
+  template <> void operator()([[maybe_unused]] const std::monostate &image) {}
 
-  const webgpu::TextureView &texture_view() const { return texture_view_; }
+  [[nodiscard]] const webgpu::TextureView &texture_view() const { return texture_view_; }
 
 private:
   bool use_srgb_;
-  const webgpu::Device &device_;
+  const webgpu::Device *device_;
   webgpu::TextureView texture_view_;
 };
 
-enum class ImageDataType { UINT8, FLOAT };
+enum class ImageDataType : std::uint8_t { UINT8, FLOAT };
 
-void WriteImageDataType(std::uint8_t, marshall::BinaryOutputArchive &archive) {
+void WriteImageDataType(
+    [[maybe_unused]] const std::uint8_t ignored,
+    marshall::BinaryOutputArchive &archive) {
   archive(ImageDataType::UINT8);
 }
 
-void WriteImageDataType(float, marshall::BinaryOutputArchive &archive) {
+void WriteImageDataType(
+    [[maybe_unused]] const float ignored,
+    marshall::BinaryOutputArchive &archive) {
   archive(ImageDataType::FLOAT);
 }
 
 class TextureSaver {
 public:
-  explicit TextureSaver(marshall::BinaryOutputArchive &archive) : archive_(archive) {}
+  explicit TextureSaver(marshall::BinaryOutputArchive &archive) : archive_(&archive) {}
 
   template <typename T> void operator()(const T &image) const {
-    WriteImageDataType(typename T::Type(), archive_);
-    archive_(image.width());
-    archive_(image.height());
-    archive_(image.channels());
-    archive_(reinterpret_cast<const std::byte *>(image.data()), image.BytesSize());
+    WriteImageDataType(typename T::Type(), *archive_);
+    (*archive_)(image.width());
+    (*archive_)(image.height());
+    (*archive_)(image.channels());
+    (*archive_)(reinterpret_cast<const std::byte *>(image.data()), image.BytesSize());
   }
 
-  template <> void operator()(const std::monostate &) const {}
+  template <> void operator()([[maybe_unused]] const std::monostate &image) const {}
 
 private:
-  marshall::BinaryOutputArchive &archive_;
+  marshall::BinaryOutputArchive *archive_;
 };
 
 } // namespace
 
-void CPUAssetLibrary::Append(CPUAssetLibrary &&asset_library) {
+void CPUAssetLibrary::Append(CPUAssetLibrary &asset_library) {
   const auto samplers_offset = static_cast<std::uint32_t>(samplers.size());
   samplers.reserve(samplers.size() + asset_library.samplers.size());
   samplers.insert(samplers.end(), asset_library.samplers.begin(), asset_library.samplers.end());
@@ -90,17 +95,17 @@ void CPUAssetLibrary::Append(CPUAssetLibrary &&asset_library) {
   materials.reserve(materials.size() + asset_library.materials.size());
   for (CPUMaterial &material : asset_library.materials) {
     material.Offset(textures_offset, samplers_offset);
-    materials.push_back(std::move(material));
+    materials.push_back(material);
   }
 
   std::vector<std::uint16_t> buffer_index_remap(asset_library.vertex_index_buffers.size());
-  std::vector<std::uint32_t> base_vertex_offset(asset_library.vertex_index_buffers.size(), 0);
+  std::vector<std::int32_t> base_vertex_offset(asset_library.vertex_index_buffers.size(), 0);
   std::vector<std::uint32_t> first_index_offset(asset_library.vertex_index_buffers.size(), 0);
 
   for (std::size_t i = 0; i < asset_library.vertex_index_buffers.size(); ++i) {
     CPUVertexIndexBuffers &vertex_index_buffer = asset_library.vertex_index_buffers[i];
 
-    const auto iter = std::find_if(
+    const auto iter = std::ranges::find_if(
         vertex_index_buffers.begin(), vertex_index_buffers.end(),
         [&vertex_index_buffer](CPUVertexIndexBuffers &other) {
           return vertex_index_buffer.vertex_buffer.layout == other.vertex_buffer.layout &&
@@ -133,7 +138,7 @@ void CPUAssetLibrary::Append(CPUAssetLibrary &&asset_library) {
 
     asset.material += materials_offset;
 
-    assets.push_back(std::move(asset));
+    assets.push_back(asset);
   }
 }
 
@@ -180,7 +185,7 @@ void CPUAssetLibrary::Load(const std::filesystem::path &path) {
 void CPUAssetLibrary::Save(const std::filesystem::path &path) const {
   marshall::BinaryOutputArchive archive(path);
 
-  (*const_cast<CPUAssetLibrary *>(this))(archive);
+  (*const_cast<CPUAssetLibrary *>(this))(archive); // NOLINT(cppcoreguidelines-pro-type-const-cast)
 }
 
 void CPUTexture::operator()(marshall::BinaryOutputArchive &archive) {
@@ -189,16 +194,16 @@ void CPUTexture::operator()(marshall::BinaryOutputArchive &archive) {
 }
 
 void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
-  ImageDataType image_data_type;
+  ImageDataType image_data_type = ImageDataType::FLOAT;
   archive(image_data_type);
 
-  std::uint32_t width;
+  std::uint32_t width = 0;
   archive(width);
 
-  std::uint32_t height;
+  std::uint32_t height = 0;
   archive(height);
 
-  std::uint32_t channels;
+  std::uint32_t channels = 0;
   archive(channels);
 
   switch (image_data_type) {
@@ -206,26 +211,34 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
     switch (channels) {
     case 1: {
       image::Image2DR8 archive_image(width, height);
-      archive(archive_image.data(), archive_image.BytesSize());
+      archive(
+          archive_image.data(),
+          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
     case 2: {
       image::Image2DRG8 archive_image(width, height);
-      archive(archive_image.data(), archive_image.BytesSize());
+      archive(
+          archive_image.data(),
+          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
     case 3: {
       image::Image2DRGB8 archive_image(width, height);
-      archive(archive_image.data(), archive_image.BytesSize());
+      archive(
+          archive_image.data(),
+          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
 
     case 4: {
       image::Image2DRGBA8 archive_image(width, height);
-      archive(archive_image.data(), archive_image.BytesSize());
+      archive(
+          archive_image.data(),
+          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
@@ -239,7 +252,9 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
     switch (channels) {
     case 1: {
       image::Image2DR32F archive_image(width, height);
-      archive(archive_image.data(), archive_image.BytesSize());
+      archive(
+          archive_image.data(),
+          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }

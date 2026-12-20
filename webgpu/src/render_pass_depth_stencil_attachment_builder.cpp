@@ -9,9 +9,9 @@ RenderPassDepthStencilAttachmentBuilder::RenderPassDepthStencilAttachmentBuilder
 }
 
 RenderPassDepthStencilAttachment::RenderPassDepthStencilAttachment(
-    const TextureView &view,
+    TextureView view,
     const WGPURenderPassDepthStencilAttachment &attachment)
-    : view_(view), attachment_(attachment) {}
+    : view_(std::move(view)), attachment_(attachment) {}
 
 const WGPURenderPassDepthStencilAttachment &RenderPassDepthStencilAttachment::Get() {
   attachment_.view = view_.handle();

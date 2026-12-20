@@ -15,6 +15,8 @@ struct Header {
 
 struct ImageImporter {
   struct Options {
+    Options();
+
     // if the format supports binary use it
     bool binary = true;
   };

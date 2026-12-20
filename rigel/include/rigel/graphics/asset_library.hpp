@@ -25,7 +25,7 @@ struct VertexIndexBuffers {
 };
 
 struct AssetLibrary {
-  std::uint16_t id;
+  std::uint16_t id = 0;
   std::vector<webgpu::Sampler> samplers;
   std::vector<webgpu::TextureView> textures;
   std::vector<webgpu::BindGroup> materials;
@@ -62,8 +62,8 @@ struct CPUAssetLibrary {
   std::vector<CPUVertexIndexBuffers> vertex_index_buffers;
   std::vector<Asset> assets;
   std::vector<std::shared_ptr<scene_graph::Group>> scenes;
-  
-  void Append(CPUAssetLibrary &&asset_library);
+
+  void Append(CPUAssetLibrary &asset_library);
 
   [[nodiscard]] AssetLibrary Build(const webgpu::Device &device) const;
 

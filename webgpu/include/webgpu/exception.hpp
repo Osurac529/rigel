@@ -9,7 +9,7 @@ class Exception : public std::exception {
 public:
   explicit Exception(std::string message);
 
-  const char *what() const override;
+  [[nodiscard]] const char *what() const override;
 
 private:
   std::string message_;

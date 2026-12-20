@@ -40,6 +40,7 @@
     <ClInclude Include="include\rigel\graphics\asset.hpp" />
     <ClInclude Include="include\rigel\graphics\asset_library.hpp" />
     <ClInclude Include="include\rigel\graphics\blit_render_pass.hpp" />
+    <ClInclude Include="include\rigel\graphics\camera.hpp" />
     <ClInclude Include="include\rigel\graphics\color_render_target.hpp" />
     <ClInclude Include="include\rigel\graphics\deferred_renderer.hpp" />
     <ClInclude Include="include\rigel\graphics\depth_stencil_render_target.hpp" />
@@ -95,6 +96,7 @@
     <ClInclude Include="include\rigel\utilities\binary_input_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\binary_output_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\byte_suffix.hpp" />
+    <ClInclude Include="include\rigel\utilities\safe_numeric_cast.hpp" />
     <ClInclude Include="include\rigel\utilities\string.hpp" />
     <ClInclude Include="include\rigel\window.hpp" />
     <ClInclude Include="src\graphics\build_buffer.hpp" />
@@ -110,6 +112,7 @@
     <ClCompile Include="src\argument_parser\argument.cpp" />
     <ClCompile Include="src\argument_parser\argument_parser.cpp" />
     <ClCompile Include="src\graphics\asset_library.cpp" />
+    <ClCompile Include="src\graphics\camera.cpp" />
     <ClCompile Include="src\graphics\material_builder.cpp" />
     <ClCompile Include="src\graphics\material_resources.cpp" />
     <ClCompile Include="src\input\keyboard.cpp" />
@@ -156,9 +159,6 @@
     <ClCompile Include="src\graphics\render_targets.cpp" />
     <ClCompile Include="src\import_export\glb_importer.cpp" />
     <ClCompile Include="src\scene_graph\group.cpp" />
-    <ClCompile Include="src\scene_graph\importer.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="src\scene_graph\leaf.cpp" />
     <ClCompile Include="src\scene_graph\renderable.cpp" />
     <ClCompile Include="src\scene_graph\transform.cpp" />
@@ -182,6 +182,7 @@
     <None Include="doc\engine.md" />
     <None Include="doc\lights.md" />
     <None Include="doc\scene_graph.md" />
+    <None Include="ext\.clang-tidy" />
     <None Include="README.md" />
     <None Include="script\generate_bindings.py" />
     <None Include="script\generate_rigel_header.sh" />
@@ -231,6 +232,16 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClangTidyChecks />
+    <MaxNumberOfProcesses>0</MaxNumberOfProcesses>
+    <EnableClangTidyCodeAnalysis>true</EnableClangTidyCodeAnalysis>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClangTidyChecks />
+    <MaxNumberOfProcesses>0</MaxNumberOfProcesses>
+    <EnableClangTidyCodeAnalysis>true</EnableClangTidyCodeAnalysis>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <WarningLevel>Level4</WarningLevel>
@@ -286,4 +297,10 @@
       <ClInclude Include="include\rigel\generated\**\*.hpp" />
     </ItemGroup>
   </Target>
+  <ItemGroup>
+    <ClCompile Update="ext\**\*.c;ext\**\*.cpp">
+      <RunCodeAnalysis>false</RunCodeAnalysis>
+      <EnableClangTidyCodeAnalysis>false</EnableClangTidyCodeAnalysis>
+    </ClCompile>
+  </ItemGroup>
 </Project>

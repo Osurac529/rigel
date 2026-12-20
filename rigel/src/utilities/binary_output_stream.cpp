@@ -1,6 +1,7 @@
 #include "rigel/utilities/binary_output_stream.hpp"
 
 #include "rigel/exception.hpp"
+#include "rigel/utilities/safe_numeric_cast.hpp"
 
 namespace rigel::utilities {
 
@@ -91,12 +92,13 @@ BinaryOutputStream &BinaryOutputStream::Write(const std::string &value) {
 BinaryOutputStream &BinaryOutputStream::Write(const std::vector<std::byte> &value) {
   Write(value.size());
 
-  stream_.write(reinterpret_cast<const char *>(value.data()), value.size());
+  stream_.write(
+      reinterpret_cast<const char *>(value.data()), SafeNumericCast<std::streamsize>(value.size()));
 
   return *this;
 }
 
-BinaryOutputStream &BinaryOutputStream::Write(const void *data, const std::size_t size) {
+BinaryOutputStream &BinaryOutputStream::Write(const void *data, const std::streamsize size) {
   stream_.write(reinterpret_cast<const char *>(data), size);
 
   return *this;

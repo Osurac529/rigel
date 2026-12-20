@@ -15,17 +15,17 @@ template <typename T> class vec4;
 // column vector
 template <typename T> class vec3 {
 public:
-  vec3() : vec3(0, 0, 0) {}
+  vec3() noexcept : vec3(0, 0, 0) {}
 
-  explicit vec3(const T x, const T y, const T z) : x_(x), y_(y), z_(z) {}
+  explicit vec3(const T x, const T y, const T z) noexcept : x_(x), y_(y), z_(z) {}
 
-  explicit vec3(const vec2<T> &xy, const T z) : vec3(xy.x(), xy.y(), z) {}
+  explicit vec3(const vec2<T> &xy, const T z) noexcept : vec3(xy.x(), xy.y(), z) {}
 
-  explicit vec3(const T x, const vec2<T> &yz) : vec3(x, yz.x(), yz.y()) {}
+  explicit vec3(const T x, const vec2<T> &yz) noexcept : vec3(x, yz.x(), yz.y()) {}
 
-  explicit vec3(const vec4<T> &xyz) : vec3(xyz.x(), xyz.y(), xyz.z()) {}
+  explicit vec3(const vec4<T> &xyz) noexcept : vec3(xyz.x(), xyz.y(), xyz.z()) {}
 
-  explicit vec3(const std::vector<T> &data) : vec3(data[0], data[1], data[2]) {}
+  explicit vec3(const std::vector<T> &data) noexcept : vec3(data[0], data[1], data[2]) {}
 
   [[nodiscard]] const T &operator[](const std::size_t index) const { return (&x_)[index]; }
 

@@ -1,12 +1,13 @@
 #pragma once
 
+#include <cstdint>
 #include <vector>
 
 #include "rigel/window.hpp"
 
 namespace rigel::input {
 
-enum class Key {
+enum class Key : std::uint8_t {
   K_A,
   K_B,
   K_C,
@@ -78,7 +79,7 @@ public:
 
   void HandleEvent(const Event &event);
 
-  [[nodiscard]] bool IsDown(const Key key) const;
+  [[nodiscard]] bool IsDown(Key key) const;
 
 private:
   std::vector<bool> keyboard_;

@@ -3,9 +3,9 @@
 namespace webgpu {
 
 SurfaceConfigurator::SurfaceConfigurator(
-    const Surface &surface,
+    Surface surface,
     const WGPUSurfaceConfiguration &configuration)
-    : surface_(surface) {
+    : surface_(std::move(surface)) {
   Configure(configuration);
 }
 

@@ -13,33 +13,33 @@ class BinaryOutputStream {
 public:
   explicit BinaryOutputStream(const std::filesystem::path &path);
 
-  BinaryOutputStream &Write(const std::byte value);
+  BinaryOutputStream &Write(std::byte value);
 
-  BinaryOutputStream &Write(const bool value);
+  BinaryOutputStream &Write(bool value);
 
-  BinaryOutputStream &Write(const std::int8_t value);
+  BinaryOutputStream &Write(std::int8_t value);
 
-  BinaryOutputStream &Write(const std::uint8_t value);
+  BinaryOutputStream &Write(std::uint8_t value);
 
-  BinaryOutputStream &Write(const std::int16_t value);
+  BinaryOutputStream &Write(std::int16_t value);
 
-  BinaryOutputStream &Write(const std::uint16_t value);
+  BinaryOutputStream &Write(std::uint16_t value);
 
-  BinaryOutputStream &Write(const std::int32_t value);
+  BinaryOutputStream &Write(std::int32_t value);
 
-  BinaryOutputStream &Write(const std::uint32_t value);
+  BinaryOutputStream &Write(std::uint32_t value);
 
-  BinaryOutputStream &Write(const std::int64_t value);
+  BinaryOutputStream &Write(std::int64_t value);
 
-  BinaryOutputStream &Write(const std::uint64_t value);
+  BinaryOutputStream &Write(std::uint64_t value);
 
-  BinaryOutputStream &Write(const float value);
+  BinaryOutputStream &Write(float value);
 
   BinaryOutputStream &Write(const std::string &value);
 
   BinaryOutputStream &Write(const std::vector<std::byte> &value);
 
-  BinaryOutputStream &Write(const void *data, std::size_t size);
+  BinaryOutputStream &Write(const void *data, std::streamsize size);
 
   template <typename T>
     requires std::is_enum_v<T>

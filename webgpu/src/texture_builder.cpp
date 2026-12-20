@@ -51,7 +51,7 @@ Texture TextureBuilder::Build(const Device &device) {
   descriptor_.viewFormatCount = view_formats_.size();
   descriptor_.viewFormats = view_formats_.data();
 
-  return Texture(wgpuDeviceCreateTexture(device.handle(), &descriptor_));
+  return Texture{wgpuDeviceCreateTexture(device.handle(), &descriptor_)};
 }
 
 } // namespace webgpu

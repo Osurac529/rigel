@@ -164,7 +164,7 @@ geometry::Geometry Import(const std::filesystem::path &path, const Options &opti
 void Import(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const std::filesystem::path &path,
-    const graphics::CPUAssetLibraryBuilder::Options &options) {
+    const graphics::CPUAssetLibraryBuilderOptions &options) {
   geometry::Geometry geometry = Import(path, {.center = options.center});
 
   if (graphics::EMPTY_MATERIAL_INDEX == options.forced_material_index) {

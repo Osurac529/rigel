@@ -15,8 +15,8 @@ public:
   FragmentState() = default;
 
   explicit FragmentState(
-      const ShaderModule &shader_module,
-      const std::string &entry_point,
+      ShaderModule shader_module,
+      std::string entry_point,
       const std::vector<ColorTargetState> &targets,
       const WGPUFragmentState &state);
 
@@ -36,7 +36,7 @@ public:
 
   FragmentStateBuilder &SetShader(const ShaderModule &shader, std::string entry_point);
 
-  FragmentState Build() const;
+  [[nodiscard]] FragmentState Build() const;
 
 private:
   ShaderModule shader_module_;

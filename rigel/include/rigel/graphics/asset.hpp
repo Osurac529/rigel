@@ -11,11 +11,11 @@ using VertexIndexBufferIndex = std::uint16_t;
 inline const auto EMPTY_MATERIAL_INDEX = std::numeric_limits<MaterialIndex>::max();
 
 struct Asset {
-  MaterialIndex material;
-  VertexIndexBufferIndex vertex_index_buffer;
-  std::int32_t base_vertex;
-  std::uint32_t first_index;
-  std::uint32_t index_count;
+  MaterialIndex material = EMPTY_MATERIAL_INDEX;
+  VertexIndexBufferIndex vertex_index_buffer = 0;
+  std::int32_t base_vertex = 0;
+  std::uint32_t first_index = 0;
+  std::uint32_t index_count = 0;
   bounding_volume::Sphere sphere;
 
   template <typename Archive> void operator()(Archive &archive) {

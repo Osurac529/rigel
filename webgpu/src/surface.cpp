@@ -45,7 +45,8 @@ WGPUTextureFormat Surface::GetPreferredFormat(const Adapter &adapter) const {
 }
 
 SurfaceTexture Surface::GetCurrentTexture() const {
-  WGPUSurfaceTexture surface_texture = WGPU_SURFACE_TEXTURE_INIT;
+  WGPUSurfaceTexture surface_texture =
+      WGPU_SURFACE_TEXTURE_INIT; // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
   wgpuSurfaceGetCurrentTexture(handle(), &surface_texture);
 
   return SurfaceTexture(surface_texture);

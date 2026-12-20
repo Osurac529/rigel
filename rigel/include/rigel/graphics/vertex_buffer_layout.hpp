@@ -46,7 +46,7 @@ private:
 namespace std {
 
 template <> struct hash<rigel::graphics::VertexBufferLayout> {
-  [[nodiscard]] inline std::size_t
+  [[nodiscard]] std::size_t
   operator()(const rigel::graphics::VertexBufferLayout &layout) const noexcept {
     return layout.hash();
   }

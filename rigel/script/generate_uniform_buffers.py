@@ -177,6 +177,7 @@ def generate_uniform_buffer(
         header_stream.write(
             f"  {uniform.name}& operator=({uniform.name}&&) = default;\n"
         )
+        header_stream.write(f"  ~{uniform.name}() = default;\n")
 
         source_stream.write(f'#include "{header_path.name}"\n')
         source_stream.write("\nnamespace rigel::generated {\n")
@@ -226,7 +227,7 @@ def generate_uniform_buffer(
                 source_stream.write("}\n")
 
         header_stream.write(
-            "\n  const webgpu::Buffer &buffer() const { return buffer_; }\n"
+            "\n  [[nodiscard]] const webgpu::Buffer &buffer() const { return buffer_; }\n"
         )
         header_stream.write("private:\n")
         header_stream.write("  webgpu::Buffer buffer_;\n")

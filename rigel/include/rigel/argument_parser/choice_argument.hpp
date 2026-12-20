@@ -13,9 +13,9 @@ public:
       const std::optional<std::string> &default_value,
       const std::unordered_set<std::string> &choices);
 
-  ArgumentValue Parse(ArgumentIterator &argument_iterator) const override;
+  [[nodiscard]] ArgumentValue Parse(ArgumentIterator &argument_iterator) const override;
 
-  ArgumentValue default_value() const override;
+  [[nodiscard]] ArgumentValue default_value() const override;
 
 private:
   std::optional<std::string> default_value_;

@@ -21,36 +21,30 @@ template <typename T> class quaternion;
 // column major matrix
 template <typename T> class mat3x3 {
 public:
-  mat3x3() { Identity(); }
+  mat3x3() noexcept { Identity(); }
 
-  explicit mat3x3(const std::array<T, 9> &matrix) : matrix_(matrix) {}
+  explicit mat3x3(const std::array<T, 9> &matrix) noexcept : matrix_(matrix) {}
 
-  explicit mat3x3(const vec3<T> &column0, const vec3<T> &column1, const vec3<T> &column2) {
-    std::memcpy(&matrix_[0], column0.data(), column0.size() * sizeof(T));
-    std::memcpy(&matrix_[3], column1.data(), column1.size() * sizeof(T));
-    std::memcpy(&matrix_[6], column2.data(), column2.size() * sizeof(T));
+  explicit mat3x3(const vec3<T> &column0, const vec3<T> &column1, const vec3<T> &column2) noexcept {
+    std::memcpy(matrix_.data(), column0.data(), column0.BytesSize());
+    std::memcpy(matrix_.data() + 3, column1.data(), column1.BytesSize());
+    std::memcpy(matrix_.data() + 6, column2.data(), column2.BytesSize());
   }
 
   // clang-format off
   explicit mat3x3(const T m00, const T m01, const T m02,   // column 0
-            const T m10, const T m11, const T m12,   // column 1
-            const T m20, const T m21, const T m22) { // column 2
-      matrix_[0] = m00;
-      matrix_[1] = m01;
-      matrix_[2] = m02;
-      matrix_[3] = m10;
-      matrix_[4] = m11;
-      matrix_[5] = m12;
-      matrix_[6] = m20;
-      matrix_[7] = m21;
-      matrix_[8] = m22;
-  }
-  // clang-format on
+                  const T m10, const T m11, const T m12,   // column 1
+                  const T m20, const T m21, const T m22) noexcept : // column 2
+          matrix_{m00, m01, m02, 
+                  m10, m11, m12,
+                  m20, m21, m22}
+    {}
+  // clang-format on    
 
-  explicit mat3x3(const mat4x4<T> &matrix)
+  explicit mat3x3(const mat4x4<T> &matrix) noexcept
       : mat3x3(vec3(matrix.column(0)), vec3(matrix.column(1)), vec3(matrix.column(2))) {}
 
-  explicit mat3x3(const quaternion<T> &quaternion) {
+  explicit mat3x3(const quaternion<T> &quaternion) noexcept{
     const T x_sq = quaternion.x() * quaternion.x();
     const T y_sq = quaternion.y() * quaternion.y();
     const T z_sq = quaternion.z() * quaternion.z();
@@ -68,31 +62,31 @@ public:
     matrix_[8] = 1 - 2 * (x_sq + y_sq);
   }
 
-  explicit mat3x3(const MakeXRotationT, const T angle_radians) {
-    // clang-format off
-    matrix_ = {1, 0,                        0,                        // column 0
-               0, std::cos(angle_radians),  std::sin(angle_radians),  // column 1
-               0, -std::sin(angle_radians), std::cos(angle_radians)}; // column 2
-    // clang-format on
-  }
+  explicit mat3x3([[maybe_unused]] const MakeXRotationT ignored, const T angle_radians) noexcept
+      : // clang-format off
+    matrix_{1, 0,                        0,                       // column 0
+            0, std::cos(angle_radians),  std::sin(angle_radians), // column 1
+            0, -std::sin(angle_radians), std::cos(angle_radians)} // column 2
+  // clang-format on
+  {}
 
-  explicit mat3x3(const MakeYRotationT, const T angle_radians) {
-    // clang-format off
-    matrix_ = {std::cos(angle_radians), 0, -std::sin(angle_radians), // column 0
-               0,                       1, 0,                        // column 1
-               std::sin(angle_radians), 0, std::cos(angle_radians)}; // column 2
-    // clang-format on
-  }
+  explicit mat3x3([[maybe_unused]] const MakeYRotationT ignored, const T angle_radians) noexcept
+      : // clang-format off
+    matrix_{std::cos(angle_radians), 0, -std::sin(angle_radians), // column 0
+            0,                       1, 0,                        // column 1
+            std::sin(angle_radians), 0, std::cos(angle_radians)}  // column 2
+  // clang-format on
+  {}
 
-  explicit mat3x3(const MakeZRotationT, const T angle_radians) {
-    // clang-format off
-    matrix_ = {std::cos(angle_radians),  std::sin(angle_radians), 0,  // column 0
-               -std::sin(angle_radians), std::cos(angle_radians), 0,  // column 1
-               0,                        0,                       1}; // column 2
-    // clang-format on
-  }
+  explicit mat3x3([[maybe_unused]] const MakeZRotationT ignored, const T angle_radians) noexcept
+      : // clang-format off
+    matrix_{std::cos(angle_radians),  std::sin(angle_radians), 0, // column 0
+            -std::sin(angle_radians), std::cos(angle_radians), 0, // column 1
+            0,                        0,                       1} // column 2
+  // clang-format on
+  {}
 
-  explicit mat3x3(const vec3<T> &scale) {
+  explicit mat3x3(const vec3<T> &scale) noexcept {
     matrix_.fill(0);
     matrix_[0] = scale.x();
     matrix_[4] = scale.y();
@@ -103,7 +97,7 @@ public:
 
   [[nodiscard]] T *data() { return matrix_.data(); }
 
-  [[nodiscard]] const std::size_t size() const { return matrix_.size(); }
+  [[nodiscard]] std::size_t size() const { return matrix_.size(); }
 
   [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
 
@@ -142,12 +136,12 @@ public:
 
   [[nodiscard]] vec3<T> column(const std::size_t column_index) const {
     return vec3<T>(
-        matrix_[3ULL * column_index], matrix_[3ULL * column_index + 1],
-        matrix_[3ULL * column_index + 2]);
+        matrix_.at(3ULL * column_index), matrix_.at(3ULL * column_index + 1),
+        matrix_.at(3ULL * column_index + 2));
   }
 
   void SetColumn(const std::size_t column_index, const vec3<T> &column) {
-    std::memcpy(matrix_.data() + column_index * 3ULL, column.data(), sizeof(column));
+    std::memcpy(matrix_.data() + column_index * 3ULL, column.data(), column.BytesSize());
   }
 
   mat3x3 &Identity() {
@@ -251,16 +245,16 @@ public:
 
   friend mat3x3 operator*(const T scale, const mat3x3 &rhs) {
     return mat3x3(
-        matrix_[0] * scale, matrix_[1] * scale, matrix_[2] * scale, matrix_[3] * scale,
-        matrix_[4] * scale, matrix_[5] * scale, matrix_[6] * scale, matrix_[7] * scale,
-        matrix_[8] * scale);
+        rhs.matrix_[0] * scale, rhs.matrix_[1] * scale, rhs.matrix_[2] * scale,
+        rhs.matrix_[3] * scale, rhs.matrix_[4] * scale, rhs.matrix_[5] * scale,
+        rhs.matrix_[6] * scale, rhs.matrix_[7] * scale, rhs.matrix_[8] * scale);
   }
 
-  friend mat3x3 operator*(const mat3x3 &rhs, const T scale) {
+  friend mat3x3 operator*(const mat3x3 &lhs, const T scale) {
     return mat3x3(
-        matrix_[0] * scale, matrix_[1] * scale, matrix_[2] * scale, matrix_[3] * scale,
-        matrix_[4] * scale, matrix_[5] * scale, matrix_[6] * scale, matrix_[7] * scale,
-        matrix_[8] * scale);
+        lhs.matrix_[0] * scale, lhs.matrix_[1] * scale, lhs.matrix_[2] * scale,
+        lhs.matrix_[3] * scale, lhs.matrix_[4] * scale, lhs.matrix_[5] * scale,
+        lhs.matrix_[6] * scale, lhs.matrix_[7] * scale, lhs.matrix_[8] * scale);
   }
 
   friend mat3x3 operator*(const mat3x3 &lhs, const mat3x3 &rhs) {
@@ -284,20 +278,15 @@ public:
     return *this;
   }
 
-  friend vec3<T> operator*(const mat3x3 &matrix, const vec3<T> &vector) {
+  friend vec3<T> operator*(const mat3x3 &lhs, const vec3<T> &vector) {
     return vec3<T>{
-        matrix.matrix_[0] * vector.x() + matrix.matrix_[3] * vector.y() +
-            matrix.matrix_[6] * vector.z(),
-
-        matrix.matrix_[1] * vector.x() + matrix.matrix_[4] * vector.y() +
-            matrix.matrix_[7] * vector.z(),
-
-        matrix.matrix_[2] * vector.x() + matrix.matrix_[5] * vector.y() +
-            matrix.matrix_[8] * vector.z()};
+        lhs.matrix_[0] * vector.x() + lhs.matrix_[3] * vector.y() + lhs.matrix_[6] * vector.z(),
+        lhs.matrix_[1] * vector.x() + lhs.matrix_[4] * vector.y() + lhs.matrix_[7] * vector.z(),
+        lhs.matrix_[2] * vector.x() + lhs.matrix_[5] * vector.y() + lhs.matrix_[8] * vector.z()};
   }
 
   friend std::ostream &operator<<(std::ostream &stream, const mat3x3 &rhs) {
-    std::size_t width = 0;
+    std::streamsize width = 0;
     constexpr std::streamsize precision = 4;
 
     for (const auto value : rhs.matrix_) {

@@ -20,9 +20,9 @@ public:
       std::uint64_t size,
       WGPUBool mapped_at_creation = WGPU_FALSE);
 
-  uint64_t GetSize() const;
+  [[nodiscard]] uint64_t GetSize() const;
 
-  WGPUBufferUsage GetUsage() const;
+  [[nodiscard]] WGPUBufferUsage GetUsage() const;
 };
 
 } // namespace webgpu

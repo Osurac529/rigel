@@ -13,13 +13,13 @@ public:
   RenderPassColorAttachment() = default;
 
   explicit RenderPassColorAttachment(
-      const TextureView &view,
-      const TextureView &resolve_target,
+      TextureView view,
+      TextureView resolve_target,
       const WGPURenderPassColorAttachment &attachment);
 
   explicit RenderPassColorAttachment(
       const WGPUTextureView &view,
-      const TextureView &resolve_target,
+      TextureView resolve_target,
       const WGPURenderPassColorAttachment &attachment);
 
   const WGPURenderPassColorAttachment &Get();

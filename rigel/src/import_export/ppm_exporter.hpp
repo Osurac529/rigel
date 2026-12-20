@@ -1,12 +1,13 @@
 #pragma once
 
+#include <cstdint>
 #include <filesystem>
 
 #include "rigel/image/image2d.hpp"
 
 namespace rigel::ppm {
 
-enum class Format { ASCII, BINARY };
+enum class Format : std::uint8_t { ASCII, BINARY };
 
 void Export(
     const std::filesystem::path &path,

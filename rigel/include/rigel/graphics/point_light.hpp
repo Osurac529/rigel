@@ -59,7 +59,7 @@ public:
 
   void Validate() const;
 
-public:
+private:
   void UpdateRadius();
 
   [[nodiscard]] float ComputeDiscriminant() const;
@@ -72,7 +72,7 @@ public:
   alignas(4) float constant_attenuation_;
   alignas(4) float linear_attenuation_;
   alignas(4) float exponential_attenuation_;
-  std::array<std::byte, 8> padding_;
+  std::array<std::byte, 8> padding_ = {};
 };
 
 } // namespace rigel::graphics

@@ -15,23 +15,24 @@ template <typename T> class vec3;
 // column vector
 template <typename T> class vec4 {
 public:
-  vec4() : vec4(0, 0, 0, 0) {}
+  vec4() noexcept : vec4(0, 0, 0, 0) {}
 
-  explicit vec4(const T x, const T y, const T z, const T w) : x_(x), y_(y), z_(z), w_(w) {}
+  explicit vec4(const T x, const T y, const T z, const T w) noexcept : x_(x), y_(y), z_(z), w_(w) {}
 
-  explicit vec4(const vec2<T> &xy, const vec2<T> &zw) : vec4(xy.x(), xy.y(), zw.x(), zw.y()) {}
+  explicit vec4(const vec2<T> &xy, const vec2<T> &zw) noexcept
+      : vec4(xy.x(), xy.y(), zw.x(), zw.y()) {}
 
-  explicit vec4(const vec2<T> &xy, const T z, const T w) : vec4(xy.x(), xy.y(), z, w) {}
+  explicit vec4(const vec2<T> &xy, const T z, const T w) noexcept : vec4(xy.x(), xy.y(), z, w) {}
 
-  explicit vec4(const T x, const T y, const vec2<T> &zw) : vec4(x, y, zw.x(), zw.y()) {}
+  explicit vec4(const T x, const T y, const vec2<T> &zw) noexcept : vec4(x, y, zw.x(), zw.y()) {}
 
-  explicit vec4(const T x, const vec2<T> &yz, const T w) : vec4(x, yz.x(), yz.y(), w) {}
+  explicit vec4(const T x, const vec2<T> &yz, const T w) noexcept : vec4(x, yz.x(), yz.y(), w) {}
 
-  explicit vec4(const vec3<T> &xyz, const T w) : vec4(xyz.x(), xyz.y(), xyz.z(), w) {}
+  explicit vec4(const vec3<T> &xyz, const T w) noexcept : vec4(xyz.x(), xyz.y(), xyz.z(), w) {}
 
-  explicit vec4(const T x, const vec3<T> &yzw) : vec4(x, yzw.x(), yzw.y(), yzw.z()) {}
+  explicit vec4(const T x, const vec3<T> &yzw) noexcept : vec4(x, yzw.x(), yzw.y(), yzw.z()) {}
 
-  explicit vec4(const std::vector<T> &data) : vec4(data[0], data[1], data[2], data[3]) {}
+  explicit vec4(const std::vector<T> &data) noexcept : vec4(data[0], data[1], data[2], data[3]) {}
 
   [[nodiscard]] const T &operator[](const std::size_t index) const { return (&x_)[index]; }
 

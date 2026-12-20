@@ -37,17 +37,14 @@ public:
     std::size_t size = 0;
     stream_.Read(size);
 
-    vector.clear();
-    vector.reserve(size);
+    vector.resize(size);
 
-    for (std::size_t i = 0; i < size; ++i) {
-      T entry{};
+    for (T &entry : vector) {
       operator()(entry);
-      vector.push_back(std::move(entry));
     }
   }
 
-  void operator()(void *data, const std::size_t bytes_size) {
+  void operator()(void *data, const std::streamsize bytes_size) {
     stream_.Read(static_cast<std::byte *>(data), bytes_size);
   }
 

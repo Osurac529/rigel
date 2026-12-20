@@ -13,7 +13,7 @@ class Instance : public Object<WGPUInstance, wgpuInstanceAddRef, wgpuInstanceRel
 public:
   using Object::Object;
 
-  std::vector<Adapter> EnumerateAdapters(
+  [[nodiscard]] std::vector<Adapter> EnumerateAdapters(
       const WGPUInstanceEnumerateAdapterOptions &options = {
           .nextInChain = nullptr,
           .backends = WGPUInstanceBackend_All,

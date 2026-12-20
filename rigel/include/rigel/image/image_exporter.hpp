@@ -8,8 +8,10 @@ namespace rigel::image {
 
 struct ImageExporter {
   struct Options {
+    Options();
+
     // if the format supports binary use it
-    bool binary = true;
+    bool binary = false;
   };
 
   ImageExporter() = delete;

@@ -38,7 +38,7 @@ public:
 
   void Set(AttributeID attribute_id, std::uint32_t index, const math::vec4f &attribute);
 
-  const AttributeVector &GetAttribute(AttributeID attribute_id) const;
+  [[nodiscard]] const AttributeVector &GetAttribute(AttributeID attribute_id) const;
 
   void Reserve(const std::unordered_map<AttributeID, Attribute> &attributes, std::size_t size);
 

@@ -4,7 +4,7 @@
 #include <functional>
 #include <string>
 
-#if defined(_WIN32)
+#ifdef _WIN32
 #include <windows.h>
 using WindowHandle = HWND;
 #elif defined(__linux__)
@@ -16,13 +16,13 @@ using WindowHandle = xcb_window_t;
 
 namespace rigel {
 
-enum class EventOrder { BEGIN, SEQUENTIAL };
+enum class EventOrder : std::uint8_t { BEGIN, SEQUENTIAL };
 
 struct Event {
   EventOrder order;
   WindowHandle window_handle;
 
-#if defined(_WIN32)
+#ifdef _WIN32
   WPARAM wparam;
   LPARAM lparam;
   UINT message;
@@ -31,7 +31,12 @@ struct Event {
 
 class Window {
 public:
-  Window(const std::string &title, const std::uint32_t width, std::uint32_t height);
+  Window(const std::string &title, std::uint32_t width, std::uint32_t height);
+
+  Window(const Window &) = delete;
+  Window(Window &&) = delete;
+  Window &operator=(const Window &) = delete;
+  Window &operator=(Window &&) = delete;
 
   ~Window();
 

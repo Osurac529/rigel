@@ -7,6 +7,8 @@
 
 namespace rigel::image {
 
+ImageExporter::Options::Options() = default;
+
 void ImageExporter::Export(
     const std::filesystem::path &path,
     const Image2DRGB8 &image,
@@ -22,12 +24,12 @@ void ImageExporter::Export(
 
 void ImageExporter::Export(
     const std::filesystem::path &path,
-    const Image2DRGBA8 &,
+    [[maybe_unused]] const Image2DRGBA8 &ignored,
     const Options &) {
   const std::string extension = path.extension().generic_string();
 
   if (".ppm" == extension) {
-    std::cout << "ppm does not support RGBA" << std::endl;
+    std::cout << "ppm does not support RGBA\n";
   } else {
     throw Exception("No exporter for image extension: " + extension);
   }

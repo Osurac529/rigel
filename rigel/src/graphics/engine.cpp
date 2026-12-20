@@ -61,7 +61,6 @@ namespace {
       }
 
       stream << "uv1";
-      first = false;
       break;
     }
   }
@@ -158,8 +157,9 @@ AssetInstance Engine::AddAsset(const AssetLibrary &asset_library, const Asset &a
   return AssetInstance{std::move(draw_uniform)};
 }
 
-bounding_volume::Sphere
-Engine::AddScene(const AssetLibrary &asset_library, std::shared_ptr<scene_graph::Group> scene) {
+bounding_volume::Sphere Engine::AddScene(
+    const AssetLibrary &asset_library,
+    const std::shared_ptr<scene_graph::Group> &scene) {
   scene_graph::State state;
   bounding_volume::Sphere sphere;
 
@@ -172,10 +172,9 @@ Engine::AddScene(const AssetLibrary &asset_library, std::shared_ptr<scene_graph:
           const Asset &asset = asset_library.assets[renderable->asset_index()];
 
           const float scale = std::max(
-              math::vec3f(state.matrix.column(0)).Length(),
-              std::max(
-                  math::vec3f(state.matrix.column(1)).Length(),
-                  math::vec3f(state.matrix.column(2)).Length()));
+              {math::vec3f(state.matrix.column(0)).Length(),
+               math::vec3f(state.matrix.column(1)).Length(),
+               math::vec3f(state.matrix.column(2)).Length()});
 
           bounding_volume::Sphere transformed_sphere(
               (state.matrix * asset.sphere.center().Homogeneous()).Unhomogeneous(),
@@ -302,7 +301,7 @@ Engine::AssetHolder::AssetHolder(
               .Build(engine.device_)) {}
 
 Engine::DrawGroup::DrawGroup(webgpu::BindGroup material_bind_group)
-    : material_bind_group(material_bind_group) {}
+    : material_bind_group(std::move(material_bind_group)) {}
 
 Engine::VertexIndexBufferGroup::VertexIndexBufferGroup(
     const VertexIndexBuffers &vertex_index_buffers)

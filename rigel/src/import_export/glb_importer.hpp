@@ -9,6 +9,6 @@ namespace rigel::glb {
 void Import(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const std::filesystem::path &path,
-    const graphics::CPUAssetLibraryBuilder::Options &options);
+    const graphics::CPUAssetLibraryBuilderOptions &options);
 
 } // namespace rigel::glb

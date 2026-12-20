@@ -5,10 +5,11 @@
 namespace webgpu {
 
 VertexState::VertexState(
-    const ShaderModule &shader_module,
-    const std::string &entry_point,
+    ShaderModule shader_module,
+    std::string entry_point,
     const std::vector<VertexBufferLayout> &buffer_layouts)
-    : shader_module_(shader_module), entry_point_(entry_point), buffer_layouts_(buffer_layouts) {}
+    : shader_module_(std::move(shader_module)), entry_point_(std::move(entry_point)),
+      buffer_layouts_(buffer_layouts) {}
 
 const WGPUVertexState &VertexState::Get() {
   state_.entryPoint.data = entry_point_.data();

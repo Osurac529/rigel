@@ -1,5 +1,6 @@
 #include <array>
 #include <chrono>
+#include <cstdio>
 #include <iostream>
 #include <string_view>
 #include <thread>
@@ -38,7 +39,7 @@ int main() {
     graphics::RenderTargets render_targets;
     render_targets.AddColorTarget(
         graphics::ColorRenderTarget(application.GetCurrentTexture().GetFormat())
-            .SetClearValue(WGPUColor{1.0, 0.0, 0.0, 1.0}));
+            .SetClearValue(WGPUColor{.r = 1.0, .g = 0.0, .b = 0.0, .a = 1.0}));
     render_targets.SetDepthStencilTarget(
         graphics::DepthStencilRenderTarget(
             device, WGPUTextureFormat_Depth24Plus, application.window().GetWidth(),
@@ -113,9 +114,9 @@ int main() {
       math::mat4x4 camera_matrix(math::vec3f(0, 0, -3), math::vec3f(0, 0, 0), math::vec3f(0, 1, 0));
       math::mat4x4f projection_matrix(
           math::ToRadians(60.0f),
-          static_cast<float>(application.window().GetWidth()) / application.window().GetHeight(),
+          static_cast<float>(application.window().GetWidth()) /
+              static_cast<float>(application.window().GetHeight()),
           0.1f, 10'000.0f);
-      math::mat4x4f world_to_projection = projection_matrix * camera_matrix;
       math::mat4x4f transform_matrix = math::mat4x4f(math::MakeXRotation, angle) *
                                        math::mat4x4f(math::MakeYRotation, angle) *
                                        math::mat4x4f(math::MakeZRotation, angle);
@@ -150,7 +151,7 @@ int main() {
       device.GetQueue().Submit(command_buffer);
 
       if (WGPUStatus_Success != application.Present()) {
-        std::cout << "failed present" << std::endl;
+        std::cout << "failed present" << '\n';
       }
 
       const auto now = std::chrono::steady_clock::now();
@@ -158,14 +159,19 @@ int main() {
 
       if (elapsed_seconds.count() >= 1) {
         last_time = now;
-        std::cout << frame_count / elapsed_seconds.count() << std::endl;
+        std::cout << frame_count / elapsed_seconds.count() << '\n';
         frame_count = 0;
       }
 
       ++frame_count;
     }
   } catch (const std::exception &exception) {
-    std::cout << "Exception: " << exception.what() << std::endl;
+    std::puts(exception.what());
+
+    return EXIT_FAILURE;
+  } catch (...) {
+    std::puts("Unknown error\n");
+
     return EXIT_FAILURE;
   }
 
