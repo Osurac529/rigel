@@ -83,16 +83,7 @@ ArgumentValues ArgumentParser::Parse(const int argc, const char **argv) const {
         throw std::runtime_error("Unknown command line argument: " + name);
       }
 
-      // check if this argument has mutually exclusive arguments
-      if (disallowed.contains(name)) {
-        throw Exception("Mutually exclusive " + name);
-      }
-
-      if (const auto mutually_exclusive_iter = mutually_exclusive_.find(name);
-          mutually_exclusive_.end() != mutually_exclusive_iter) {
-        disallowed.insert(
-            mutually_exclusive_iter->second.begin(), mutually_exclusive_iter->second.end());
-      }
+      ThrowIfMutuallyExclusive(disallowed, name);
 
       argument_values[name] = iter->second->Parse(argument_iterator);
     } else {
@@ -134,6 +125,21 @@ void ArgumentParser::ShowHelpAndExit() const {
   }
 
   std::exit(1);
+}
+
+void ArgumentParser::ThrowIfMutuallyExclusive(
+    std::unordered_set<std::string> &disallowed,
+    const std::string &name) const {
+  // check if this argument has mutually exclusive arguments
+  if (disallowed.contains(name)) {
+    throw Exception("Mutually exclusive " + name);
+  }
+
+  if (const auto mutually_exclusive_iter = mutually_exclusive_.find(name);
+      mutually_exclusive_.end() != mutually_exclusive_iter) {
+    disallowed.insert(
+        mutually_exclusive_iter->second.begin(), mutually_exclusive_iter->second.end());
+  }
 }
 
 } // namespace rigel::argument_parser

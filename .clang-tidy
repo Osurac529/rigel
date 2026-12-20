@@ -17,13 +17,12 @@ Checks: >
   -readability-magic-numbers,
   -readability-identifier-length,
   -readability-identifier-naming,
-  -readability-function-cognitive-complexity,
   -readability-uppercase-literal-suffix,
   -readability-math-missing-parentheses
   
 WarningsAsErrors: ''
 HeaderFilterRegex: '(^|.*[/\\])(include|src)[/\\].*'
-ExcludeHeaderFilterRegex: '(^|.*[/\\])(ext|wgpu)[/\\].*'
+ExcludeHeaderFilterRegex: '(^|.*[/\\])wgpu[/\\].*'
 FormatStyle: file
 
 CheckOptions:
@@ -55,3 +54,7 @@ CheckOptions:
     value: '_'
   - key: readability-identifier-naming.MacroDefinitionCase
     value: UPPER_CASE
+  - key: readability-identifier-naming.ConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.ConstantMemberCase
+    value: UPPER_CASE	

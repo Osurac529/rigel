@@ -68,6 +68,10 @@ private:
       const std::string &name,
       const std::unordered_map<std::string, ArgumentValue> &argument_values) const;
 
+  void ThrowIfMutuallyExclusive(
+      std::unordered_set<std::string> &disallowed,
+      const std::string &name) const;
+
   std::unordered_map<std::string, std::unordered_set<std::string>> mutually_exclusive_;
   std::unordered_map<std::string, std::unique_ptr<Argument>> arguments_;
   std::string help_;

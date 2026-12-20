@@ -298,7 +298,7 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
-    <ClCompile Update="ext\**\*.c;ext\**\*.cpp">
+    <ClCompile Update="ext\**\*.c;ext\**\*.cpp;ext\**\*.h;ext\**\*.hpp">
       <RunCodeAnalysis>false</RunCodeAnalysis>
       <EnableClangTidyCodeAnalysis>false</EnableClangTidyCodeAnalysis>
     </ClCompile>

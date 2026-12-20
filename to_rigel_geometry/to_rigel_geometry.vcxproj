@@ -111,4 +111,10 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <ItemGroup>
+    <ClCompile Update="ext\**\*.c;ext\**\*.cpp;ext\**\*.h;ext\**\*.hpp">
+      <RunCodeAnalysis>false</RunCodeAnalysis>
+      <EnableClangTidyCodeAnalysis>false</EnableClangTidyCodeAnalysis>
+    </ClCompile>
+  </ItemGroup>  
 </Project>

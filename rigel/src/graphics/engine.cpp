@@ -1,68 +1,53 @@
 #include "rigel/graphics/engine.hpp"
 
+#include <array>
+#include <string_view>
+
 #include "rigel/scene_graph/renderable.hpp"
 
 namespace rigel::graphics {
 
 namespace {
 
+using ShaderNameArray = std::array<std::string_view, geometry::ATTRIBUTE_END + 1>;
+
+[[nodiscard]] constexpr ShaderNameArray CreateShaderNameMap() {
+  ShaderNameArray map;
+
+  map[geometry::POSITION_ATTRIBUTE] = "p";
+  map[geometry::NORMAL_ATTRIBUTE] = "n";
+  map[geometry::TANGENT_ATTRIBUTE] = "t";
+  map[geometry::TEXTURE_ATTRIBUTE_BEGIN] = "uv0";
+  map[geometry::TEXTURE_ATTRIBUTE_BEGIN + 1] = "uv1";
+
+  return map;
+}
+
+constexpr ShaderNameArray SHADER_NAME_MAP = CreateShaderNameMap();
+
 [[nodiscard]] std::string ToShaderName(const VertexBufferLayout &layout) {
+  ShaderNameArray used_attribute_codes;
+
+  for (const WGPUVertexAttribute &attribute : layout.attributes()) {
+    used_attribute_codes.at(attribute.shaderLocation) =
+        SHADER_NAME_MAP.at(attribute.shaderLocation);
+  }
+
   std::ostringstream stream;
   bool first = true;
 
-  for (const WGPUVertexAttribute &attribute : layout.attributes()) {
-    if (geometry::POSITION_ATTRIBUTE == attribute.shaderLocation) {
-      stream << 'p';
-      first = false;
-      break;
+  for (const std::string_view &attribute_code : used_attribute_codes) {
+    if (attribute_code.empty()) {
+      continue;
     }
-  }
 
-  for (const WGPUVertexAttribute &attribute : layout.attributes()) {
-    if (geometry::NORMAL_ATTRIBUTE == attribute.shaderLocation) {
-      if (!first) {
-        stream << '_';
-      }
-
-      stream << 'n';
-      first = false;
-      break;
+    if (!first) {
+      stream << '_';
     }
-  }
 
-  for (const WGPUVertexAttribute &attribute : layout.attributes()) {
-    if (geometry::TANGENT_ATTRIBUTE == attribute.shaderLocation) {
-      if (!first) {
-        stream << '_';
-      }
+    stream << attribute_code;
 
-      stream << 't';
-      first = false;
-      break;
-    }
-  }
-
-  for (const WGPUVertexAttribute &attribute : layout.attributes()) {
-    if (geometry::TEXTURE_ATTRIBUTE_BEGIN == attribute.shaderLocation) {
-      if (!first) {
-        stream << '_';
-      }
-
-      stream << "uv0";
-      first = false;
-      break;
-    }
-  }
-
-  for (const WGPUVertexAttribute &attribute : layout.attributes()) {
-    if (geometry::TEXTURE_ATTRIBUTE_BEGIN + 1 == attribute.shaderLocation) {
-      if (!first) {
-        stream << '_';
-      }
-
-      stream << "uv1";
-      break;
-    }
+    first = false;
   }
 
   return stream.str();
