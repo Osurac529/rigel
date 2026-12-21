@@ -6,7 +6,7 @@
 #include "rigel/exception.hpp"
 #include "rigel/graphics/texture2d.hpp"
 #include "rigel/graphics/texture2d_builder.hpp"
-#include "rigel/utilities/safe_numeric_cast.hpp"
+#include "rigel/utilities/numeric_cast.hpp"
 
 namespace rigel::graphics {
 
@@ -213,7 +213,7 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
       image::Image2DR8 archive_image(width, height);
       archive(
           archive_image.data(),
-          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
+          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
@@ -221,7 +221,7 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
       image::Image2DRG8 archive_image(width, height);
       archive(
           archive_image.data(),
-          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
+          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
@@ -229,7 +229,7 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
       image::Image2DRGB8 archive_image(width, height);
       archive(
           archive_image.data(),
-          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
+          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
@@ -238,7 +238,7 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
       image::Image2DRGBA8 archive_image(width, height);
       archive(
           archive_image.data(),
-          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
+          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
@@ -254,7 +254,7 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
       image::Image2DR32F archive_image(width, height);
       archive(
           archive_image.data(),
-          utilities::SafeNumericCast<std::streamsize>(archive_image.BytesSize()));
+          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }

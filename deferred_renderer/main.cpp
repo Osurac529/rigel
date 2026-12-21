@@ -81,9 +81,9 @@ int main() {
     while (application.IsRunning()) {
       angle += 0.005f;
 
-      //const math::mat4x4f transform_matrix = math::mat4x4f(math::MakeXRotation, angle) *
-      //                                       math::mat4x4f(math::MakeYRotation, angle) *
-      //                                       math::mat4x4f(math::MakeZRotation, angle);
+      // const math::mat4x4f transform_matrix = math::mat4x4f(math::MakeXRotation, angle) *
+      //                                        math::mat4x4f(math::MakeYRotation, angle) *
+      //                                        math::mat4x4f(math::MakeZRotation, angle);
 
       // asset_instance.draw_uniform.local_to_world(queue, transform_matrix);
 
@@ -120,8 +120,6 @@ int main() {
         camera.Orient(mouse.GetRelativeX(), mouse.GetRelativeY());
       }
 
-      std::cout << mouse.GetMouseWheel() << "\n";
-
       engine.SetWorldToCamera(camera.world_to_camera());
 
       CommandEncoder command_encoder(device);
@@ -157,7 +155,6 @@ int main() {
 
     return EXIT_FAILURE;
   }
-
 
   return EXIT_SUCCESS;
 }

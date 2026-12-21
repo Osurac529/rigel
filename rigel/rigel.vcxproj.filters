@@ -294,7 +294,7 @@
     <ClInclude Include="include\rigel\graphics\camera.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\utilities\safe_numeric_cast.hpp">
+    <ClInclude Include="include\rigel\utilities\numeric_cast.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -512,5 +512,6 @@
     <None Include="shaders\p_n_uv0.wgsl" />
     <None Include="shaders\p_n_uv0_uv1.wgsl" />
     <None Include="ext\.clang-tidy" />
+    <None Include="shaders\p_n_t_uv0_uv1_j0_w0.wgsl" />
   </ItemGroup>
 </Project>

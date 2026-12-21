@@ -13,6 +13,8 @@ namespace rigel::image {
 
 namespace {
 
+constexpr std::string_view png_extension = ".png";
+
 template <typename T>
 void ImportInternal(
     T &image,
@@ -20,7 +22,7 @@ void ImportInternal(
     [[maybe_unused]] const ImageImporter::Options &options) {
   const std::filesystem::path extension = path.extension().generic_string();
 
-  if (".png" == extension) {
+  if (png_extension == extension) {
     png::Import(image, path);
 
     return;
@@ -128,7 +130,7 @@ void ImageImporter::Import(
 Header ImageImporter::ReadHeader(const std::filesystem::path &path) {
   const std::string extension = path.extension().generic_string();
 
-  if (".png" == extension) {
+  if (png_extension == extension) {
     return png::ReadHeader(path);
   }
 

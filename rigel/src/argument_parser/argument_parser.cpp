@@ -6,7 +6,7 @@
 #include "rigel/argument_parser/argument.hpp"
 #include "rigel/argument_parser/argument_iterator.hpp"
 #include "rigel/exception.hpp"
-#include "rigel/utilities/safe_numeric_cast.hpp"
+#include "rigel/utilities/numeric_cast.hpp"
 
 namespace rigel::argument_parser {
 
@@ -114,7 +114,7 @@ void ArgumentParser::ShowHelpAndExit() const {
   std::streamsize max_width = 0;
 
   for (const auto &[name, argument] : arguments_) {
-    max_width = std::max(max_width, utilities::SafeNumericCast<std::streamsize>(name.length() + 2));
+    max_width = std::max(max_width, utilities::NumericCast<std::streamsize>(name.length() + 2));
   }
 
   for (const auto &[name, argument] : arguments_) {

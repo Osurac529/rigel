@@ -9,6 +9,7 @@
 #include "rigel/geometry/attribute_id.hpp"
 #include "rigel/geometry/topology.hpp"
 #include "rigel/math/math.hpp"
+#include "rigel/utilities/numeric_cast.hpp"
 
 namespace rigel::geometry {
 
@@ -62,7 +63,7 @@ public:
 
   [[nodiscard]] std::uint32_t GetIndexCount() const;
 
-  [[nodiscard]] bool HasAttribute(AttributeID atribute_id) const;
+  [[nodiscard]] bool HasAttribute(AttributeID attribute_id) const;
 
   [[nodiscard]] bool HasIndices() const;
 
@@ -82,35 +83,75 @@ public:
   void VisitTriangleIndices(
       const std::function<void(std::uint32_t &, std::uint32_t &, std::uint32_t &)> &function);
 
+  template <typename T>
   void VisitAttribute(
-      AttributeID attribute_id,
-      const std::function<void(std::uint32_t, const math::vec2f &)> &function) const;
+      const AttributeID attribute_id,
+      const std::function<void(std::uint32_t, const T &)> &function) const {
+    const auto iter = attributes_.find(attribute_id);
 
+    if (attributes_.end() == iter || !std::holds_alternative<std::vector<T>>(iter->second)) {
+      return;
+    }
+
+    const auto &attribute_vector = std::get<std::vector<T>>(iter->second);
+    const auto size = utilities::NumericCast<std::uint32_t>(attribute_vector.size());
+
+    for (std::uint32_t i = 0; i < size; ++i) {
+      function(i, attribute_vector[i]);
+    }
+  }
+
+  template <typename T>
   void VisitAttribute(
-      AttributeID attribute_id,
-      const std::function<void(std::uint32_t, math::vec2f &)> &function);
+      const AttributeID attribute_id,
+      const std::function<void(const T &)> &function) const {
+    const auto iter = attributes_.find(attribute_id);
 
+    if (attributes_.end() == iter || !std::holds_alternative<std::vector<T>>(iter->second)) {
+      return;
+    }
+
+    const auto &attribute_vector = std::get<std::vector<T>>(iter->second);
+
+    for (const T &attribute : attribute_vector) {
+      function(attribute);
+    }
+  }
+
+  template <typename T>
   void VisitAttribute(
-      AttributeID attribute_id,
-      const std::function<void(std::uint32_t, const math::vec3f &)> &function) const;
+      const AttributeID attribute_id,
+      const std::function<void(std::uint32_t, T &)> &function) {
+    const auto iter = attributes_.find(attribute_id);
 
-  void VisitAttribute(
-      AttributeID attribute_id,
-      const std::function<void(std::uint32_t, math::vec3f &)> &function);
+    if (attributes_.end() == iter || !std::holds_alternative<std::vector<T>>(iter->second)) {
+      return;
+    }
 
-  void VisitAttribute(
-      AttributeID attribute_id,
-      const std::function<void(std::uint32_t, const math::vec4f &)> &function) const;
+    auto &attribute_vector = std::get<std::vector<T>>(iter->second);
+    const auto size = utilities::NumericCast<std::uint32_t>(attribute_vector.size());
 
-  void VisitAttribute(
-      AttributeID attribute_id,
-      const std::function<void(std::uint32_t, math::vec4f &)> &function);
+    for (std::uint32_t i = 0; i < size; ++i) {
+      function(i, attribute_vector[i]);
+    }
+  }
 
-  void VisitAttribute(AttributeID attribute_id, const std::function<void(math::vec4f &)> &function);
+  template <typename T>
+  void VisitAttribute(const AttributeID attribute_id, const std::function<void(T &)> &function) {
+    const auto iter = attributes_.find(attribute_id);
+
+    if (attributes_.end() == iter || !std::holds_alternative<std::vector<T>>(iter->second)) {
+      return;
+    }
+
+    auto &attribute_vector = std::get<std::vector<T>>(iter->second);
+
+    for (T &attribute : attribute_vector) {
+      function(attribute);
+    }
+  }
 
   void Validate() const;
-
-  [[nodiscard]] bool IsManifold() const;
 
   [[nodiscard]] const Indices &indices() const;
 

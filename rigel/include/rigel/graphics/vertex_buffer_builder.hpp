@@ -42,7 +42,7 @@ public:
 
   ~VertexBufferBuilder() = default;
 
-  VertexBufferBuilder &Add(const geometry::Geometry &mesh);
+  VertexBufferBuilder &Add(const geometry::Geometry &geometry);
 
   [[nodiscard]] VertexBuffer Build(const webgpu::Device &device);
 

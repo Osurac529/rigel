@@ -14,14 +14,13 @@ Sphere::Sphere(const geometry::Geometry &geometry) {
     throw Exception("geomtry is empty");
   }
 
-  geometry.VisitAttribute(
-      geometry::POSITION_ATTRIBUTE,
-      [this](std::uint32_t, const math::vec3f &position) { center_ += position; });
+  geometry.VisitAttribute<math::vec3f>(
+      geometry::POSITION_ATTRIBUTE, [this](const math::vec3f &position) { center_ += position; });
 
   center_ /= static_cast<float>(geometry.GetVertexCount());
 
-  geometry.VisitAttribute(
-      geometry::POSITION_ATTRIBUTE, [this](std::uint32_t, const math::vec3f &position) {
+  geometry.VisitAttribute<math::vec3f>(
+      geometry::POSITION_ATTRIBUTE, [this](const math::vec3f &position) {
         radius_ = std::max(radius_, (position - center_).LengthSquared());
       });
 

@@ -158,7 +158,7 @@ CPUVertexBuffer VertexBufferBuilder::Build() {
     throw Exception("Vertex buffer is empty.");
   }
 
-  return {VertexBufferLayout{layout_}, buffer_};
+  return CPUVertexBuffer{VertexBufferLayout{layout_}, buffer_};
 }
 
 } // namespace rigel::graphics

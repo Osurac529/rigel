@@ -6,7 +6,7 @@
 namespace rigel::geometry {
 
 bool TextureCoordinateVerticalFlipOperator::operator()(Geometry &geometry) {
-  geometry.VisitAttribute(TEXTURE_ATTRIBUTE, [](std::uint32_t, math::vec2f &texture_coordinate) {
+  geometry.VisitAttribute<math::vec2f>(TEXTURE_ATTRIBUTE, [](math::vec2f &texture_coordinate) {
     texture_coordinate.y() = 1.0f - texture_coordinate.y();
   });
 
