@@ -15,15 +15,18 @@ std::uint64_t FormatByteSize(const WGPUVertexFormat format) {
     return 4;
   }
 
+  case WGPUVertexFormat_Uint32x2:
   case WGPUVertexFormat_Float32x2:
   case WGPUVertexFormat_Float16x4: {
     return 8;
   }
 
+  case WGPUVertexFormat_Uint32x3:
   case WGPUVertexFormat_Float32x3: {
     return 12;
   }
 
+  case WGPUVertexFormat_Uint32x4:
   case WGPUVertexFormat_Float32x4: {
     return 16;
   }
@@ -70,6 +73,18 @@ public:
     format_ = half_float_ ? WGPUVertexFormat_Float16x4 : WGPUVertexFormat_Float32x4;
   }
 
+  void operator()([[maybe_unused]] const std::vector<math::vec2u> &ignored) {
+    format_ = WGPUVertexFormat_Uint32x2;
+  }
+
+  void operator()([[maybe_unused]] const std::vector<math::vec3u> &ignored) {
+    format_ = WGPUVertexFormat_Uint32x3;
+  }
+
+  void operator()([[maybe_unused]] const std::vector<math::vec4u> &ignored) {
+    format_ = WGPUVertexFormat_Uint32x4;
+  }
+
 private:
   WGPUVertexFormat &format_;
   bool half_float_;
@@ -80,7 +95,7 @@ BuildAttributeIdToFormat(const geometry::Geometry &geometry, const bool half_flo
   std::unordered_map<geometry::AttributeID, WGPUVertexFormat> attribute_id_to_format;
 
   for (const auto attribute_id : geometry.GetAttributeIDs()) {
-    WGPUVertexFormat format;
+    WGPUVertexFormat format = WGPUVertexFormat_Force32;
     std::visit(FormatMapper(format, half_float), geometry.GetAttribute(attribute_id));
     attribute_id_to_format.try_emplace(attribute_id, format);
   }
@@ -158,7 +173,7 @@ CPUVertexBuffer VertexBufferBuilder::Build() {
     throw Exception("Vertex buffer is empty.");
   }
 
-  return CPUVertexBuffer{VertexBufferLayout{layout_}, buffer_};
+  return {.layout = VertexBufferLayout{layout_}, .buffer = buffer_};
 }
 
 } // namespace rigel::graphics

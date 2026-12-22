@@ -16,6 +16,7 @@
 #include "rigel/scene_graph/renderable.hpp"
 #include "rigel/scene_graph/transform.hpp"
 #include "rigel/utilities/binary_input_stream.hpp"
+#include "rigel/utilities/numeric_cast.hpp"
 #include "rigel/utilities/string.hpp"
 
 #include <nlohmann/json.hpp>
@@ -24,7 +25,14 @@ namespace rigel::glb {
 
 namespace {
 
-enum class ComponentType { BYTE, UNSIGNED_BYTE, SHORT, UNSIGNED_SHORT, UNSIGNED_INT, FLOAT };
+enum class ComponentType : std::uint8_t {
+  BYTE,
+  UNSIGNED_BYTE,
+  SHORT,
+  UNSIGNED_SHORT,
+  UNSIGNED_INT,
+  FLOAT
+};
 
 [[nodiscard]] ComponentType ToComponentType(const std::int32_t component_type) {
   switch (component_type) {
@@ -45,6 +53,8 @@ enum class ComponentType { BYTE, UNSIGNED_BYTE, SHORT, UNSIGNED_SHORT, UNSIGNED_
 
   case 5126:
     return ComponentType::FLOAT;
+  default:
+    break;
   }
 
   throw Exception("Unknown component type: " + std::to_string(component_type));
@@ -63,6 +73,8 @@ geometry::Topology ToTopology(const std::uint32_t mode) {
     return geometry::Topology::TRIANGLE_LIST;
   case 5:
     return geometry::Topology::TRIANGLE_STRIP;
+  default:
+    break;
   }
 
   throw Exception("Unknown primitive mode type: " + std::to_string(mode));
@@ -146,75 +158,251 @@ void ReadIndices(
   }
 }
 
+void ReadVec4IntegralAttribute(
+    const std::byte *source_ptr,
+    geometry::Geometry &geometry,
+    const geometry::AttributeID attribute_id,
+    const AccessInformation &access_information,
+    const std::size_t stride) {
+  // Geometry only supports uint32 types for integral types
+  std::vector<math::vec4u> attribute_data(access_information.count);
+  auto *destination_ptr = reinterpret_cast<std::uint32_t *>(attribute_data.data());
+
+  for (std::uint32_t i = 0; i < access_information.count * 4; ++i) {
+    destination_ptr[i] = *reinterpret_cast<const std::uint32_t *>(source_ptr);
+    source_ptr += stride;
+  }
+
+  geometry.Set(attribute_id, std::move(attribute_data));
+}
+
+void ReadVec4Attribute(
+    geometry::Geometry &geometry,
+    const geometry::AttributeID attribute_id,
+    const AccessInformation &access_information) {
+  const std::byte *source_ptr = access_information.data_ptr;
+
+  switch (access_information.component_type) {
+  case ComponentType::FLOAT: {
+    std::vector<math::vec4f> attribute_data(access_information.count);
+
+    if (0 == access_information.byte_stride) {
+      std::memcpy(
+          attribute_data.data(), source_ptr, access_information.count * sizeof(math::vec4f));
+    } else {
+      for (std::uint32_t i = 0; i < access_information.count; ++i) {
+        attribute_data[i] = *reinterpret_cast<const math::vec4f *>(source_ptr);
+        source_ptr += access_information.byte_stride;
+      }
+    }
+
+    geometry.Set(attribute_id, std::move(attribute_data));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_BYTE: {
+    ReadVec4IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint8_t));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_SHORT: {
+    ReadVec4IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint16_t));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_INT: {
+    ReadVec4IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint32_t));
+
+    return;
+  }
+
+  default:
+    break;
+  }
+
+  throw Exception("Unknown component type for vec4.");
+}
+
+void ReadVec3IntegralAttribute(
+    const std::byte *source_ptr,
+    geometry::Geometry &geometry,
+    const geometry::AttributeID attribute_id,
+    const AccessInformation &access_information,
+    const std::size_t stride) {
+  // Geometry only supports uint32 types for integral types
+  std::vector<math::vec3u> attribute_data(access_information.count);
+  auto *destination_ptr = reinterpret_cast<std::uint32_t *>(attribute_data.data());
+
+  for (std::uint32_t i = 0; i < access_information.count * 3; ++i) {
+    destination_ptr[i] = *reinterpret_cast<const std::uint32_t *>(source_ptr);
+    source_ptr += stride;
+  }
+
+  geometry.Set(attribute_id, std::move(attribute_data));
+}
+
+void ReadVec3Attribute(
+    geometry::Geometry &geometry,
+    const geometry::AttributeID attribute_id,
+    const AccessInformation &access_information) {
+  const std::byte *source_ptr = access_information.data_ptr;
+
+  switch (access_information.component_type) {
+  case ComponentType::FLOAT: {
+    std::vector<math::vec3f> attribute_data(access_information.count);
+
+    if (0 == access_information.byte_stride) {
+      std::memcpy(
+          attribute_data.data(), source_ptr, access_information.count * sizeof(math::vec3f));
+    } else {
+      for (std::uint32_t i = 0; i < access_information.count; ++i) {
+        attribute_data[i] = *reinterpret_cast<const math::vec3f *>(source_ptr);
+        source_ptr += access_information.byte_stride;
+      }
+    }
+
+    geometry.Set(attribute_id, std::move(attribute_data));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_BYTE: {
+    ReadVec3IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint8_t));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_SHORT: {
+    ReadVec3IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint16_t));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_INT: {
+    ReadVec3IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint32_t));
+
+    return;
+  }
+
+  default:
+    break;
+  }
+
+  throw Exception("Unknown component type for vec3.");
+}
+
+void ReadVec2IntegralAttribute(
+    const std::byte *source_ptr,
+    geometry::Geometry &geometry,
+    const geometry::AttributeID attribute_id,
+    const AccessInformation &access_information,
+    const std::size_t stride) {
+  // Geometry only supports uint32 types for integral types
+  std::vector<math::vec2u> attribute_data(access_information.count);
+  auto *destination_ptr = reinterpret_cast<std::uint32_t *>(attribute_data.data());
+
+  for (std::uint32_t i = 0; i < access_information.count * 2; ++i) {
+    destination_ptr[i] = *reinterpret_cast<const std::uint32_t *>(source_ptr);
+    source_ptr += stride;
+  }
+
+  geometry.Set(attribute_id, std::move(attribute_data));
+}
+
+void ReadVec2Attribute(
+    geometry::Geometry &geometry,
+    const geometry::AttributeID attribute_id,
+    const AccessInformation &access_information) {
+  const std::byte *source_ptr = access_information.data_ptr;
+
+  switch (access_information.component_type) {
+  case ComponentType::FLOAT: {
+    std::vector<math::vec2f> attribute_data(access_information.count);
+
+    if (0 == access_information.byte_stride) {
+      std::memcpy(
+          attribute_data.data(), source_ptr, access_information.count * sizeof(math::vec2f));
+    } else {
+      for (std::uint32_t i = 0; i < access_information.count; ++i) {
+        attribute_data[i] = *reinterpret_cast<const math::vec2f *>(source_ptr);
+        source_ptr += access_information.byte_stride;
+      }
+    }
+
+    geometry.Set(attribute_id, std::move(attribute_data));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_BYTE: {
+    ReadVec2IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint8_t));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_SHORT: {
+    ReadVec2IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint16_t));
+
+    return;
+  }
+
+  case ComponentType::UNSIGNED_INT: {
+    ReadVec2IntegralAttribute(
+        source_ptr, geometry, attribute_id, access_information,
+        0 != access_information.byte_stride ? access_information.byte_stride
+                                            : sizeof(std::uint32_t));
+
+    return;
+  }
+
+  default:
+    break;
+  }
+
+  throw Exception("Unknown component type for vec2.");
+}
+
 void ReadAttribute(
-    geometry::Geometry &mesh,
+    geometry::Geometry &geometry,
     const geometry::AttributeID attribute_id,
     const std::uint32_t accessor_index,
     const nlohmann::json &json,
     const std::vector<std::vector<std::byte>> &buffers) {
   const AccessInformation access_information = ReadAccessInformation(accessor_index, json, buffers);
-  const std::byte *data_ptr = access_information.data_ptr;
 
   if ("VEC4" == access_information.type) {
-    switch (access_information.component_type) {
-    case ComponentType::FLOAT: {
-      std::vector<math::vec4f> attribute_data(access_information.count);
-
-      if (0 == access_information.byte_stride) {
-        std::memcpy(
-            attribute_data.data(), data_ptr, access_information.count * sizeof(math::vec4f));
-      } else {
-        for (std::uint32_t i = 0; i < access_information.count; ++i) {
-          attribute_data[i] = *reinterpret_cast<const math::vec4f *>(data_ptr);
-          data_ptr += access_information.byte_stride;
-        }
-      }
-
-      mesh.Set(attribute_id, std::move(attribute_data));
-
-      break;
-    }
-    }
+    ReadVec4Attribute(geometry, attribute_id, access_information);
   } else if ("VEC3" == access_information.type) {
-    switch (access_information.component_type) {
-    case ComponentType::FLOAT: {
-      std::vector<math::vec3f> attribute_data(access_information.count);
-
-      if (0 == access_information.byte_stride) {
-        std::memcpy(
-            attribute_data.data(), data_ptr, access_information.count * sizeof(math::vec3f));
-      } else {
-        for (std::uint32_t i = 0; i < access_information.count; ++i) {
-          attribute_data[i] = *reinterpret_cast<const math::vec3f *>(data_ptr);
-          data_ptr += access_information.byte_stride;
-        }
-      }
-
-      mesh.Set(attribute_id, std::move(attribute_data));
-
-      break;
-    }
-    }
+    ReadVec3Attribute(geometry, attribute_id, access_information);
   } else if ("VEC2" == access_information.type) {
-    switch (access_information.component_type) {
-    case ComponentType::FLOAT: {
-      std::vector<math::vec2f> attribute_data(access_information.count);
-
-      if (0 == access_information.byte_stride) {
-        std::memcpy(
-            attribute_data.data(), data_ptr, access_information.count * sizeof(math::vec2f));
-      } else {
-        for (std::uint32_t i = 0; i < access_information.count; ++i) {
-          attribute_data[i] = *reinterpret_cast<const math::vec2f *>(data_ptr);
-          data_ptr += access_information.byte_stride;
-        }
-      }
-
-      mesh.Set(attribute_id, std::move(attribute_data));
-
-      break;
-    }
-    }
+    ReadVec2Attribute(geometry, attribute_id, access_information);
   } else {
     throw Exception("Unsupported type: " + access_information.type);
   }
@@ -368,6 +556,9 @@ void SplitRoughnessMetallic(
 
   case 4:
     return asset_library_builder.Add(image::Image2DRGBA8{data_ptr, byte_length});
+
+  default:
+    break;
   }
 
   throw Exception("Unsupported number of image channels.");
@@ -433,9 +624,9 @@ void ReadScenes(
         if (1 == assets.size()) {
           nodes[i] = scene_graph::Renderable::Create(assets.front());
           continue;
-        } else {
-          node = scene_graph::Group::Create();
         }
+
+        node = scene_graph::Group::Create();
       }
 
       auto group = std::dynamic_pointer_cast<scene_graph::Group>(node);
@@ -542,22 +733,36 @@ void ReadScenes(
           ReadAttribute(geometry, geometry::NORMAL_ATTRIBUTE, accessor_index, json, buffers);
         } else if ("TANGENT" == attribute_name) {
           ReadAttribute(geometry, geometry::TANGENT_ATTRIBUTE, accessor_index, json, buffers);
-        } else if (0 == attribute_name.find("TEXCOORD_")) {
+        } else if (attribute_name.starts_with("TEXCOORD_")) {
           ReadAttribute(
               geometry,
               geometry::TEXTURE_ATTRIBUTE_BEGIN +
                   utilities::FromString<std::uint32_t>(
                       attribute_name.substr(attribute_name.find('_') + 1)),
               accessor_index, json, buffers);
-        } else if (0 == attribute_name.find("COLOR_")) {
+        } else if (attribute_name.starts_with("COLOR_")) {
           ReadAttribute(
               geometry,
               geometry::COLOR_ATTRIBUTE_BEGIN +
                   utilities::FromString<std::uint32_t>(
                       attribute_name.substr(attribute_name.find('_') + 1)),
               accessor_index, json, buffers);
+        } else if (attribute_name.starts_with("JOINTS_")) {
+          ReadAttribute(
+              geometry,
+              geometry::JOINTS_ATTRIBUTE_BEGIN +
+                  utilities::FromString<std::uint32_t>(
+                      attribute_name.substr(attribute_name.find('_') + 1)),
+              accessor_index, json, buffers);
+        } else if (attribute_name.starts_with("WEIGHTS_")) {
+          ReadAttribute(
+              geometry,
+              geometry::WEIGHTS_ATTRIBUTE_BEGIN +
+                  utilities::FromString<std::uint32_t>(
+                      attribute_name.substr(attribute_name.find('_') + 1)),
+              accessor_index, json, buffers);
         } else {
-          std::cout << "skipping attribute " << attribute_name << std::endl;
+          std::cout << "skipping attribute " << attribute_name << '\n';
         }
       }
 
@@ -592,38 +797,38 @@ void Import(
   try {
     utilities::BinaryInputStream stream(path);
 
-    std::uint32_t magic;
+    std::uint32_t magic = 0;
     stream.Read(magic);
 
     if (0x46546C67U != magic) {
       throw Exception("Not a glb file: " + path.string());
     }
 
-    std::uint32_t version;
+    std::uint32_t version = 0;
     stream.Read(version);
 
     if (2 != version) {
       throw Exception("GLB version not supported: " + std::to_string(version));
     }
 
-    std::uint32_t file_size;
+    std::uint32_t file_size = 0;
     stream.Read(file_size);
 
     nlohmann::json json;
     std::vector<std::vector<std::byte>> buffers;
 
-    while (stream.stream().tellg() < file_size) {
-      std::uint32_t chunk_length;
+    while (static_cast<std::uint32_t>(stream.stream().tellg()) < file_size) {
+      std::uint32_t chunk_length = 0;
       stream.Read(chunk_length);
 
-      std::uint32_t chunk_type;
+      std::uint32_t chunk_type = 0;
       stream.Read(chunk_type);
 
       switch (chunk_type) {
       case 0x4E4F534AU: {
         std::string json_string(chunk_length, ' ');
 
-        stream.Read(reinterpret_cast<std::byte *>(json_string.data()), json_string.size());
+        stream.Read(reinterpret_cast<std::byte *>(json_string.data()), chunk_length);
 
         json = nlohmann::json::parse(json_string);
         break;
@@ -633,7 +838,7 @@ void Import(
         std::vector<std::byte> buffer;
         buffer.resize(chunk_length);
 
-        stream.Read(buffer.data(), buffer.size());
+        stream.Read(buffer.data(), chunk_length);
         buffers.push_back(std::move(buffer));
         break;
       }

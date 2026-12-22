@@ -22,22 +22,31 @@ public:
 
   explicit Geometry(Topology topology);
 
-  void Set(AttributeID attribute_id, std::vector<math::vec2f> &&attribute);
+  template <typename T> void Set(const AttributeID attribute_id, std::vector<T> &&attribute) {
+    attributes_[attribute_id] = std::move(attribute);
+  }
 
-  void Set(AttributeID attribute_id, std::uint32_t index, const math::vec2f &attribute);
+  template <typename T>
+  void Set(const AttributeID attribute_id, const std::uint32_t index, const T &attribute) {
+    auto iter = attributes_.find(attribute_id);
+
+    if (attributes_.end() == iter) {
+      iter = attributes_.emplace(attribute_id, std::vector<T>(index + 1)).first;
+    }
+
+    auto &buffer = std::get<std::vector<T>>(iter->second);
+
+    if (buffer.size() <= index) {
+      buffer.resize(index + 1);
+    }
+
+    buffer[index] = attribute;
+  }
 
   template <typename T>
   [[nodiscard]] const T &Get(const AttributeID attribute_id, const std::uint32_t index) const {
     return std::get<std::vector<T>>(attributes_.find(attribute_id)->second)[index];
   }
-
-  void Set(AttributeID attribute_id, std::vector<math::vec3f> &&attribute);
-
-  void Set(AttributeID attribute_id, std::uint32_t index, const math::vec3f &attribute);
-
-  void Set(AttributeID attribute_id, std::vector<math::vec4f> &&attribute);
-
-  void Set(AttributeID attribute_id, std::uint32_t index, const math::vec4f &attribute);
 
   [[nodiscard]] const AttributeVector &GetAttribute(AttributeID attribute_id) const;
 

@@ -144,7 +144,7 @@ public:
 
   void operator()([[maybe_unused]] std::monostate ignored) {}
 
-  template <typename T> void operator()([[maybe_unused]] const T & ignored) {
+  template <typename T> void operator()([[maybe_unused]] const T &ignored) {
     if (!attributes_.contains(attribute_id_)) {
       attributes_[attribute_id_] = std::vector<T>(size_);
 
@@ -160,63 +160,9 @@ private:
   std::size_t size_;
 };
 
-template <typename T>
-void SetAttribute(
-    std::unordered_map<AttributeID, AttributeVector> &attributes,
-    const AttributeID attribute_id,
-    const std::uint32_t index,
-    const T &attribute) {
-  auto iter = attributes.find(attribute_id);
-
-  if (attributes.end() == iter) {
-    iter = attributes.emplace(attribute_id, std::vector<T>(index + 1)).first;
-  }
-
-  auto &buffer = std::get<std::vector<T>>(iter->second);
-
-  if (buffer.size() <= index) {
-    buffer.resize(index + 1);
-  }
-
-  buffer[index] = attribute;
-}
-
 } // namespace
 
 Geometry::Geometry(const Topology topology) : topology_(topology) {}
-
-void Geometry::Set(const AttributeID attribute_id, std::vector<math::vec2f> &&attribute) {
-  attributes_[attribute_id] = std::move(attribute);
-}
-
-void Geometry::Set(
-    const AttributeID attribute_id,
-    const std::uint32_t index,
-    const math::vec2f &attribute) {
-  SetAttribute(attributes_, attribute_id, index, attribute);
-}
-
-void Geometry::Set(const AttributeID attribute_id, std::vector<math::vec3f> &&attribute) {
-  attributes_[attribute_id] = std::move(attribute);
-}
-
-void Geometry::Set(
-    const AttributeID attribute_id,
-    const std::uint32_t index,
-    const math::vec3f &attribute) {
-  SetAttribute(attributes_, attribute_id, index, attribute);
-}
-
-void Geometry::Set(const AttributeID attribute_id, std::vector<math::vec4f> &&attribute) {
-  attributes_[attribute_id] = std::move(attribute);
-}
-
-void Geometry::Set(
-    const AttributeID attribute_id,
-    const std::uint32_t index,
-    const math::vec4f &attribute) {
-  SetAttribute(attributes_, attribute_id, index, attribute);
-}
 
 void Geometry::Reserve(
     const std::unordered_map<AttributeID, Attribute> &attributes,

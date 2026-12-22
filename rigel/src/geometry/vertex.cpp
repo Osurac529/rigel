@@ -6,21 +6,30 @@ namespace {
 
 class Hasher {
 public:
-  void operator()(std::monostate) {}
+  void operator()([[maybe_unused]] std::monostate ignore) {}
 
-  void operator()(const math::vec2f &attribute) { hash_ = vec2_hasher_(attribute); }
+  void operator()(const math::vec2f &attribute) { hash_ = vec2f_hasher_(attribute); }
 
-  void operator()(const math::vec3f &attribute) { hash_ = vec3_hasher_(attribute); }
+  void operator()(const math::vec3f &attribute) { hash_ = vec3f_hasher_(attribute); }
 
-  void operator()(const math::vec4f &attribute) { hash_ = vec4_hasher_(attribute); }
+  void operator()(const math::vec4f &attribute) { hash_ = vec4f_hasher_(attribute); }
 
-  std::size_t hash() const { return hash_; }
+  void operator()(const math::vec2u &attribute) { hash_ = vec2u_hasher_(attribute); }
+
+  void operator()(const math::vec3u &attribute) { hash_ = vec3u_hasher_(attribute); }
+
+  void operator()(const math::vec4u &attribute) { hash_ = vec4u_hasher_(attribute); }
+
+  [[nodiscard]] std::size_t hash() const { return hash_; }
 
 private:
-  std::size_t hash_;
-  std::hash<math::vec2f> vec2_hasher_;
-  std::hash<math::vec3f> vec3_hasher_;
-  std::hash<math::vec4f> vec4_hasher_;
+  std::size_t hash_ = 0;
+  std::hash<math::vec2f> vec2f_hasher_;
+  std::hash<math::vec3f> vec3f_hasher_;
+  std::hash<math::vec4f> vec4f_hasher_;
+  std::hash<math::vec2u> vec2u_hasher_;
+  std::hash<math::vec3u> vec3u_hasher_;
+  std::hash<math::vec4u> vec4u_hasher_;
 };
 
 } // namespace
