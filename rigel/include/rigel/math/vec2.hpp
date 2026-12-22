@@ -5,6 +5,7 @@
 #include <functional>
 #include <istream>
 #include <ostream>
+#include <utility>
 #include <vector>
 
 namespace rigel::math {
@@ -15,6 +16,8 @@ template <typename T> class vec4;
 // column vector
 template <typename T> class vec2 {
 public:
+  static constexpr std::uint32_t num_components = 2;
+
   vec2() noexcept : vec2(0, 0) {}
 
   explicit vec2(const T x, const T y) noexcept : x_(x), y_(y) {}
@@ -25,7 +28,16 @@ public:
 
   explicit vec2(const std::vector<T> &data) noexcept : vec2(data[0], data[1]) {}
 
-  [[nodiscard]] const T &operator[](const std::size_t index) const { return (&x_)[index]; }
+  [[nodiscard]] const T &operator[](const std::size_t index) const {
+    switch (index) {
+    case 0:
+      return x_;
+    case 1:
+      return y_;
+    default:
+      throw std::invalid_argument("invalid index");
+    }
+  }
 
   [[nodiscard]] const T &x() const { return x_; }
 
@@ -57,7 +69,9 @@ public:
 
   [[nodiscard]] vec2 Normalized() const { return *this / Length(); }
 
-  [[nodiscard]] T &operator[](const std::size_t index) { return (&x_)[index]; }
+  [[nodiscard]] T &operator[](const std::size_t index) {
+    return const_cast<T &>(std::as_const(*this)[index]);
+  }
 
   [[nodiscard]] T &x() { return x_; }
 

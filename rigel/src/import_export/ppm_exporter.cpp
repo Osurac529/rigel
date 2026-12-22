@@ -3,6 +3,7 @@
 #include <fstream>
 
 #include "rigel/exception.hpp"
+#include "rigel/utilities/numeric_cast.hpp"
 
 namespace rigel::ppm {
 
@@ -33,7 +34,9 @@ void WriteBinary(const std::filesystem::path &path, const image::Image2DRGB8 &im
 
   stream << "P6\n" << image.width() << " " << image.height() << "\n255\n";
 
-  stream.write(reinterpret_cast<const char *>(image.data()), image.BytesSize());
+  stream.write(
+      reinterpret_cast<const char *>(image.data()),
+      utilities::NumericCast<std::streamsize>(image.BytesSize()));
 }
 
 } // namespace

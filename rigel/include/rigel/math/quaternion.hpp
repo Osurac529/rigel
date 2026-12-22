@@ -5,6 +5,7 @@
 #include <functional>
 #include <istream>
 #include <ostream>
+#include <utility>
 
 namespace rigel::math {
 
@@ -29,7 +30,20 @@ public:
     w_ = std::cos(half_angle);
   }
 
-  [[nodiscard]] const T &operator[](const std::size_t index) const { return (&x_)[index]; }
+  [[nodiscard]] const T &operator[](const std::size_t index) const {
+    switch (index) {
+    case 0:
+      return x_;
+    case 1:
+      return y_;
+    case 2:
+      return z_;
+    case 3:
+      return w_;
+    default:
+      throw std::invalid_argument("invalid index");
+    }
+  }
 
   [[nodiscard]] const T &x() const { return x_; }
 
@@ -54,6 +68,10 @@ public:
   [[nodiscard]] std::size_t size() const { return 4; }
 
   [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
+
+  [[nodiscard]] T &operator[](const std::size_t index) {
+    return const_cast<T &>(std::as_const(*this)[index]);
+  }
 
   friend std::istream &operator>>(std::istream &stream, quaternion &rhs) {
     return stream >> rhs.x_ >> rhs.y_ >> rhs.z_ >> rhs.w_;

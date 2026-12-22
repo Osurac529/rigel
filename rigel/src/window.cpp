@@ -9,7 +9,7 @@ namespace rigel {
 
 Window::Window(const std::string &title, const std::uint32_t width, const std::uint32_t height)
     : width_(width), height_(height) {
-#if defined(_WIN32)
+#ifdef _WIN32
   WNDCLASSEX windowClass;
   memset(&windowClass, 0, sizeof(windowClass));
   windowClass.cbSize = sizeof(windowClass);
@@ -18,7 +18,7 @@ Window::Window(const std::string &title, const std::uint32_t width, const std::u
   windowClass.hInstance = GetModuleHandleW(nullptr);
   windowClass.lpszClassName = L"WindowClass";
 
-  if (!::RegisterClassExW(&windowClass)) {
+  if (0 == ::RegisterClassExW(&windowClass)) {
     throw std::runtime_error("Failed to register window class");
   }
 
@@ -30,16 +30,17 @@ Window::Window(const std::string &title, const std::uint32_t width, const std::u
 
   auto const style(WS_OVERLAPPEDWINDOW);
 
-  if (!::AdjustWindowRect(&rect, style, false)) {
+  if (0 == ::AdjustWindowRect(&rect, style, 0)) {
     throw std::runtime_error("AdjustWindowRect failed");
   }
 
   const std::wstring title_wide = utilities::Widen(title);
+  window_ = ::CreateWindowExW(
+      0, windowClass.lpszClassName, title_wide.c_str(), style | WS_VISIBLE, CW_USEDEFAULT,
+      CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, nullptr, nullptr,
+      windowClass.hInstance, nullptr);
 
-  if (nullptr == (window_ = ::CreateWindowExW(
-                      0, windowClass.lpszClassName, title_wide.c_str(), style | WS_VISIBLE,
-                      CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top,
-                      nullptr, nullptr, windowClass.hInstance, nullptr))) {
+  if (nullptr == window_) {
     throw std::runtime_error("CreateWindowExW failed");
   }
 
@@ -91,7 +92,7 @@ WindowHandle Window::GetHandle() const {
 }
 
 void Window::SetOnDestroy(std::function<void()> on_destroy) {
-  on_destroy_ = on_destroy;
+  on_destroy_ = std::move(on_destroy);
 }
 
 void Window::SetOnResize(std::function<void(std::uint32_t, std::uint32_t)> on_resize) {
@@ -106,7 +107,7 @@ std::uint32_t Window::GetHeight() const {
   return height_;
 }
 
-#if defined(_WIN32)
+#ifdef _WIN32
 HINSTANCE Window::GetApplicationInstance() const {
   return GetModuleHandleW(nullptr);
 }
@@ -116,7 +117,7 @@ xcb_connection_t *Window::GetConnection() const {
 }
 #endif
 
-#if defined(_WIN32)
+#ifdef _WIN32
 LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
   auto *window = reinterpret_cast<Window *>(::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
 
@@ -134,7 +135,7 @@ LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
   case WM_SIZE: {
     RECT rect;
 
-    if (window && window->on_resize_ && ::GetClientRect(hwnd, &rect)) {
+    if (nullptr != window && window->on_resize_ && 0 != ::GetClientRect(hwnd, &rect)) {
       window->width_ = rect.right - rect.left;
       window->height_ = rect.bottom - rect.top;
       window->on_resize_(window->width_, window->height_);

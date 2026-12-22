@@ -13,6 +13,15 @@ constexpr auto EMPTY_MATERIAL_RESOURCE_INDEX = std::numeric_limits<std::uint32_t
 class CPUMaterial {
 public:
   struct Entry {
+    Entry() = default;
+
+    explicit Entry(
+        const std::uint32_t texture_index,
+        const std::uint32_t sampler_index,
+        const geometry::AttributeID texture_coordinate_attribute_id)
+        : texture_index(texture_index), sampler_index(sampler_index),
+          texture_coordinate_attribute_id(texture_coordinate_attribute_id) {}
+
     std::uint32_t texture_index = EMPTY_MATERIAL_RESOURCE_INDEX;
     std::uint32_t sampler_index = EMPTY_MATERIAL_RESOURCE_INDEX;
     geometry::AttributeID texture_coordinate_attribute_id = geometry::EMPTY_ATTRIBUTE;

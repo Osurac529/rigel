@@ -69,12 +69,12 @@ public:
       if (const errno_t error = fopen_s(&stream_, path.generic_string().c_str(), "rb");
           0 != error) {
         std::ostringstream oss;
-        char buffer[1024];
+        std::array<char, 1024> buffer = {};
 
-        if (0 != strerror_s(buffer, sizeof(buffer), error)) {
+        if (0 != strerror_s(buffer.data(), buffer.size(), error)) {
           oss << "strerror_s failed when getting erro string for: " << error;
         } else {
-          oss << buffer;
+          oss << buffer.data();
         }
 
         throw Exception("Error opening file: " + oss.str());
@@ -89,6 +89,11 @@ public:
     }
   }
 
+  PNGContext(const PNGContext &) = delete;
+  PNGContext(PNGContext &&) = delete;
+  PNGContext &operator=(const PNGContext &) = delete;
+  PNGContext &operator=(PNGContext &&) = delete;
+
   ~PNGContext() { Destroy(); }
 
   void SetChunkLimits(const std::size_t limit) {
@@ -98,27 +103,27 @@ public:
   }
 
   [[nodiscard]] std::optional<spng_chrm> GetCHRM() const {
-    spng_chrm chrm;
+    spng_chrm chrm{};
 
     if (0 == spng_get_chrm(context_, &chrm)) {
-      return std::make_optional<spng_chrm>(std::move(chrm));
+      return std::make_optional<spng_chrm>(chrm);
     }
 
     return std::nullopt;
   }
 
   [[nodiscard]] std::optional<spng_iccp> GetICCP() const {
-    spng_iccp iccp;
+    spng_iccp iccp{};
 
     if (0 == spng_get_iccp(context_, &iccp)) {
-      return std::make_optional<spng_iccp>(std::move(iccp));
+      return std::make_optional<spng_iccp>(iccp);
     }
 
     return std::nullopt;
   }
 
   [[nodiscard]] spng_ihdr GetIHDR() const {
-    spng_ihdr ihdr;
+    spng_ihdr ihdr{};
 
     if (const int status = spng_get_ihdr(context_, &ihdr); 0 != status) {
       throw Exception("PNG header missing: " + std::string{spng_strerror(status)});
@@ -128,7 +133,7 @@ public:
   }
 
   [[nodiscard]] std::size_t GetImageSize(const int format) {
-    std::size_t image_size_bytes;
+    std::size_t image_size_bytes = 0;
 
     if (const int status = spng_decoded_image_size(context_, format, &image_size_bytes);
         0 != status) {
@@ -147,7 +152,7 @@ public:
 
 private:
   void Destroy() {
-    if (stream_) {
+    if (nullptr != stream_) {
       fclose(stream_);
     }
 
@@ -160,11 +165,11 @@ private:
 
 template <typename T> void ImportInternal(T &image, const int format, PNGContext &context) {
   if (std::optional<spng_chrm> chrm = context.GetCHRM(); chrm) {
-    std::cout << "has chrm: " << chrm->red_x << " " << chrm->red_y << std::endl;
+    std::cout << "has chrm: " << chrm->red_x << " " << chrm->red_y << '\n';
   }
 
   if (std::optional<spng_iccp> iccp = context.GetICCP(); iccp) {
-    std::cout << "has iccp: " << iccp->profile_name << std::endl;
+    std::cout << "has iccp: " << iccp->profile_name << '\n';
   }
 
   const spng_ihdr header = context.GetIHDR();
@@ -172,7 +177,7 @@ template <typename T> void ImportInternal(T &image, const int format, PNGContext
   std::cout << "width: " << header.width << " height: " << header.height
             << " bit depth: " << static_cast<std::uint32_t>(header.bit_depth)
             << " color: " << static_cast<std::uint32_t>(header.color_type) << " "
-            << ToString(static_cast<spng_color_type>(header.color_type)) << std::endl;
+            << ToString(static_cast<spng_color_type>(header.color_type)) << '\n';
 
   const std::size_t image_size_bytes = context.GetImageSize(format);
 
@@ -182,7 +187,7 @@ template <typename T> void ImportInternal(T &image, const int format, PNGContext
     throw Exception("size mismatch");
   }
 
-  context.DecodeImage(reinterpret_cast<void *>(image.data()), image_size_bytes, format);
+  context.DecodeImage(image.data(), image_size_bytes, format);
 }
 
 } // namespace
