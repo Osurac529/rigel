@@ -258,7 +258,7 @@
       <PrecompiledHeaderFile>
       </PrecompiledHeaderFile>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(SolutionDir)..\..\wgpu\wgpu-windows-x86_64-msvc-debug\include;$(SolutionDir)jpeg\libjpeg-turbo-3.2.2\src;$(SolutionDir)jpeg;$(SolutionDir)spng;$(SolutionDir)webgpu\include;include;src;ext</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)..\..\wgpu\wgpu-windows-x86_64-msvc-debug\include;$(SolutionDir)jpeg\libjpeg-turbo-3.2.2\src;$(SolutionDir)jpeg;$(SolutionDir)spng;$(SolutionDir)nlohmann;$(SolutionDir)webgpu\include;include;src</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -285,7 +285,7 @@
       <PrecompiledHeaderFile>
       </PrecompiledHeaderFile>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(SolutionDir)..\..\wgpu\wgpu-windows-x86_64-msvc-release\include;$(SolutionDir)jpeg\libjpeg-turbo-3.2.2\src;$(SolutionDir)jpeg;$(SolutionDir)spng;$(SolutionDir)webgpu\include;include;src;ext\miniz;ext</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)..\..\wgpu\wgpu-windows-x86_64-msvc-release\include;$(SolutionDir)jpeg\libjpeg-turbo-3.2.2\src;$(SolutionDir)jpeg;$(SolutionDir)spng;$(SolutionDir)nlohmann;$(SolutionDir)webgpu\include;include;src</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
