@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="miniz\miniz.c" />
+    <ClCompile Include="spng\spng.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="miniz\miniz.h" />
+    <ClInclude Include="spng\spng.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include=".clang-tidy" />
+  </ItemGroup>
+</Project>

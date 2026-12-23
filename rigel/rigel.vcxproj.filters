@@ -150,12 +150,6 @@
     <ClInclude Include="include\rigel\utilities\byte_suffix.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ext\spng\spng.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="ext\miniz\miniz.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\import_export\png_importer.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -297,6 +291,9 @@
     <ClInclude Include="include\rigel\utilities\numeric_cast.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\import_export\jpg_importer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\application.cpp">
@@ -395,12 +392,6 @@
     <ClCompile Include="src\utilities\binary_output_stream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ext\spng\spng.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="ext\miniz\miniz.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\import_export\png_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -489,6 +480,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\graphics\camera.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\import_export\jpg_importer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

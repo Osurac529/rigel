@@ -106,9 +106,6 @@
     <ProjectReference Include="..\rigel\rigel.vcxproj">
       <Project>{61213612-826c-4072-8ebe-44de3ef56f1b}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\webgpu\webgpu.vcxproj">
-      <Project>{844a3c93-19f7-45e3-ae9d-b7aa2816de19}</Project>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
