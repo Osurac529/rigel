@@ -6,6 +6,7 @@
 
 #include "rigel/exception.hpp"
 #include "rigel/utilities/numeric_cast.hpp"
+#include "rigel/utilities/file.hpp"
 
 namespace rigel::jpg {
 
@@ -23,7 +24,9 @@ public:
 
   explicit JPGContext(const std::filesystem::path &path) : JPGContext() {
     try {
-      if (const errno_t error = fopen_s(&stream_, path.generic_string().c_str(), "rb");
+      std::FILE *file = nullptr;
+
+      if (const errno_t error = fopen_s(&file, path.generic_string().c_str(), "rb");
           0 != error) {
         std::ostringstream oss;
         std::array<char, 1024> buffer = {};
@@ -37,7 +40,9 @@ public:
         throw Exception("Error opening file: " + oss.str());
       }
 
-      jpeg_stdio_src(&context_, stream_);
+      stream_ = utilities::File(file);
+
+      jpeg_stdio_src(&context_, stream_.get());
 
       jpeg_read_header(&context_, TRUE);
     } catch (const Exception &) {
@@ -95,16 +100,12 @@ private:
   }
 
   void Destroy() {
-    if (nullptr != stream_) {
-      fclose(stream_);
-    }
-
     jpeg_destroy_decompress(&context_);
   }
 
   jpeg_error_mgr error_manager_{};
   jpeg_decompress_struct context_{};
-  FILE *stream_ = nullptr;
+  utilities::File stream_;
 };
 
 template <typename T> void ImportInternal(T &image, JPGContext &context) {

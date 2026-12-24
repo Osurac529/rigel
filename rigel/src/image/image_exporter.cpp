@@ -24,8 +24,8 @@ void ImageExporter::Export(
 
 void ImageExporter::Export(
     const std::filesystem::path &path,
-    [[maybe_unused]] const Image2DRGBA8 &ignored,
-    const Options &) {
+    [[maybe_unused]] const Image2DRGBA8 &image,
+    [[maybe_unused]] const Options &options) {
   const std::string extension = path.extension().generic_string();
 
   if (".ppm" == extension) {

@@ -28,7 +28,7 @@ public:
 
   [[nodiscard]] const std::unordered_map<AttributeID, Attribute> &attributes() const;
 
-  [[nodiscard]] bool operator==(const Vertex &vertex) const;
+  [[nodiscard]] bool operator==(const Vertex &other) const;
 
 private:
   mutable std::size_t hash_ = 0;
@@ -40,7 +40,7 @@ private:
 namespace std {
 
 template <> struct hash<rigel::geometry::Vertex> {
-  [[nodiscard]] size_t operator()(const rigel::geometry::Vertex &vertex) const noexcept {
+  [[nodiscard]] size_t operator()(const rigel::geometry::Vertex &vertex) const {
     return vertex.hash();
   }
 };

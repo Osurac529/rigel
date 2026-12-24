@@ -32,7 +32,7 @@ namespace {
 }
 
 void IgnoreWhiteSpace(std::istream &stream) {
-  while (std::isspace(stream.rdbuf()->sgetc())) {
+  while (0 != std::isspace(stream.rdbuf()->sgetc())) {
     stream.get();
   }
 }
@@ -50,6 +50,60 @@ void GetLine(std::istream &stream, std::string &line) {
   }
 }
 
+void ReadFaces(
+    std::istream &stream,
+    std::vector<geometry::Vertex> &vertices,
+    geometry::GeometryBuilder &builder,
+    const std::vector<math::vec3f> &positions,
+    const std::vector<math::vec2f> &texture_coordinates,
+    const std::vector<math::vec3f> &normals) {
+  std::string line;
+  GetLine(stream, line);
+
+  std::istringstream iss(line);
+  std::string word;
+  std::vector<std::string_view> split;
+
+  vertices.clear();
+
+  while (iss >> word) {
+    if ('#' == word.front()) {
+      break;
+    }
+
+    utilities::Split(split, word, '/');
+    geometry::Vertex vertex;
+
+    switch (split.size()) {
+    case 3:
+      vertex.Set(geometry::NORMAL_ATTRIBUTE, normals[ToIndex(split[2], normals.size())]);
+      [[fallthrough]];
+    case 2:
+      vertex.Set(
+          geometry::TEXTURE_ATTRIBUTE,
+          texture_coordinates[ToIndex(split[1], texture_coordinates.size())]);
+      [[fallthrough]];
+    case 1:
+      vertex.Set(geometry::POSITION_ATTRIBUTE, positions[ToIndex(split[0], positions.size())]);
+      break;
+    default:
+      throw Exception("Face index split size invalid: " + std::to_string(split.size()));
+    }
+
+    vertices.push_back(std::move(vertex));
+  }
+
+  if (vertices.size() < 3) {
+    throw Exception("Face must have at least three vertices.");
+  }
+
+  for (std::size_t i = 0; i < vertices.size() - 2; ++i) {
+    builder.Add(vertices[0]);
+    builder.Add(vertices[i + 1]);
+    builder.Add(vertices[i + 2]);
+  }
+}
+
 } // namespace
 
 geometry::Geometry Import(const std::filesystem::path &path, const Options &options) {
@@ -63,7 +117,6 @@ geometry::Geometry Import(const std::filesystem::path &path, const Options &opti
     stream.exceptions(std::ifstream::badbit | std::ifstream::eofbit | std::ifstream::failbit);
     constexpr auto max_size = std::numeric_limits<std::streamsize>::max();
     std::string word;
-    std::vector<std::string_view> split;
     std::vector<math::vec3f> positions;
     std::vector<math::vec2f> texture_coordinates;
     std::vector<math::vec3f> normals;
@@ -90,50 +143,7 @@ geometry::Geometry Import(const std::filesystem::path &path, const Options &opti
         stream >> normal;
         normals.push_back(normal);
       } else if ("f" == word) {
-        std::string line;
-        GetLine(stream, line);
-
-        std::istringstream iss(line);
-
-        vertices.clear();
-
-        while (iss >> word) {
-          if ('#' == word.front()) {
-            break;
-          }
-
-          utilities::Split(split, word, '/');
-          geometry::Vertex vertex;
-
-          switch (split.size()) {
-          case 3:
-            vertex.Set(geometry::NORMAL_ATTRIBUTE, normals[ToIndex(split[2], normals.size())]);
-            [[fallthrough]];
-          case 2:
-            vertex.Set(
-                geometry::TEXTURE_ATTRIBUTE,
-                texture_coordinates[ToIndex(split[1], texture_coordinates.size())]);
-            [[fallthrough]];
-          case 1:
-            vertex.Set(
-                geometry::POSITION_ATTRIBUTE, positions[ToIndex(split[0], positions.size())]);
-            break;
-          default:
-            throw Exception("Face index split size invalid: " + std::to_string(split.size()));
-          }
-
-          vertices.push_back(std::move(vertex));
-        }
-
-        if (vertices.size() < 3) {
-          throw Exception("Face must have at least three vertices.");
-        }
-
-        for (std::size_t i = 0; i < vertices.size() - 2; ++i) {
-          builder.Add(vertices[0]);
-          builder.Add(vertices[i + 1]);
-          builder.Add(vertices[i + 2]);
-        }
+        ReadFaces(stream, vertices, builder, positions, texture_coordinates, normals);
       }
 
       IgnoreWhiteSpace(stream);

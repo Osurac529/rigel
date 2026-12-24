@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "rigel/utilities/numeric_cast.hpp"
 #include "rigel/utilities/string.hpp"
 
 namespace rigel {
@@ -22,11 +23,11 @@ Window::Window(const std::string &title, const std::uint32_t width, const std::u
     throw std::runtime_error("Failed to register window class");
   }
 
-  RECT rect;
-  rect.top = 0;
-  rect.bottom = height;
-  rect.left = 0;
-  rect.right = width;
+  RECT rect = {
+      .left = 0,
+      .top = 0,
+      .right = utilities::NumericCast<LONG>(width),
+      .bottom = utilities::NumericCast<LONG>(height)};
 
   auto const style(WS_OVERLAPPEDWINDOW);
 
@@ -80,7 +81,7 @@ Window::Window(const std::string &title, const std::uint32_t width, const std::u
 }
 
 Window::~Window() {
-#if defined(_WIN32)
+#ifdef _WIN32
   DestroyWindow(window_);
 #elif defined(__linux__)
   xcb_destroy_window(connection, window);
@@ -108,7 +109,7 @@ std::uint32_t Window::GetHeight() const {
 }
 
 #ifdef _WIN32
-HINSTANCE Window::GetApplicationInstance() const {
+HINSTANCE Window::GetApplicationInstance() {
   return GetModuleHandleW(nullptr);
 }
 #elif defined(__linux__)
@@ -119,7 +120,8 @@ xcb_connection_t *Window::GetConnection() const {
 
 #ifdef _WIN32
 LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
-  auto *window = reinterpret_cast<Window *>(::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+  auto *window = reinterpret_cast<Window *>( // NOLINT(performance-no-int-to-ptr)
+      ::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
 
   switch (uMsg) {
   case WM_DESTROY: {

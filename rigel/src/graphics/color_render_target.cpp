@@ -14,7 +14,7 @@ ColorRenderTarget::ColorRenderTarget(
     : texture_(
           webgpu::TextureBuilder()
               .AddViewFormat(format)
-              .SetSize({width, height, 1})
+              .SetSize({.width = width, .height = height, .depthOrArrayLayers = 1})
               .SetUsage(WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding)
               .SetFormat(format)
               .Build(device)) {
@@ -29,7 +29,7 @@ ColorRenderTarget &ColorRenderTarget::Resize(
   if (texture_) {
     texture_ = webgpu::TextureBuilder()
                    .AddViewFormat(texture_.GetFormat())
-                   .SetSize({width, height, 1})
+                   .SetSize({.width = width, .height = height, .depthOrArrayLayers = 1})
                    .SetUsage(WGPUTextureUsage_RenderAttachment | WGPUTextureUsage_TextureBinding)
                    .SetFormat(texture_.GetFormat())
                    .Build(device);

@@ -42,7 +42,7 @@ public:
 
   [[nodiscard]] WindowHandle GetHandle() const;
 
-  [[nodiscard]] HINSTANCE GetApplicationInstance() const;
+  [[nodiscard]] static HINSTANCE GetApplicationInstance();
 
   [[nodiscard]] std::uint32_t GetWidth() const;
 

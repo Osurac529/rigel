@@ -120,17 +120,17 @@ public:
       const AttributeID attribute_id,
       std::unordered_map<AttributeID, AttributeVector> &attributes,
       const std::size_t size)
-      : attribute_id_(attribute_id), attributes_(attributes), size_(size) {}
+      : attribute_id_(attribute_id), attributes_(&attributes), size_(size) {}
 
   void operator()([[maybe_unused]] std::monostate ignored) {}
 
   template <typename T> void operator()([[maybe_unused]] const T &ignored) {
-    std::get<std::vector<T>>(attributes_[attribute_id_]).reserve(size_);
+    std::get<std::vector<T>>((*attributes_)[attribute_id_]).reserve(size_);
   }
 
 private:
   AttributeID attribute_id_;
-  std::unordered_map<AttributeID, AttributeVector> &attributes_;
+  std::unordered_map<AttributeID, AttributeVector> *attributes_;
   std::size_t size_;
 };
 
@@ -140,23 +140,23 @@ public:
       const AttributeID attribute_id,
       std::unordered_map<AttributeID, AttributeVector> &attributes,
       const std::size_t size)
-      : attribute_id_(attribute_id), attributes_(attributes), size_(size) {}
+      : attribute_id_(attribute_id), attributes_(&attributes), size_(size) {}
 
   void operator()([[maybe_unused]] std::monostate ignored) {}
 
   template <typename T> void operator()([[maybe_unused]] const T &ignored) {
-    if (!attributes_.contains(attribute_id_)) {
-      attributes_[attribute_id_] = std::vector<T>(size_);
+    if (!attributes_->contains(attribute_id_)) {
+      (*attributes_)[attribute_id_] = std::vector<T>(size_);
 
       return;
     }
 
-    std::get<std::vector<T>>(attributes_[attribute_id_]).resize(size_);
+    std::get<std::vector<T>>((*attributes_)[attribute_id_]).resize(size_);
   }
 
 private:
   AttributeID attribute_id_;
-  std::unordered_map<AttributeID, AttributeVector> &attributes_;
+  std::unordered_map<AttributeID, AttributeVector> *attributes_;
   std::size_t size_;
 };
 

@@ -6,8 +6,17 @@ namespace rigel::graphics {
 
 namespace {
 
-const DirectionalLight DUMMY_DIRECTIONAL_LIGHT(math::vec3f{1, 0, 0}, math::vec3f{});
-const PointLight DUMMY_POINT_LIGHT(math::vec3f{}, math::vec3f{});
+[[nodiscard]] const PointLight &GetDummyPointLight() {
+  static const PointLight DUMMY_POINT_LIGHT(math::vec3f{}, math::vec3f{});
+
+  return DUMMY_POINT_LIGHT;
+}
+
+[[nodiscard]] const DirectionalLight &GetDummyDirectionalLight() {
+  static const DirectionalLight DUMMY_DIRECTIONAL_LIGHT(math::vec3f{1, 0, 0}, math::vec3f{});
+
+  return DUMMY_DIRECTIONAL_LIGHT;
+}
 
 } // namespace
 
@@ -82,7 +91,7 @@ LightingRenderPass::LightingRenderPass(
       // In webgpu's infinite wisdom (I like webgpu really though) empty buffers are not allowed to
       // be bound, so instead we will always have at least one entry and it will be skipped, the
       // loop can start at 1 instead of 0 in the shader.
-      point_lights_({DUMMY_POINT_LIGHT}), directional_lights_({DUMMY_DIRECTIONAL_LIGHT}) {
+      point_lights_({GetDummyPointLight()}), directional_lights_({GetDummyDirectionalLight()}) {
   render_targets_.AddColorTarget(ColorRenderTarget(device, format, width, height));
 
   const webgpu::ShaderModule shader(device, std::filesystem::path("shaders/lighting.wgsl"));
@@ -194,7 +203,7 @@ std::size_t LightingRenderPass::AddLight(const DirectionalLight &light) {
 
 void LightingRenderPass::SetLight(const std::size_t index, const PointLight &light) {
   if (index >= point_lights_.size()) {
-    point_lights_.resize(index + 1, DUMMY_POINT_LIGHT);
+    point_lights_.resize(index + 1, GetDummyPointLight());
   }
 
   dirty_point_lights_.push_back(index);
@@ -203,7 +212,7 @@ void LightingRenderPass::SetLight(const std::size_t index, const PointLight &lig
 
 void LightingRenderPass::SetLight(const std::size_t index, const DirectionalLight &light) {
   if (index >= directional_lights_.size()) {
-    directional_lights_.resize(index + 1, DUMMY_DIRECTIONAL_LIGHT);
+    directional_lights_.resize(index + 1, GetDummyDirectionalLight());
   }
 
   // todo: if set more than once, there will be duplicates, logically still works.

@@ -38,55 +38,55 @@ std::uint64_t FormatByteSize(const WGPUVertexFormat format) {
 class Serializer {
 public:
   explicit Serializer(std::byte *&data_ptr, const std::uint32_t index)
-      : data_ptr_(data_ptr), index_(index) {}
+      : data_ptr_(&data_ptr), index_(index) {}
 
   void operator()([[maybe_unused]] std::monostate ignored) {}
 
   template <typename T> void operator()(const std::vector<T> &attribute) {
     const auto size = sizeof(T);
-    std::memcpy(data_ptr_, &attribute[index_], size);
-    data_ptr_ += size;
+    std::memcpy(*data_ptr_, &attribute[index_], size);
+    *data_ptr_ += size;
   }
 
 private:
-  std::byte *&data_ptr_;
+  std::byte **data_ptr_;
   std::uint32_t index_;
 };
 
 class FormatMapper {
 public:
   explicit FormatMapper(WGPUVertexFormat &format, const bool half_float)
-      : format_(format), half_float_(half_float) {}
+      : format_(&format), half_float_(half_float) {}
 
   void operator()([[maybe_unused]] std::monostate ignored) {}
 
   void operator()([[maybe_unused]] const std::vector<math::vec2f> &ignored) {
-    format_ = half_float_ ? WGPUVertexFormat_Float16x2 : WGPUVertexFormat_Float32x2;
+    *format_ = half_float_ ? WGPUVertexFormat_Float16x2 : WGPUVertexFormat_Float32x2;
   }
 
   void operator()([[maybe_unused]] const std::vector<math::vec3f> &ignored) {
     // there is no 3 component format for half float
-    format_ = half_float_ ? WGPUVertexFormat_Float16x4 : WGPUVertexFormat_Float32x3;
+    *format_ = half_float_ ? WGPUVertexFormat_Float16x4 : WGPUVertexFormat_Float32x3;
   }
 
   void operator()([[maybe_unused]] const std::vector<math::vec4f> &ignored) {
-    format_ = half_float_ ? WGPUVertexFormat_Float16x4 : WGPUVertexFormat_Float32x4;
+    *format_ = half_float_ ? WGPUVertexFormat_Float16x4 : WGPUVertexFormat_Float32x4;
   }
 
   void operator()([[maybe_unused]] const std::vector<math::vec2u> &ignored) {
-    format_ = WGPUVertexFormat_Uint32x2;
+    *format_ = WGPUVertexFormat_Uint32x2;
   }
 
   void operator()([[maybe_unused]] const std::vector<math::vec3u> &ignored) {
-    format_ = WGPUVertexFormat_Uint32x3;
+    *format_ = WGPUVertexFormat_Uint32x3;
   }
 
   void operator()([[maybe_unused]] const std::vector<math::vec4u> &ignored) {
-    format_ = WGPUVertexFormat_Uint32x4;
+    *format_ = WGPUVertexFormat_Uint32x4;
   }
 
 private:
-  WGPUVertexFormat &format_;
+  WGPUVertexFormat *format_;
   bool half_float_;
 };
 

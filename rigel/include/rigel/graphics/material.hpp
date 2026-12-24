@@ -94,8 +94,6 @@ public:
   }
 
 private:
-  static webgpu::BindGroupLayout bind_group_layout_;
-
   Entry albedo_;
   Entry normal_;
   Entry roughness_;

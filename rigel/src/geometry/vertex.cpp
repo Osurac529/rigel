@@ -6,6 +6,10 @@ namespace {
 
 class Hasher {
 public:
+  Hasher()
+      : vec2f_hasher_(), vec3f_hasher_(), vec4f_hasher_(), vec2u_hasher_(), vec3u_hasher_(),
+        vec4u_hasher_() {}
+
   void operator()([[maybe_unused]] std::monostate ignore) {}
 
   void operator()(const math::vec2f &attribute) { hash_ = vec2f_hasher_(attribute); }

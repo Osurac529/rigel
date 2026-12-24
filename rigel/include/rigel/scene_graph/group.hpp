@@ -17,7 +17,7 @@ public:
 
   void AddChild(std::shared_ptr<Node> child);
 
-  void RemoveChild(std::shared_ptr<Node> child);
+  void RemoveChild(const std::shared_ptr<Node> &child);
 
   [[nodiscard]] const std::vector<std::shared_ptr<Node>> &children() const;
 

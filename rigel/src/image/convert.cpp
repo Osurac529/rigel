@@ -23,7 +23,7 @@ Image2DR8 ConvertRGBAToR(const Image2DRGBA8 &source) {
   source.Visit(
       [&destination](
           const std::uint32_t x, const std::uint32_t y, const Image2DRGBA8::Pixel &pixel) -> bool {
-        destination.Set(x, y, Image2DR8::Pixel(pixel.r()));
+        destination.Set(x, y, pixel.r());
 
         return false;
       });

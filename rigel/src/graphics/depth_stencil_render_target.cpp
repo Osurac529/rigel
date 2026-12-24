@@ -10,7 +10,7 @@ DepthStencilRenderTarget::DepthStencilRenderTarget(
     : texture_(
           webgpu::TextureBuilder()
               .AddViewFormat(format)
-              .SetSize({width, height, 1})
+              .SetSize({.width = width, .height = height, .depthOrArrayLayers = 1})
               .SetUsage(WGPUTextureUsage_RenderAttachment)
               .SetFormat(format)
               .Build(device)) {
@@ -25,7 +25,7 @@ DepthStencilRenderTarget &DepthStencilRenderTarget::Resize(
   if (texture_) {
     texture_ = webgpu::TextureBuilder()
                    .AddViewFormat(texture_.GetFormat())
-                   .SetSize({width, height, 1})
+                   .SetSize({.width = width, .height = height, .depthOrArrayLayers = 1})
                    .SetUsage(WGPUTextureUsage_RenderAttachment)
                    .SetFormat(texture_.GetFormat())
                    .Build(device);

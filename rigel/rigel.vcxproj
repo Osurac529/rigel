@@ -94,6 +94,7 @@
     <ClInclude Include="include\rigel\utilities\binary_input_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\binary_output_stream.hpp" />
     <ClInclude Include="include\rigel\utilities\byte_suffix.hpp" />
+    <ClInclude Include="include\rigel\utilities\file.hpp" />
     <ClInclude Include="include\rigel\utilities\numeric_cast.hpp" />
     <ClInclude Include="include\rigel\utilities\string.hpp" />
     <ClInclude Include="include\rigel\window.hpp" />

@@ -8,7 +8,7 @@ namespace {
 
 class AttributeSetter {
 public:
-  explicit AttributeSetter(Geometry &mesh) : mesh_(mesh) {}
+  explicit AttributeSetter(Geometry &mesh) : mesh_(&mesh) {}
 
   void Set(const AttributeID attribute_id, const std::uint32_t index) {
     attribute_id_ = attribute_id;
@@ -16,13 +16,13 @@ public:
   }
 
   template <typename T> void operator()(const T &attribute) {
-    mesh_.Set(attribute_id_, index_, attribute);
+    mesh_->Set(attribute_id_, index_, attribute);
   }
 
   void operator()([[maybe_unused]] std::monostate ignored) {}
 
 private:
-  Geometry &mesh_;
+  Geometry *mesh_;
   AttributeID attribute_id_ = 0;
   std::uint32_t index_ = 0;
 };

@@ -2,7 +2,7 @@
 
 namespace rigel::graphics {
 
-Texture2D::Texture2D(const webgpu::Texture &texture) : texture_(texture) {}
+Texture2D::Texture2D(webgpu::Texture texture) : texture_(std::move(texture)) {}
 
 webgpu::TextureView Texture2D::View() const {
   return webgpu::TextureViewBuilder().SetUsage(WGPUTextureUsage_TextureBinding).Build(texture_);

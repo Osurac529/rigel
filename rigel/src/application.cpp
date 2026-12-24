@@ -56,7 +56,7 @@ webgpu::Adapter ChooseAdapter(const std::vector<webgpu::Adapter> &adapters) {
   if (adapters_by_type_backend.empty()) {
     // look for platform specific backends
     for (const auto &adapter : adapters_by_type) {
-#if defined(_WIN32)
+#ifdef _WIN32
       if (WGPUBackendType_D3D12 == adapter.GetInfo().backendType()) {
         adapters_by_type_backend.push_back(adapter);
       }
@@ -79,7 +79,7 @@ webgpu::Adapter ChooseAdapter(const std::vector<webgpu::Adapter> &adapters) {
   if (adapters_by_type_backend.empty()) {
     // look for lesser platform specific backends
     for (const auto &adapter : adapters_by_type) {
-#if defined(_WIN32)
+#ifdef _WIN32
       if (WGPUBackendType_D3D11 == adapter.GetInfo().backendType()) {
         adapters_by_type_backend.push_back(adapter);
       }
@@ -98,7 +98,7 @@ webgpu::Adapter ChooseAdapter(const std::vector<webgpu::Adapter> &adapters) {
   if (adapters_by_type_backend.empty()) {
     // look for lesser platform specific backends
     for (const auto &adapter : adapters_by_type) {
-#if defined(_WIN32)
+#ifdef _WIN32
       if (WGPUBackendType_OpenGL == adapter.GetInfo().backendType()) {
         adapters_by_type_backend.push_back(adapter);
       }
@@ -126,11 +126,11 @@ void DeviceLost(
   std::ostringstream oss;
   oss << "device lost: " << reason;
 
-  if (message.data) {
+  if (nullptr != message.data) {
     oss << " message: " << std::string_view(message.data, message.length);
   }
 
-  std::cout << oss.str() << std::endl;
+  std::cout << oss.str() << '\n';
 }
 
 void UncapturedError(
@@ -146,11 +146,11 @@ void UncapturedError(
   std::ostringstream oss;
   oss << "uncaptured error: " << type;
 
-  if (message.data) {
+  if (nullptr != message.data) {
     oss << " message: " << std::string_view(message.data, message.length);
   }
 
-  std::cout << oss.str() << std::endl;
+  std::cout << oss.str() << '\n';
 }
 
 WGPUSurfaceConfiguration CreateSurfaceConfiguration(
@@ -196,16 +196,15 @@ void DisplayThirdParties() {
   const std::uint32_t patch = (version >> 8) & 0xFF;
   const std::uint32_t native = version & 0xFF;
 
-  std::cout << "WebGPU version: " << major << '.' << minor << '.' << patch << '.' << native
-            << std::endl;
+  std::cout << "WebGPU version: " << major << '.' << minor << '.' << patch << '.' << native << '\n';
 
   std::cout << "nlohmann/json: " << NLOHMANN_JSON_VERSION_MAJOR << '.'
-            << NLOHMANN_JSON_VERSION_MINOR << '.' << NLOHMANN_JSON_VERSION_PATCH << std::endl;
+            << NLOHMANN_JSON_VERSION_MINOR << '.' << NLOHMANN_JSON_VERSION_PATCH << '\n';
 
   std::cout << "libspng: " << SPNG_VERSION_MAJOR << '.' << SPNG_VERSION_MINOR << '.'
-            << SPNG_VERSION_PATCH << std::endl;
+            << SPNG_VERSION_PATCH << '\n';
 
-  std::cout << "miniz: " << MZ_VERSION << std::endl;
+  std::cout << "miniz: " << MZ_VERSION << '\n';
 }
 
 } // namespace
@@ -213,8 +212,8 @@ void DisplayThirdParties() {
 Application::Console::Console() {
 #if defined(_WIN32) && defined(_DEBUG)
   AllocConsole();
-  FILE *consoleOut;
-  freopen_s(&consoleOut, "conout$", "w", stdout);
+  FILE *console_out = nullptr;
+  freopen_s(&console_out, "conout$", "w", stdout);
 #endif
 }
 
@@ -222,7 +221,7 @@ Application::Application(const ApplicationOptions &options)
     : instance_(options.instance ? *options.instance : webgpu::InstanceBuilder().Build()),
       adapter_(options.adapter ? options.adapter : ChooseAdapter(instance_.EnumerateAdapters())),
       window_(options.window_title, options.width, options.height),
-      surface_(instance_, window_.GetHandle(), window_.GetApplicationInstance()),
+      surface_(instance_, window_.GetHandle(), Window::GetApplicationInstance()),
       device_(CreateDevice(options, *adapter_)),
       surface_configuration_(
           CreateSurfaceConfiguration(window_, *adapter_, surface_, device_, options)),
@@ -231,7 +230,7 @@ Application::Application(const ApplicationOptions &options)
 
   const auto adapter_info = adapter_->GetInfo();
   std::cout << "Chosen device " << adapter_info.adapterType() << " " << adapter_info.backendType()
-            << " " << adapter_info.vendor() << std::endl;
+            << " " << adapter_info.vendor() << '\n';
 
   window_.SetOnResize([this](const std::uint32_t width, const std::uint32_t height) {
     surface_configuration_.width = width;
@@ -278,9 +277,9 @@ void Application::HandleEvents(const std::function<void(const Event &)> &input_h
 
   event.order = EventOrder::SEQUENTIAL;
 
-#if defined(_WIN32)
+#ifdef _WIN32
   MSG msg;
-  while (::PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
+  while (TRUE == ::PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
     if (WM_QUIT == msg.message) {
       done_ = true;
       break;

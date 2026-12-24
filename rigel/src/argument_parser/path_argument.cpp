@@ -11,7 +11,8 @@ PathArgument::PathArgument(
     const bool required,
     const std::size_t quantity,
     const std::optional<std::vector<std::filesystem::path>> &default_value)
-    : Argument(name, description, required, quantity), default_value_(default_value) {}
+    : Argument(std::move(name), std::move(description), required, quantity),
+      default_value_(default_value) {}
 
 ArgumentValue PathArgument::Parse(ArgumentIterator &argument_iterator) const {
   return std::filesystem::path{argument_iterator.Next()};

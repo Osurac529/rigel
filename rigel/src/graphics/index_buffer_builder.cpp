@@ -27,7 +27,7 @@ class Serializer {
 public:
   explicit Serializer(std::byte *data_ptr) : data_ptr_(data_ptr) {}
 
-  void operator()(std::monostate) {}
+  void operator()([[maybe_unused]] std::monostate ignored) {}
 
   void operator()(const std::vector<std::uint16_t> &indices) {
     std::memcpy(data_ptr_, indices.data(), indices.size() * sizeof(std::uint16_t));
@@ -43,16 +43,20 @@ private:
 
 class FormatMapper {
 public:
-  explicit FormatMapper(WGPUIndexFormat &format) : format_(format) {}
+  explicit FormatMapper(WGPUIndexFormat &format) : format_(&format) {}
 
-  void operator()(std::monostate) {}
+  void operator()([[maybe_unused]] std::monostate ignored) {}
 
-  void operator()(const std::vector<std::uint16_t> &) { format_ = WGPUIndexFormat_Uint16; }
+  void operator()([[maybe_unused]] const std::vector<std::uint16_t> &ignored) {
+    *format_ = WGPUIndexFormat_Uint16;
+  }
 
-  void operator()(const std::vector<std::uint32_t> &) { format_ = WGPUIndexFormat_Uint32; }
+  void operator()([[maybe_unused]] const std::vector<std::uint32_t> &ignored) {
+    *format_ = WGPUIndexFormat_Uint32;
+  }
 
 private:
-  WGPUIndexFormat &format_;
+  WGPUIndexFormat *format_;
 };
 
 } // namespace
@@ -96,7 +100,7 @@ CPUIndexBuffer IndexBufferBuilder::Build() {
     throw Exception("Index buffer is empty.");
   }
 
-  return {format_, buffer_};
+  return {.format = format_, .buffer = buffer_};
 }
 
 } // namespace rigel::graphics

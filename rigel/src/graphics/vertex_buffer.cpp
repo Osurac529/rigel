@@ -10,7 +10,8 @@ VertexBuffer CPUVertexBuffer::Build(const webgpu::Device &device) const {
   return BuildVertexBuffer(device, layout, *buffer);
 }
 
-std::int32_t CPUVertexBuffer::Append(const CPUVertexBuffer &vertex_buffer) { // NOLINT
+std::int32_t CPUVertexBuffer::Append( // NOLINT(readability-make-member-function-const)
+    const CPUVertexBuffer &vertex_buffer) {
   const std::size_t offset = buffer->size();
   const auto base_vertex = utilities::NumericCast<std::int32_t>(offset / layout.array_stride());
 

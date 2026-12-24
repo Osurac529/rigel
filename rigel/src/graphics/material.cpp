@@ -4,10 +4,11 @@
 
 namespace rigel::graphics {
 
-webgpu::BindGroupLayout CPUMaterial::bind_group_layout_;
+[[nodiscard]] webgpu::BindGroupLayout
+CPUMaterial::CreateBindGroupLayout(const webgpu::Device &device) {
+  static webgpu::BindGroupLayout bind_group_layout;
 
-webgpu::BindGroupLayout CPUMaterial::CreateBindGroupLayout(const webgpu::Device &device) {
-  if (!CPUMaterial::bind_group_layout_) {
+  if (!bind_group_layout) {
     webgpu::BindGroupLayoutEntryBuilder texture_binding_builder;
     texture_binding_builder.SetVisibility(WGPUShaderStage_Fragment)
         .SetTextureBindingLayout(WGPUTextureSampleType_Float);
@@ -16,30 +17,29 @@ webgpu::BindGroupLayout CPUMaterial::CreateBindGroupLayout(const webgpu::Device 
     sampler_binding_builder.SetVisibility(WGPUShaderStage_Fragment)
         .SetSamplerBindingLayout(WGPUSamplerBindingType_Filtering);
 
-    CPUMaterial::bind_group_layout_ =
-        webgpu::BindGroupLayoutBuilder()
-            .AddLayoutEntry(texture_binding_builder.SetBinding(0).Build())
-            .AddLayoutEntry(texture_binding_builder.SetBinding(1).Build())
-            .AddLayoutEntry(texture_binding_builder.SetBinding(2).Build())
-            .AddLayoutEntry(texture_binding_builder.SetBinding(3).Build())
-            .AddLayoutEntry(texture_binding_builder.SetBinding(4).Build())
-            .AddLayoutEntry(texture_binding_builder.SetBinding(5).Build())
-            .AddLayoutEntry(sampler_binding_builder.SetBinding(6).Build())
-            .AddLayoutEntry(sampler_binding_builder.SetBinding(7).Build())
-            .AddLayoutEntry(sampler_binding_builder.SetBinding(8).Build())
-            .AddLayoutEntry(sampler_binding_builder.SetBinding(9).Build())
-            .AddLayoutEntry(sampler_binding_builder.SetBinding(10).Build())
-            .AddLayoutEntry(sampler_binding_builder.SetBinding(11).Build())
-            .AddLayoutEntry(
-                webgpu::BindGroupLayoutEntryBuilder()
-                    .SetBinding(12)
-                    .SetVisibility(WGPUShaderStage_Fragment)
-                    .SetBufferBindingLayout(WGPUBufferBindingType_Uniform)
-                    .Build())
-            .Build(device);
+    bind_group_layout = webgpu::BindGroupLayoutBuilder()
+                            .AddLayoutEntry(texture_binding_builder.SetBinding(0).Build())
+                            .AddLayoutEntry(texture_binding_builder.SetBinding(1).Build())
+                            .AddLayoutEntry(texture_binding_builder.SetBinding(2).Build())
+                            .AddLayoutEntry(texture_binding_builder.SetBinding(3).Build())
+                            .AddLayoutEntry(texture_binding_builder.SetBinding(4).Build())
+                            .AddLayoutEntry(texture_binding_builder.SetBinding(5).Build())
+                            .AddLayoutEntry(sampler_binding_builder.SetBinding(6).Build())
+                            .AddLayoutEntry(sampler_binding_builder.SetBinding(7).Build())
+                            .AddLayoutEntry(sampler_binding_builder.SetBinding(8).Build())
+                            .AddLayoutEntry(sampler_binding_builder.SetBinding(9).Build())
+                            .AddLayoutEntry(sampler_binding_builder.SetBinding(10).Build())
+                            .AddLayoutEntry(sampler_binding_builder.SetBinding(11).Build())
+                            .AddLayoutEntry(
+                                webgpu::BindGroupLayoutEntryBuilder()
+                                    .SetBinding(12)
+                                    .SetVisibility(WGPUShaderStage_Fragment)
+                                    .SetBufferBindingLayout(WGPUBufferBindingType_Uniform)
+                                    .Build())
+                            .Build(device);
   }
 
-  return CPUMaterial::bind_group_layout_;
+  return bind_group_layout;
 }
 
 void CPUMaterial::SetAlbedo(

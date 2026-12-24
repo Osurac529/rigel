@@ -6,7 +6,7 @@ namespace rigel::graphics {
 
 class Texture2D {
 public:
-  explicit Texture2D(const webgpu::Texture &texture);
+  explicit Texture2D(webgpu::Texture texture);
 
   [[nodiscard]] webgpu::TextureView View() const;
 

@@ -18,7 +18,7 @@ InstanceBuilder &InstanceBuilder::SetTimedWaitAnyMaxCount(const std::size_t coun
 
 Instance InstanceBuilder::Build() {
 #ifdef _DEBUG
-  WGPUInstanceExtras instance_extras = {}; // NOLINT
+  WGPUInstanceExtras instance_extras = {}; // NOLINT(bugprone-invalid-enum-default-initialization)
   instance_extras.chain.sType =
       static_cast<WGPUSType>( // NOLINT(clang-analyzer-optin.core.EnumCastOutOfRange)
           WGPUSType_InstanceExtras);

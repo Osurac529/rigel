@@ -9,6 +9,7 @@
 
 #include "rigel/exception.hpp"
 #include "rigel/image/convert.hpp"
+#include "rigel/utilities/file.hpp"
 
 namespace rigel::png {
 
@@ -58,8 +59,9 @@ public:
 
   explicit PNGContext(const std::filesystem::path &path) : PNGContext(spng_ctx_new(0)) {
     try {
-      if (const errno_t error = fopen_s(&stream_, path.generic_string().c_str(), "rb");
-          0 != error) {
+      std::FILE *file = nullptr;
+
+      if (const errno_t error = fopen_s(&file, path.generic_string().c_str(), "rb"); 0 != error) {
         std::ostringstream oss;
         std::array<char, 1024> buffer = {};
 
@@ -72,7 +74,9 @@ public:
         throw Exception("Error opening file: " + oss.str());
       }
 
-      if (const int status = spng_set_png_file(context_, stream_); 0 != status) {
+      stream_ = utilities::File(file);
+
+      if (const int status = spng_set_png_file(context_, stream_.get()); 0 != status) {
         throw Exception(spng_strerror(status));
       }
     } catch (const Exception &) {
@@ -151,16 +155,10 @@ private:
     SetChunkLimits(1024ULL * 1024ULL * 64ULL);
   }
 
-  void Destroy() {
-    if (nullptr != stream_) {
-      fclose(stream_);
-    }
-
-    spng_ctx_free(context_);
-  }
+  void Destroy() { spng_ctx_free(context_); }
 
   spng_ctx *context_ = nullptr;
-  FILE *stream_ = nullptr;
+  utilities::File stream_;
 };
 
 template <typename T> void ImportInternal(T &image, const int format, PNGContext &context) {

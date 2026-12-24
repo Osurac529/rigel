@@ -32,7 +32,7 @@ void Group::AddChild(std::shared_ptr<Node> child) {
   children_.push_back(std::move(child));
 }
 
-void Group::RemoveChild(std::shared_ptr<Node> child) {
+void Group::RemoveChild(const std::shared_ptr<Node>& child) {
   children_.erase(children_.begin(), std::remove(children_.begin(), children_.end(), child));
 }
 
