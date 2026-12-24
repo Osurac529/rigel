@@ -82,5 +82,6 @@
 #include "rigel/utilities/binary_input_stream.hpp"
 #include "rigel/utilities/binary_output_stream.hpp"
 #include "rigel/utilities/byte_suffix.hpp"
+#include "rigel/utilities/numeric_cast.hpp"
 #include "rigel/utilities/string.hpp"
 #include "rigel/window.hpp"

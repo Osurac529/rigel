@@ -49,14 +49,6 @@ namespace {
 
 class PNGContext {
 public:
-  explicit PNGContext(spng_ctx *context) : context_(context) {
-    if (nullptr == context_) {
-      throw Exception("Failed to initialize png decoder.");
-    }
-
-    SetChunkLimits(1024ULL * 1024ULL * 64ULL);
-  }
-
   explicit PNGContext(const std::byte *data, const std::size_t size) : PNGContext(spng_ctx_new(0)) {
     if (const int status = spng_set_png_buffer(context_, data, size); 0 != status) {
       spng_ctx_free(context_);
@@ -151,6 +143,14 @@ public:
   }
 
 private:
+  explicit PNGContext(spng_ctx *context) : context_(context) {
+    if (nullptr == context_) {
+      throw Exception("Failed to initialize png decoder.");
+    }
+
+    SetChunkLimits(1024ULL * 1024ULL * 64ULL);
+  }
+
   void Destroy() {
     if (nullptr != stream_) {
       fclose(stream_);

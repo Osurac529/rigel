@@ -2,6 +2,7 @@
 
 #include <iostream>
 
+#include "../import_export/jpg_importer.hpp"
 #include "../import_export/png_importer.hpp"
 #include "rigel/exception.hpp"
 #include "rigel/image/image2d.hpp"
@@ -13,7 +14,8 @@ namespace rigel::image {
 
 namespace {
 
-constexpr std::string_view png_extension = ".png";
+constexpr std::string_view PNG_EXTENSION = ".png";
+constexpr std::string_view JPG_EXTENSION = ".jpg";
 
 template <typename T>
 void ImportInternal(
@@ -22,15 +24,15 @@ void ImportInternal(
     [[maybe_unused]] const ImageImporter::Options &options) {
   const std::filesystem::path extension = path.extension().generic_string();
 
-  if (png_extension == extension) {
+  if (PNG_EXTENSION == extension) {
     png::Import(image, path);
-
-    return;
+  } else if (JPG_EXTENSION == extension) {
+    jpg::Import(image, path);
+  } else {
+    throw Exception(
+        "Unknown image import extension: " + extension.generic_string() +
+        " from path: " + path.generic_string());
   }
-
-  throw Exception(
-      "Unknown image import extension: " + extension.generic_string() +
-      " from path: " + path.generic_string());
 }
 
 [[nodiscard]] bool IsPNG(const std::byte *data, const std::size_t size) {
@@ -53,14 +55,11 @@ void ImportInternal(
     [[maybe_unused]] const ImageImporter::Options &options) {
   if (IsPNG(data, size)) {
     png::Import(image, data, size);
-
-    return;
+  } else if (IsJPG(data, size)) {
+    jpg::Import(image, data, size);
+  } else {
+    throw Exception("Unknown image memory import.");
   }
-
-  if (IsJPG(data, size)) {
-  }
-
-  throw Exception("Unknown image memory import.");
 }
 
 } // namespace
@@ -130,8 +129,12 @@ void ImageImporter::Import(
 Header ImageImporter::ReadHeader(const std::filesystem::path &path) {
   const std::string extension = path.extension().generic_string();
 
-  if (png_extension == extension) {
+  if (PNG_EXTENSION == extension) {
     return png::ReadHeader(path);
+  }
+
+  if (JPG_EXTENSION == extension) {
+    return jpg::ReadHeader(path);
   }
 
   throw Exception(
@@ -141,6 +144,10 @@ Header ImageImporter::ReadHeader(const std::filesystem::path &path) {
 Header ImageImporter::ReadHeader(const std::byte *data, const std::size_t size) {
   if (IsPNG(data, size)) {
     return png::ReadHeader(data, size);
+  }
+
+  if (IsJPG(data, size)) {
+    return jpg::ReadHeader(data, size);
   }
 
   throw Exception("No importer for memory image extension.");
