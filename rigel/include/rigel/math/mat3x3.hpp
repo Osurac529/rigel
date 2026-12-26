@@ -32,8 +32,8 @@ public:
   }
 
   // clang-format off
-  explicit mat3x3(const T m00, const T m01, const T m02,   // column 0
-                  const T m10, const T m11, const T m12,   // column 1
+  explicit mat3x3(const T m00, const T m01, const T m02,            // column 0
+                  const T m10, const T m11, const T m12,            // column 1
                   const T m20, const T m21, const T m22) noexcept : // column 2
           matrix_{m00, m01, m02, 
                   m10, m11, m12,
@@ -122,6 +122,26 @@ public:
     std::swap(matrix_[3], matrix_[1]);
     std::swap(matrix_[2], matrix_[6]);
     std::swap(matrix_[5], matrix_[7]);
+
+    return *this;
+  }
+
+  [[nodiscard]] static const mat3x3 &GetSimilarityMatrix() {
+    // clang-format off
+    static const mat3x3 SIMILARITY_MATRIX(1, 0,  0,
+                                          0, 1,  0,
+                                          0, 0, -1);
+    // clang-format on
+
+    return SIMILARITY_MATRIX;
+  }
+
+  [[nodiscard]] mat3x3 HandednessChanged() const {
+    return GetSimilarityMatrix() * *this * GetSimilarityMatrix();
+  }
+
+  mat3x3 &HandednessChange() {
+    *this = GetSimilarityMatrix() * *this * GetSimilarityMatrix();
 
     return *this;
   }

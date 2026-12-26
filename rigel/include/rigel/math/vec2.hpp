@@ -112,10 +112,11 @@ public:
   }
 
   vec2 &operator++(std::int32_t) {
-    ++x_;
-    ++y_;
+    vec2 copy = *this;
 
-    return *this;
+    ++(*this);
+
+    return copy;
   }
 
   vec2 &operator--() {
@@ -125,11 +126,12 @@ public:
     return *this;
   }
 
-  vec2 &operator--(std::int32_t) {
-    --x_;
-    --y_;
+  vec2 operator--(std::int32_t) {
+    vec2 copy = *this;
 
-    return *this;
+    --(*this);
+
+    return copy;
   }
 
   auto operator<=>(const vec2 &) const = default;

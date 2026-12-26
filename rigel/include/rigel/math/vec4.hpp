@@ -148,13 +148,12 @@ public:
     return *this;
   }
 
-  vec4 &operator++(std::int32_t) {
-    ++x_;
-    ++y_;
-    ++z_;
-    ++w_;
+  vec4 operator++(std::int32_t) {
+    vec4 copy = *this;
 
-    return *this;
+    ++(*this);
+
+    return copy;
   }
 
   vec4 &operator--() {
@@ -166,13 +165,12 @@ public:
     return *this;
   }
 
-  vec4 &operator--(std::int32_t) {
-    --x_;
-    --y_;
-    --z_;
-    --w_;
+  vec4 operator--(std::int32_t) {
+    vec4 copy = *this;
 
-    return *this;
+    --(*this);
+
+    return copy;
   }
 
   auto operator<=>(const vec4 &) const = default;
@@ -253,8 +251,8 @@ public:
   vec4 &operator*=(const T &rhs) {
     x_ *= rhs;
     y_ *= rhs;
-    z_ += rhs;
-    w_ += rhs;
+    z_ *= rhs;
+    w_ *= rhs;
 
     return *this;
   }

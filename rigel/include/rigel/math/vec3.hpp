@@ -5,8 +5,8 @@
 #include <functional>
 #include <istream>
 #include <ostream>
-#include <vector>
 #include <utility>
+#include <vector>
 
 namespace rigel::math {
 
@@ -132,12 +132,12 @@ public:
     return *this;
   }
 
-  vec3 &operator++(std::int32_t) {
-    ++x_;
-    ++y_;
-    ++z_;
+  vec3 operator++(std::int32_t) {
+    vec3 copy = *this;
 
-    return *this;
+    ++(*this);
+
+    return copy;
   }
 
   vec3 &operator--() {
@@ -148,12 +148,12 @@ public:
     return *this;
   }
 
-  vec3 &operator--(std::int32_t) {
-    --x_;
-    --y_;
-    --z_;
+  vec3 operator--(std::int32_t) {
+    vec3 copy = *this;
 
-    return *this;
+    --(*this);
+
+    return copy;
   }
 
   auto operator<=>(const vec3 &) const = default;

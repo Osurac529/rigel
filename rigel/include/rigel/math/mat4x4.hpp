@@ -167,6 +167,27 @@ public:
     return *this;
   }
 
+  [[nodiscard]] static const mat4x4 &GetSimilarityMatrix() {
+    // clang-format off
+    static const mat4x4 SIMILARITY_MATRIX(1, 0,  0, 0, 
+                                          0, 1,  0, 0,
+                                          0, 0, -1, 0,
+                                          0, 0,  0, 1);
+    // clang-format on
+
+    return SIMILARITY_MATRIX;
+  }
+
+  [[nodiscard]] mat4x4 HandednessChanged() const {
+    return GetSimilarityMatrix() * *this * GetSimilarityMatrix();
+  }
+
+  mat4x4 &HandednessChange() {
+    *this = GetSimilarityMatrix() * *this * GetSimilarityMatrix();
+
+    return *this;
+  }
+
   [[nodiscard]] const T *operator[](const std::size_t column_index) const {
     return &matrix_[4ULL * column_index];
   }

@@ -462,9 +462,8 @@ void ReadScenes(
 
     if (node_json.contains("matrix")) {
       math::mat4x4f matrix(node_json["matrix"].get<std::array<float, 16>>());
-      const math::mat4x4f HANDEDNESS(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1);
-
-      node = scene_graph::Transform::Create(HANDEDNESS * matrix * HANDEDNESS);
+      matrix.HandednessChange();
+      node = scene_graph::Transform::Create(matrix);
     } else if (
         node_json.contains("translation") || node_json.contains("rotation") ||
         node_json.contains("scale")) {
