@@ -68,6 +68,10 @@ void Camera::LookAt(const math::vec3f &eye, const math::vec3f &target, const mat
   camera_to_world_.SetColumn(1, math::vec4f(y_axis, 0));
   camera_to_world_.SetColumn(2, math::vec4f(z_axis, 0));
   camera_to_world_.SetColumn(3, eye.Homogeneous());
+
+  // todo: these angles need to be calculated based on the lookat
+  heading_angle_ = 0;
+  pitch_angle_ = 0;
 }
 
 void Camera::SetPosition(const math::vec3f &position) {

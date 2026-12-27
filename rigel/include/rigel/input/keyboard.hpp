@@ -8,6 +8,7 @@
 namespace rigel::input {
 
 enum class Key : std::uint8_t {
+  K_UNKNOWN,
   K_A,
   K_B,
   K_C,

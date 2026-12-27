@@ -266,13 +266,13 @@ webgpu::Texture Application::GetCurrentTexture() {
   return surface_texture.texture();
 }
 
-void Application::HandleEvents(const std::function<void(const Event &)> &input_handler) {
+void Application::HandleEvents() {
   Event event{};
   event.order = EventOrder::BEGIN;
   event.window_handle = window_.GetHandle();
 
-  if (input_handler) {
-    input_handler(event);
+  if (on_event_) {
+    on_event_(event);
   }
 
   event.order = EventOrder::SEQUENTIAL;
@@ -288,9 +288,10 @@ void Application::HandleEvents(const std::function<void(const Event &)> &input_h
     event.lparam = msg.lParam;
     event.wparam = msg.wParam;
     event.message = msg.message;
+    event.screen_point.Set(msg.pt.x, msg.pt.y);
 
-    if (input_handler) {
-      input_handler(event);
+    if (on_event_) {
+      on_event_(event);
     }
 
     ::TranslateMessage(&msg);
@@ -321,6 +322,11 @@ void Application::HandleEvents(const std::function<void(const Event &)> &input_h
 
 void Application::SetOnResize(std::function<void(std::uint32_t, std::uint32_t)> on_resize) {
   on_resize_ = std::move(on_resize);
+}
+
+void Application::SetOnEvent(std::function<void(const Event &)> on_event) {
+  on_event_ = std::move(on_event);
+  window_.SetOnEvent(on_event_);
 }
 
 WGPUStatus Application::Present() {

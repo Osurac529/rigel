@@ -76,7 +76,7 @@ public:
   [[nodiscard]] T Dot(const vec3 &vec) const { return x_ * vec.x_ + y_ * vec.y_ + z_ * vec.z_; }
 
   [[nodiscard]] vec3 Cross(const vec3 &rhs) const {
-    return vec3(y_ * rhs.z_ - z_ * rhs.y_, z_ * rhs.x_ - x_ * rhs.z_, x_ * rhs.z_ - y_ * rhs.x_);
+    return vec3(y_ * rhs.z_ - z_ * rhs.y_, z_ * rhs.x_ - x_ * rhs.z_, x_ * rhs.y_ - y_ * rhs.x_);
   }
 
   [[nodiscard]] vec3 Normalized() const { return *this / Length(); }

@@ -4,6 +4,8 @@
 #include <functional>
 #include <string>
 
+#include "rigel/math/vec2.hpp"
+
 #ifdef _WIN32
 #include <windows.h>
 using WindowHandle = HWND;
@@ -19,13 +21,14 @@ namespace rigel {
 enum class EventOrder : std::uint8_t { BEGIN, SEQUENTIAL };
 
 struct Event {
-  EventOrder order;
-  WindowHandle window_handle;
+  EventOrder order = EventOrder::BEGIN;
+  WindowHandle window_handle{};
+  math::vec2i screen_point;
 
 #ifdef _WIN32
-  WPARAM wparam;
-  LPARAM lparam;
-  UINT message;
+  WPARAM wparam = 0;
+  LPARAM lparam = 0;
+  UINT message = 0;
 #endif
 };
 
@@ -52,6 +55,8 @@ public:
 
   void SetOnResize(std::function<void(std::uint32_t, std::uint32_t)> on_resize);
 
+  void SetOnEvent(std::function<void(const Event &)> on_event);
+
 private:
   static LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -60,6 +65,7 @@ private:
   WindowHandle window_;
   std::function<void()> on_destroy_;
   std::function<void(std::uint32_t, std::uint32_t)> on_resize_;
+  std::function<void(const Event &)> on_event_;
 };
 
 } // namespace rigel

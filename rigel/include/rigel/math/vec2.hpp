@@ -59,6 +59,8 @@ public:
     return vec2<U>(static_cast<U>(x_), static_cast<U>(y_));
   }
 
+  [[nodiscard]] T Distance(const vec2 &other) const { return (*this - other).Length(); }
+
   [[nodiscard]] T LengthSquared() const { return x_ * x_ + y_ * y_; }
 
   [[nodiscard]] T Length() const { return std::sqrt(LengthSquared()); }

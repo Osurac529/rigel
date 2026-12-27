@@ -48,6 +48,15 @@ int main() {
       engine.SetCameraToProjection(camera.camera_to_projection());
     });
 
+    input::Keyboard keyboard;
+    input::Mouse mouse(application.window().GetHandle());
+    mouse.sensitivity(0.4f);
+
+    application.SetOnEvent([&keyboard, &mouse](const Event &event) {
+      keyboard.HandleEvent(event);
+      mouse.HandleEvent(event);
+    });
+
     // put a point light in front of object
     const graphics::PointLight point_light(
         sphere.radius() * 4, sphere.center() + math::vec3f{0, 0, -sphere.radius() * 2},
@@ -74,10 +83,6 @@ int main() {
               << "\npoint light: " << point_light.position() << " " << point_light.radius()
               << "\ncamera position:" << camera.GetPosition() << '\n';
 
-    input::Keyboard keyboard;
-    input::Mouse mouse(application.window().GetHandle());
-    mouse.sensitivity(0.4f);
-
     while (application.IsRunning()) {
       angle += 0.005f;
 
@@ -87,10 +92,7 @@ int main() {
 
       // asset_instance.draw_uniform.local_to_world(queue, transform_matrix);
 
-      application.HandleEvents([&keyboard, &mouse](const Event &event) {
-        keyboard.HandleEvent(event);
-        mouse.HandleEvent(event);
-      });
+      application.HandleEvents();
 
       if (keyboard.IsDown(input::Key::K_ESCAPE)) {
         application.Stop();

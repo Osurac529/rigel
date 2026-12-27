@@ -38,13 +38,15 @@ public:
 
   void Stop();
 
-  void HandleEvents(const std::function<void(const Event &)> &input_handler = {});
+  void HandleEvents();
 
   [[nodiscard]] webgpu::Texture GetCurrentTexture();
 
   [[nodiscard]] WGPUStatus Present();
 
   void SetOnResize(std::function<void(std::uint32_t, std::uint32_t)> on_resize);
+
+  void SetOnEvent(std::function<void(const Event &)> on_event);
 
   [[nodiscard]] webgpu::Device &device();
 
@@ -66,6 +68,7 @@ private:
   webgpu::SurfaceConfigurator surface_configurator_;
   std::function<void(int key, float mouse_x, float mouse_y)> input_handler_;
   std::function<void(std::uint32_t, std::uint32_t)> on_resize_;
+  std::function<void(const Event &)> on_event_;
 };
 
 } // namespace rigel

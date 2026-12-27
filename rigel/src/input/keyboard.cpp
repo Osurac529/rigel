@@ -23,6 +23,8 @@ namespace {
     return Key::K_LEFT_SHIFT;
   case VK_RSHIFT:
     return Key::K_RIGHT_SHIFT;
+  case VK_MENU:
+    return 0 == (lparam & (1 << 24)) ? Key::K_LEFT_ALT : Key::K_RIGHT_ALT;
   case VK_TAB:
     return Key::K_TAB;
   case VK_SPACE:
@@ -131,7 +133,7 @@ namespace {
     break;
   }
 
-  throw Exception("Unknown keyboard key.");
+  return Key::K_UNKNOWN;
 }
 
 } // namespace

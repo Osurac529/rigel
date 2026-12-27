@@ -46,19 +46,15 @@ Mouse::~Mouse() noexcept {
 
     if (0 == RegisterRawInputDevices(&raw_input_device, 1, sizeof(raw_input_device))) {
       // do not throw exception in a destructor
-      std::cout << "Could not register for mouse input.\n";
+      std::puts("Could not register for mouse input.\n");
     }
   } catch (...) {
-    // std::cout << "unknown exception\n";
+    std::puts("unknown exception\n");
     std::abort();
   }
 }
 
 void Mouse::ParseInput(const LPARAM lparam) {
-  if (!inside_window_) {
-    return;
-  }
-
   constexpr UINT ERROR_CODE = static_cast<UINT>(-1);
   RAWINPUT raw_input;
   UINT size = sizeof(raw_input);
@@ -84,26 +80,6 @@ void Mouse::ParseInput(const LPARAM lparam) {
     relative_y_ += static_cast<float>(raw_mouse.lLastY) * scale_;
   }
 
-  if (0 != (button_flags & RI_MOUSE_LEFT_BUTTON_DOWN)) {
-    left_button_ = true;
-    HideCursor();
-  } else if (0 != (button_flags & RI_MOUSE_LEFT_BUTTON_UP)) {
-    left_button_ = false;
-    ShowCursor();
-  }
-
-  if (0 != (button_flags & RI_MOUSE_MIDDLE_BUTTON_DOWN)) {
-    middle_button_ = true;
-  } else if (0 != (button_flags & RI_MOUSE_MIDDLE_BUTTON_UP)) {
-    middle_button_ = false;
-  }
-
-  if (0 != (button_flags & RI_MOUSE_RIGHT_BUTTON_DOWN)) {
-    right_button_ = true;
-  } else if (0 != (button_flags & RI_MOUSE_RIGHT_BUTTON_UP)) {
-    right_button_ = false;
-  }
-
   if (0 != (button_flags & RI_MOUSE_WHEEL)) {
     const auto wheel_delta = static_cast<std::int16_t>(
         raw_mouse.usButtonData); // NOLINT(cppcoreguidelines-pro-type-union-access)
@@ -119,12 +95,85 @@ void Mouse::HandleEvent(const Event &event) {
     mouse_wheel_ = 0;
   }
 
-  if (WM_MOUSEMOVE == event.message) {
+  switch (event.message) {
+  case WM_MOUSEMOVE: {
+    if (inside_window_) {
+      break;
+    }
+
     inside_window_ = true;
-  } else if (WM_MOUSELEAVE == event.message) {
+
+    TRACKMOUSEEVENT trace_mouse_event{};
+    trace_mouse_event.cbSize = sizeof(TRACKMOUSEEVENT);
+    trace_mouse_event.dwFlags =
+        TME_LEAVE; // Fires WM_MOUSELEAVE when cursor exits client area (including onto title bar)
+    trace_mouse_event.hwndTrack = event.window_handle;
+    TrackMouseEvent(&trace_mouse_event);
+
+    break;
+  }
+
+  case WM_MOUSELEAVE: {
     inside_window_ = false;
-  } else if (WM_INPUT == event.message) {
+
+    break;
+  }
+
+  case WM_LBUTTONDOWN: {
+    left_button_ = true;
+    break;
+  }
+
+  case WM_MBUTTONDOWN: {
+    middle_button_ = true;
+    break;
+  }
+
+  case WM_RBUTTONDOWN: {
+    right_button_ = true;
+    break;
+  }
+
+  case WM_LBUTTONUP: {
+    left_button_ = false;
+    break;
+  }
+
+  case WM_MBUTTONUP: {
+    middle_button_ = false;
+    break;
+  }
+
+  case WM_RBUTTONUP: {
+    right_button_ = false;
+    break;
+  }
+
+  case WM_CAPTURECHANGED: {
+    // Windows can forcibly take mouse capture away, for example alt-tab.
+    if (reinterpret_cast<HWND>(event.lparam) != // NOLINT(performance-no-int-to-ptr)
+        event.window_handle) {
+      ShowCursor();
+      captured_ = left_button_ = middle_button_ = right_button_ = false;
+    }
+
+    break;
+  }
+
+  case WM_INPUT: {
     ParseInput(event.lparam);
+    break;
+  }
+
+  default:
+    // do nothing
+    break;
+  }
+
+  if (left_button_ || middle_button_ || right_button_) {
+    Capture(event);
+  } else if (!left_button_ && !middle_button_ && !right_button_) {
+    Release();
   }
 }
 
@@ -159,6 +208,30 @@ void Mouse::sensitivity(const float sensitivity) {
 
 float Mouse::sensitivity() const {
   return sensitivity_;
+}
+
+void Mouse::Capture(const Event &event) {
+  if (captured_) {
+    return;
+  }
+
+  HideCursor();
+  SetCapture(event.window_handle);
+
+  mouse_restore_position_ = event.screen_point;
+  captured_ = true;
+}
+
+void Mouse::Release() {
+  if (!captured_) {
+    return;
+  }
+
+  ReleaseCapture();
+  ShowCursor();
+  SetCursorPos(mouse_restore_position_.x(), mouse_restore_position_.y());
+
+  captured_ = false;
 }
 
 } // namespace rigel::input

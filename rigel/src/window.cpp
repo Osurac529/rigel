@@ -100,6 +100,10 @@ void Window::SetOnResize(std::function<void(std::uint32_t, std::uint32_t)> on_re
   on_resize_ = std::move(on_resize);
 }
 
+void Window::SetOnEvent(std::function<void(const Event &)> on_event) {
+  on_event_ = std::move(on_event);
+}
+
 std::uint32_t Window::GetWidth() const {
   return width_;
 }
@@ -125,7 +129,7 @@ LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
 
   switch (uMsg) {
   case WM_DESTROY: {
-    if (window->on_destroy_) {
+    if (nullptr != window && window->on_destroy_) {
       window->on_destroy_();
     }
 
@@ -147,6 +151,23 @@ LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM 
   }
 
   default: {
+    if (nullptr != window && window->on_event_) {
+      Event event{};
+      event.lparam = lParam;
+      event.wparam = wParam;
+      event.message = uMsg;
+      event.window_handle = hwnd;
+      event.order = EventOrder::SEQUENTIAL;
+
+      POINT point;
+
+      if (TRUE == GetCursorPos(&point)) {
+        event.screen_point.Set(point.x, point.y);
+      }
+
+      window->on_event_(event);
+    }
+
     break;
   }
   }
