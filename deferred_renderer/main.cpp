@@ -73,11 +73,10 @@ int main() {
       fit_distance = near_z + sphere.radius();
     }
 
-    const math::vec3f home_camera_position(0, 0, -fit_distance);
+    const math::vec3f home_camera_position(fit_distance, fit_distance, -fit_distance);
     const math::vec3f home_camera_target(0, 0, 0);
 
     camera.LookAt(home_camera_position, home_camera_target);
-    engine.SetWorldToCamera(camera.world_to_camera());
 
     std::cout << "center: " << sphere.center() << " radius: " << sphere.radius()
               << "\npoint light: " << point_light.position() << " " << point_light.radius()

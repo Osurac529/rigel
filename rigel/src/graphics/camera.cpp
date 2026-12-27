@@ -47,14 +47,12 @@ void Camera::MoveBackward(const float scale) {
 }
 
 void Camera::Orient(const float heading_degrees, const float pitch_degrees) {
-  heading_angle_ += heading_degrees;
-  pitch_angle_ += pitch_degrees;
-
   const math::vec4f position = camera_to_world_.column(3);
 
-  camera_to_world_ = math::mat4x4f(
-      math::mat3x3f(math::MakeYRotation, math::ToRadians(heading_angle_)) *
-      math::mat3x3f(math::MakeXRotation, math::ToRadians(pitch_angle_)));
+  camera_to_world_ = math::mat4x4f{
+      math::mat3x3f{math::MakeYRotation, math::ToRadians(heading_degrees)} *
+      math::mat3x3{camera_to_world_} *
+      math::mat3x3f{math::MakeXRotation, math::ToRadians(pitch_degrees)}};
 
   camera_to_world_.SetColumn(3, position);
 }
@@ -68,10 +66,6 @@ void Camera::LookAt(const math::vec3f &eye, const math::vec3f &target, const mat
   camera_to_world_.SetColumn(1, math::vec4f(y_axis, 0));
   camera_to_world_.SetColumn(2, math::vec4f(z_axis, 0));
   camera_to_world_.SetColumn(3, eye.Homogeneous());
-
-  // todo: these angles need to be calculated based on the lookat
-  heading_angle_ = 0;
-  pitch_angle_ = 0;
 }
 
 void Camera::SetPosition(const math::vec3f &position) {

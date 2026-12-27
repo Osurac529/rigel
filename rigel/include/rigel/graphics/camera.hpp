@@ -54,8 +54,6 @@ private:
   float far_z_ = 10'000;
   float vertical_field_of_view_ = 60;
   float aspect_ratio_ = 1;
-  float heading_angle_ = 0;
-  float pitch_angle_ = 0;
   math::mat4x4f camera_to_world_;
   math::mat4x4f camera_to_projection_;
 };
