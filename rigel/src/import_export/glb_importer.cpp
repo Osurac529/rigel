@@ -559,6 +559,10 @@ void ReadScenes(
   return image_index_map;
 }
 
+[[nodiscard]] std::uint32_t ReadAttributeOffset(const std::string &attribute_name) {
+  return utilities::FromString<std::uint32_t>(attribute_name.substr(attribute_name.find('_') + 1));
+}
+
 void ReadGeometry(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     std::unordered_map<std::size_t, std::vector<std::uint32_t>> &mesh_index_map,
@@ -580,31 +584,19 @@ void ReadGeometry(
       ReadAttribute(geometry, geometry::TANGENT_ATTRIBUTE, accessor_index, json, buffers);
     } else if (attribute_name.starts_with("TEXCOORD_")) {
       ReadAttribute(
-          geometry,
-          geometry::TEXTURE_ATTRIBUTE_BEGIN +
-              utilities::FromString<std::uint32_t>(
-                  attribute_name.substr(attribute_name.find('_') + 1)),
+          geometry, geometry::TEXTURE_ATTRIBUTE_BEGIN + ReadAttributeOffset(attribute_name),
           accessor_index, json, buffers);
     } else if (attribute_name.starts_with("COLOR_")) {
       ReadAttribute(
-          geometry,
-          geometry::COLOR_ATTRIBUTE_BEGIN +
-              utilities::FromString<std::uint32_t>(
-                  attribute_name.substr(attribute_name.find('_') + 1)),
+          geometry, geometry::COLOR_ATTRIBUTE_BEGIN + ReadAttributeOffset(attribute_name),
           accessor_index, json, buffers);
     } else if (attribute_name.starts_with("JOINTS_")) {
       ReadAttribute(
-          geometry,
-          geometry::JOINTS_ATTRIBUTE_BEGIN +
-              utilities::FromString<std::uint32_t>(
-                  attribute_name.substr(attribute_name.find('_') + 1)),
+          geometry, geometry::JOINTS_ATTRIBUTE_BEGIN + ReadAttributeOffset(attribute_name),
           accessor_index, json, buffers);
     } else if (attribute_name.starts_with("WEIGHTS_")) {
       ReadAttribute(
-          geometry,
-          geometry::WEIGHTS_ATTRIBUTE_BEGIN +
-              utilities::FromString<std::uint32_t>(
-                  attribute_name.substr(attribute_name.find('_') + 1)),
+          geometry, geometry::WEIGHTS_ATTRIBUTE_BEGIN + ReadAttributeOffset(attribute_name),
           accessor_index, json, buffers);
     } else {
       std::cout << "skipping attribute " << attribute_name << '\n';

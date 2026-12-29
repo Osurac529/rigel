@@ -21,6 +21,7 @@ int main() {
 
     graphics::CPUAssetLibraryBuilder asset_library_builder;
     asset_library_builder.Import(R"(C:\Users\miker\Downloads\2CylinderEngine.glb)");
+    // asset_library_builder.Import(R"(C:\Users\miker\Downloads\WaterBottle.glb)");
 
     graphics::AssetLibrary asset_library = asset_library_builder.Build().Build(device);
     // asset_library.Load("C:\\Users\\miker\\to_rigel_mesh\\asset_library.ral", device);
@@ -64,8 +65,7 @@ int main() {
     engine.AddLight(point_light);
 
     float angle = 0;
-    std::uint32_t frame_count = 0;
-    auto last_time = std::chrono::steady_clock::now();
+    utilities::FrameRateMonitor frame_rate_monitor;
 
     float fit_distance = sphere.radius() / std::tan(vertical_field_of_view * 0.5f);
 
@@ -82,7 +82,13 @@ int main() {
               << "\npoint light: " << point_light.position() << " " << point_light.radius()
               << "\ncamera position:" << camera.GetPosition() << '\n';
 
+    utilities::Timer timer;
+    float elapsed_seconds = 0;
+
     while (application.IsRunning()) {
+      timer.Begin();
+
+      const float speed = sphere.radius() / 2 * elapsed_seconds;
       angle += 0.005f;
 
       // const math::mat4x4f transform_matrix = math::mat4x4f(math::MakeXRotation, angle) *
@@ -98,19 +104,19 @@ int main() {
       }
 
       if (keyboard.IsDown(input::Key::K_W)) {
-        camera.MoveForward();
+        camera.MoveForward(speed);
       }
 
       if (keyboard.IsDown(input::Key::K_S)) {
-        camera.MoveBackward();
+        camera.MoveBackward(speed);
       }
 
       if (keyboard.IsDown(input::Key::K_A)) {
-        camera.StrafeLeft();
+        camera.StrafeLeft(speed);
       }
 
       if (keyboard.IsDown(input::Key::K_D)) {
-        camera.StrafeRight();
+        camera.StrafeRight(speed);
       }
 
       if (keyboard.IsDown(input::Key::K_R)) {
@@ -136,16 +142,9 @@ int main() {
         std::cout << "failed present" << '\n';
       }
 
-      const auto now = std::chrono::steady_clock::now();
-      std::chrono::duration<double> elapsed_seconds = now - last_time;
+      frame_rate_monitor.Update([](const float frame_rate) { std::cout << frame_rate << '\n'; });
 
-      if (elapsed_seconds.count() >= 1) {
-        last_time = now;
-        std::cout << frame_count / elapsed_seconds.count() << '\n';
-        frame_count = 0;
-      }
-
-      ++frame_count;
+      elapsed_seconds = timer.ElapsedSeconds();
     }
   } catch (const std::exception &exception) {
     std::puts(exception.what());

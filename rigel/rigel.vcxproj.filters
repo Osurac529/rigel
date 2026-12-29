@@ -297,6 +297,12 @@
     <ClInclude Include="include\rigel\utilities\file.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClCompile Include="include\rigel\utilities\frame_rate_monitor.hpp">
+      <Filter>Header Files</Filter>
+    </ClCompile>
+    <ClInclude Include="include\rigel\utilities\timer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\application.cpp">
@@ -486,6 +492,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\import_export\jpg_importer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utilities\frame_rate_monitor.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\utilities\timer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
