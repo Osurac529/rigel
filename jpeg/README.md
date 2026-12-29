@@ -7,4 +7,4 @@
 1. Create an empty project named `jpeg` in the root of the rigel repository.
 1. Copy any project settings from what cmake created here `build/jpeg-static.vcxproj`.
 1. Copy `jversion.h`,`jconfig.h`, and `jconfigint.h` from the cmake `build` directory to the `rigel/jpeg` directory.
-1. Delete the `spng` directory under `libjpeg-turbo-3.2.2/src` because it will interfere with the real spng lirbary.
+1. The `spng` directory under `libjpeg-turbo-3.2.2/src` can cause trouble with the separate `spng` library. Make sure that the separate `spng` directory is in the include list before any of the jpeg include directories to fix that.
