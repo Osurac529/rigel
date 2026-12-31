@@ -19,6 +19,8 @@ using ShaderNameArray = std::array<std::string_view, geometry::ATTRIBUTE_END + 1
   map[geometry::TANGENT_ATTRIBUTE] = "t";
   map[geometry::TEXTURE_ATTRIBUTE_BEGIN] = "uv0";
   map[geometry::TEXTURE_ATTRIBUTE_BEGIN + 1] = "uv1";
+  map[geometry::JOINTS_ATTRIBUTE_BEGIN] = "j0";
+  map[geometry::WEIGHTS_ATTRIBUTE_BEGIN] = "w0";
 
   return map;
 }
@@ -51,6 +53,14 @@ constexpr ShaderNameArray SHADER_NAME_MAP = CreateShaderNameMap();
   }
 
   return stream.str();
+}
+
+[[nodiscard]] bool HasJoints(const VertexBufferLayout &layout) {
+  return std::ranges::any_of(
+      layout.attributes().begin(), layout.attributes().end(),
+      [](const WGPUVertexAttribute &attribute) {
+        return geometry::JOINTS_ATTRIBUTE_BEGIN == attribute.shaderLocation;
+      });
 }
 
 } // namespace
@@ -111,10 +121,35 @@ Engine::Engine(
                   .Build())
           .Build(device);
 
+  draw_joint_bind_group_layout_ =
+      webgpu::BindGroupLayoutBuilder()
+          .AddLayoutEntry(
+              webgpu::BindGroupLayoutEntryBuilder()
+                  .SetBinding(0)
+                  .SetVisibility(WGPUShaderStage_Vertex)
+                  .SetBufferBindingLayout(
+                      WGPUBufferBindingType_Uniform, DrawUniform(device).buffer().GetSize())
+                  .Build())
+          .AddLayoutEntry(
+              webgpu::BindGroupLayoutEntryBuilder()
+                  .SetBinding(1)
+                  .SetVisibility(WGPUShaderStage_Vertex)
+                  .SetBufferBindingLayout(
+                      WGPUBufferBindingType_ReadOnlyStorage, sizeof(math::mat4x4f))
+                  .Build())
+          .Build(device);
+
   UpdateRenderPassEncoderBuilder();
 }
 
 AssetInstance Engine::AddAsset(const AssetLibrary &asset_library, const Asset &asset) {
+  return AddAsset(asset_library, asset, {});
+}
+
+AssetInstance Engine::AddAsset(
+    const AssetLibrary &asset_library,
+    const Asset &asset,
+    const std::shared_ptr<Skin> &skin) {
   const VertexIndexBuffers &vertex_index_buffers =
       asset_library.vertex_index_buffers[asset.vertex_index_buffer];
   const VertexBufferLayout &vertex_buffer_layout = vertex_index_buffers.vertex_buffer.layout;
@@ -137,7 +172,7 @@ AssetInstance Engine::AddAsset(const AssetLibrary &asset_library, const Asset &a
 
   DrawUniform draw_uniform(device_);
 
-  draw_group.assets.emplace_back(*this, asset, draw_uniform);
+  draw_group.assets.emplace_back(*this, asset, draw_uniform, skin);
 
   return AssetInstance{std::move(draw_uniform)};
 }
@@ -177,6 +212,13 @@ bounding_volume::Sphere Engine::AddScene(
   return sphere;
 }
 
+bounding_volume::Sphere
+Engine::AddSkin(const AssetLibrary &asset_library, const std::shared_ptr<Skin> &skin) {
+  AddAsset(asset_library, asset_library.assets[skin->asset_index], skin);
+
+  return asset_library.assets[skin->asset_index].sphere;
+}
+
 void Engine::Resize(const std::uint32_t width, const std::uint32_t height) {
   const std::uint32_t scaled_width = width / render_scale_;
   const std::uint32_t scaled_height = height / render_scale_;
@@ -209,23 +251,60 @@ void Engine::Render(
   BlitPass(command_encoder, destination);
 }
 
+bool IsJoint(
+    const std::vector<std::shared_ptr<scene_graph::Node>> &joints,
+    const std::shared_ptr<scene_graph::Node> &node) {
+  for (const auto &joint : joints) {
+    if (node == joint) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+void Engine::UpdateSkin(AssetHolder &asset) {
+  scene_graph::State state;
+
+  state.function = std::make_shared<scene_graph::State::Function>(
+      [this,
+       &asset](const std::shared_ptr<scene_graph::Node> &node, const scene_graph::State &state) {
+        if (node->joint_index() >= asset.skin->inverse_bind_matrices.size()) {
+          return;
+        }
+
+        const math::mat4x4f global_transform =
+            state.matrix * asset.skin->inverse_bind_matrices[node->joint_index()];
+
+        queue_.WriteBuffer(
+            asset.joint_matrices_buffer, global_transform.data(), sizeof(math::mat4x4f),
+            node->joint_index() * sizeof(math::mat4x4f));
+      });
+
+  asset.skin->root->PostOrderTraverse(state);
+}
+
 void Engine::GeometryPass(const webgpu::CommandEncoder &command_encoder) {
   auto render_pass_encoder = render_pass_encoder_builder_.Build(command_encoder);
   render_pass_encoder.SetBindGroup(0, frame_bind_group_);
 
-  for (const auto &[vertex_buffer_layout, pipeline_group] : pipeline_groups_) {
+  for (auto &[vertex_buffer_layout, pipeline_group] : pipeline_groups_) {
     render_pass_encoder.SetPipeline(pipeline_group.pipeline);
 
-    for (const auto &[vertex_index_buffer_id, vertex_index_buffers] :
+    for (auto &[vertex_index_buffer_id, vertex_index_buffers] :
          pipeline_group.vertex_index_buffer_groups) {
       render_pass_encoder.SetVertexBuffer(0, vertex_index_buffers.vertex_buffer.buffer);
       render_pass_encoder.SetIndexBuffer(
           vertex_index_buffers.index_buffer.buffer, vertex_index_buffers.index_buffer.format);
 
-      for (const auto &[material_id, draw_group] : vertex_index_buffers.draw_groups) {
+      for (auto &[material_id, draw_group] : vertex_index_buffers.draw_groups) {
         render_pass_encoder.SetBindGroup(1, draw_group.material_bind_group);
 
-        for (const auto &asset : draw_group.assets) {
+        for (auto &asset : draw_group.assets) {
+          if (asset.skin) {
+            UpdateSkin(asset);
+          }
+
           render_pass_encoder.SetBindGroup(2, asset.draw_bind_group);
 
           render_pass_encoder.DrawIndexed(
@@ -275,15 +354,30 @@ void Engine::SetRenderScale(const std::uint32_t render_scale) {
 Engine::AssetHolder::AssetHolder(
     Engine &engine,
     const Asset &asset,
-    const DrawUniform &draw_uniform)
+    const DrawUniform &draw_uniform,
+    const std::shared_ptr<Skin> &skin)
     : base_vertex(asset.base_vertex), first_index(asset.first_index),
-      index_count(asset.index_count),
-      draw_bind_group(
-          webgpu::BindGroupBuilder()
-              .SetLayout(engine.draw_bind_group_layout_)
-              .AddBinding(
-                  webgpu::BindingBuilder().SetBinding(0).SetBuffer(draw_uniform.buffer()).Build())
-              .Build(engine.device_)) {}
+      index_count(asset.index_count), skin(skin) {
+  webgpu::BindGroupBuilder bind_group_builder;
+
+  if (skin) {
+    joint_matrices_buffer = webgpu::Buffer(
+        engine.device_, WGPUBufferUsage_CopyDst | WGPUBufferUsage_Storage,
+        skin->inverse_bind_matrices.size() * sizeof(math::mat4x4f));
+
+    bind_group_builder.SetLayout(engine.draw_joint_bind_group_layout_)
+        .AddBinding(
+            webgpu::BindingBuilder().SetBinding(1).SetBuffer(joint_matrices_buffer).Build());
+  } else {
+    bind_group_builder.SetLayout(engine.draw_bind_group_layout_);
+  }
+
+  draw_bind_group =
+      bind_group_builder
+          .AddBinding(
+              webgpu::BindingBuilder().SetBinding(0).SetBuffer(draw_uniform.buffer()).Build())
+          .Build(engine.device_);
+}
 
 Engine::DrawGroup::DrawGroup(webgpu::BindGroup material_bind_group)
     : material_bind_group(std::move(material_bind_group)) {}
@@ -316,8 +410,10 @@ Engine::PipelineGroup::PipelineGroup(
                  .SetLayout(
                      webgpu::PipelineLayoutBuilder()
                          .AddBindGroupLayout(engine.frame_bind_group_layout_)
-                         .AddBindGroupLayout(CPUMaterial::CreateBindGroupLayout(engine.device_))
-                         .AddBindGroupLayout(engine.draw_bind_group_layout_)
+                         .AddBindGroupLayout(CPUMaterial::GetBindGroupLayout(engine.device_))
+                         .AddBindGroupLayout(
+                             HasJoints(vertex_buffer_layout) ? engine.draw_joint_bind_group_layout_
+                                                             : engine.draw_bind_group_layout_)
                          .Build(engine.device_))
                  .SetDepthStencilState(engine.render_targets_.GetDepthStencilTarget().state())
                  .SetFragmentState(fragment_state_builder.SetShader(shader, "fs_main").Build())

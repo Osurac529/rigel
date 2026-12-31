@@ -60,10 +60,10 @@ public:
 
   [[nodiscard]] image::Header GetHeader() const {
     return {
-        .width = utilities::NumericCast<std::uint32_t>(context_.output_width),
-        .height = utilities::NumericCast<std::uint32_t>(context_.output_height),
+        .width = utilities::NumericCast<std::uint32_t>(context_.image_width),
+        .height = utilities::NumericCast<std::uint32_t>(context_.image_height),
         .bit_depth = 8,
-        .channels = utilities::NumericCast<std::uint32_t>(context_.output_components)};
+        .channels = utilities::NumericCast<std::uint32_t>(context_.num_components)};
   }
 
   void DecodeImage(void *data) {

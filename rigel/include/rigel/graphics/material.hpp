@@ -33,7 +33,7 @@ public:
     }
   };
 
-  [[nodiscard]] static webgpu::BindGroupLayout CreateBindGroupLayout(const webgpu::Device &device);
+  [[nodiscard]] static webgpu::BindGroupLayout GetBindGroupLayout(const webgpu::Device &device);
 
   void SetAlbedo(
       std::uint32_t texture_index,

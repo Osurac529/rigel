@@ -1,6 +1,7 @@
 #include "rigel/graphics/asset_library_builder.hpp"
 
 #include "rigel/exception.hpp"
+#include "rigel/utilities/numeric_cast.hpp"
 
 #include "../import_export/glb_importer.hpp"
 #include "../import_export/obj_importer.hpp"
@@ -15,31 +16,31 @@ CPUAssetLibraryBuilder::VertexIndexBuffersKey::VertexIndexBuffersKey(
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DR8 &&image) {
   material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
+  return utilities::NumericCast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DRG8 &&image) {
   material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
+  return utilities::NumericCast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DRGB8 &&image) {
   material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
+  return utilities::NumericCast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(image::Image2DRGBA8 &&image) {
   material_resources_.textures_.emplace_back(std::move(image));
 
-  return static_cast<std::uint32_t>(material_resources_.textures_.size() - 1);
+  return utilities::NumericCast<std::uint32_t>(material_resources_.textures_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(const WGPUSamplerDescriptor &sampler) {
   material_resources_.samplers_.push_back(sampler);
 
-  return static_cast<std::uint32_t>(material_resources_.samplers_.size() - 1);
+  return utilities::NumericCast<std::uint32_t>(material_resources_.samplers_.size() - 1);
 }
 
 std::uint32_t CPUAssetLibraryBuilder::Add(const geometry::Geometry &geometry) {
@@ -67,7 +68,7 @@ std::uint32_t CPUAssetLibraryBuilder::Add(
 
     vertex_index_buffers_.emplace_back(std::move(vertex_buffer), std::move(index_buffer));
     asset.vertex_index_buffer =
-        static_cast<VertexIndexBufferIndex>(vertex_index_buffers_.size() - 1);
+        utilities::NumericCast<VertexIndexBufferIndex>(vertex_index_buffers_.size() - 1);
     vertex_index_buffers_map_[key] = asset.vertex_index_buffer;
   } else {
     CPUVertexIndexBuffers &vertex_index_buffers = vertex_index_buffers_[iter->second];
@@ -78,13 +79,13 @@ std::uint32_t CPUAssetLibraryBuilder::Add(
 
   assets_.push_back(asset);
 
-  return static_cast<std::uint32_t>(assets_.size() - 1);
+  return utilities::NumericCast<std::uint32_t>(assets_.size() - 1);
 }
 
 MaterialIndex CPUAssetLibraryBuilder::Add(const CPUMaterial &material) {
   materials_.push_back(material);
 
-  return static_cast<MaterialIndex>(materials_.size() - 1);
+  return utilities::NumericCast<MaterialIndex>(materials_.size() - 1);
 }
 
 CPUMaterialBuilder CPUAssetLibraryBuilder::CreateMaterialBuilder() {
@@ -100,13 +101,14 @@ CPUAssetLibrary CPUAssetLibraryBuilder::Build() {
   asset_library.textures = std::move(material_resources_.textures_);
   asset_library.vertex_index_buffers = std::move(vertex_index_buffers_);
   asset_library.scenes = std::move(scenes_);
+  asset_library.skins = std::move(skins_);
 
   return asset_library;
 }
 
 MaterialIndex CPUAssetLibraryBuilder::default_material() {
   if (EMPTY_MATERIAL_INDEX == default_material_) {
-    default_material_ = static_cast<MaterialIndex>(materials_.size());
+    default_material_ = utilities::NumericCast<MaterialIndex>(materials_.size());
     materials_.push_back(CreateMaterialBuilder().Build());
   }
 
@@ -135,6 +137,12 @@ void CPUAssetLibraryBuilder::Import(
 
 void CPUAssetLibraryBuilder::Add(const std::shared_ptr<scene_graph::Group> &scene) {
   scenes_.push_back(scene);
+}
+
+std::uint32_t CPUAssetLibraryBuilder::Add(Skin &&skin) {
+  skins_.push_back(std::move(skin));
+
+  return utilities::NumericCast<std::uint32_t>(skins_.size() - 1);
 }
 
 } // namespace rigel::graphics

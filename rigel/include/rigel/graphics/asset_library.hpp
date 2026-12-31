@@ -24,6 +24,12 @@ struct VertexIndexBuffers {
   IndexBuffer index_buffer;
 };
 
+struct Skin {
+  std::shared_ptr<scene_graph::Group> root;
+  std::vector<math::mat4x4f> inverse_bind_matrices;
+  std::uint32_t asset_index;
+};
+
 struct AssetLibrary {
   std::uint16_t id = 0;
   std::vector<webgpu::Sampler> samplers;
@@ -32,6 +38,7 @@ struct AssetLibrary {
   std::vector<VertexIndexBuffers> vertex_index_buffers;
   std::vector<Asset> assets;
   std::vector<std::shared_ptr<scene_graph::Group>> scenes;
+  std::vector<std::shared_ptr<Skin>> skins;
 
   void Load(const std::filesystem::path &path, const webgpu::Device &device);
 };
@@ -62,6 +69,7 @@ struct CPUAssetLibrary {
   std::vector<CPUVertexIndexBuffers> vertex_index_buffers;
   std::vector<Asset> assets;
   std::vector<std::shared_ptr<scene_graph::Group>> scenes;
+  std::vector<Skin> skins;
 
   void Append(CPUAssetLibrary &asset_library);
 

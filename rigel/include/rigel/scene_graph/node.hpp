@@ -36,6 +36,14 @@ public:
     Traverse(state);
   }
 
+  [[nodiscard]] std::shared_ptr<Node> parent() const;
+
+  void parent(const std::shared_ptr<Node> &node);
+
+  void joint_index(std::uint32_t joint_index);
+
+  [[nodiscard]] std::uint32_t joint_index() const;
+
 protected:
   Node() = default;
 
@@ -44,6 +52,9 @@ protected:
       (*state.function)(shared_from_this(), state);
     }
   }
+
+  std::weak_ptr<Node> parent_;
+  std::uint32_t joint_index_ = std::numeric_limits<std::uint32_t>::max();
 };
 
 } // namespace rigel::scene_graph

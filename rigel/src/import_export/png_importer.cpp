@@ -36,13 +36,13 @@ namespace {
   switch (color_type) {
   case SPNG_COLOR_TYPE_GRAYSCALE:
     return 1;
+  case SPNG_COLOR_TYPE_INDEXED:
   case SPNG_COLOR_TYPE_TRUECOLOR:
     return 3;
   case SPNG_COLOR_TYPE_GRAYSCALE_ALPHA:
     return 2;
   case SPNG_COLOR_TYPE_TRUECOLOR_ALPHA:
     return 4;
-  case SPNG_COLOR_TYPE_INDEXED:
   default:
     throw Exception("Unsupported color type.");
   }

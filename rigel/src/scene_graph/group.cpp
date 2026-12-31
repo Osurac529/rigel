@@ -27,12 +27,12 @@ void Group::PostOrderTraverse(State state) {
 }
 
 void Group::AddChild(std::shared_ptr<Node> child) {
-  std::dynamic_pointer_cast<Leaf>(child)->parent(shared_from_this());
+  std::dynamic_pointer_cast<Node>(child)->parent(shared_from_this());
 
   children_.push_back(std::move(child));
 }
 
-void Group::RemoveChild(const std::shared_ptr<Node>& child) {
+void Group::RemoveChild(const std::shared_ptr<Node> &child) {
   children_.erase(children_.begin(), std::remove(children_.begin(), children_.end(), child));
 }
 

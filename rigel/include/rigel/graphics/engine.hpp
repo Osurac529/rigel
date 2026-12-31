@@ -39,6 +39,9 @@ public:
   bounding_volume::Sphere
   AddScene(const AssetLibrary &asset_library, const std::shared_ptr<scene_graph::Group> &scene);
 
+  bounding_volume::Sphere
+  AddSkin(const AssetLibrary &asset_library, const std::shared_ptr<Skin> &skin);
+
   // void RemoveAsset() {}
 
   void Resize(std::uint32_t width, std::uint32_t height);
@@ -69,22 +72,19 @@ public:
   //[[nodiscard]] const std::vector<DirectionalLight> &directional_lights() const;
 
 private:
-  void UpdateRenderPassEncoderBuilder();
-
-  void GeometryPass(const webgpu::CommandEncoder &command_encoder);
-
-  void LightingPass(const webgpu::CommandEncoder &command_encoder);
-
-  void
-  BlitPass(const webgpu::CommandEncoder &command_encoder, const webgpu::TextureView &destination);
-
   struct AssetHolder {
-    explicit AssetHolder(Engine &engine, const Asset &asset, const DrawUniform &draw_uniform);
+    explicit AssetHolder(
+        Engine &engine,
+        const Asset &asset,
+        const DrawUniform &draw_uniform,
+        const std::shared_ptr<Skin> &skin = {});
 
     std::int32_t base_vertex;
     std::uint32_t first_index;
     std::uint32_t index_count;
     webgpu::BindGroup draw_bind_group;
+    webgpu::Buffer joint_matrices_buffer;
+    std::shared_ptr<Skin> skin;
   };
 
   struct DrawGroup {
@@ -109,6 +109,22 @@ private:
     std::unordered_map<std::uint32_t, VertexIndexBufferGroup> vertex_index_buffer_groups;
   };
 
+  void UpdateRenderPassEncoderBuilder();
+
+  AssetInstance AddAsset(
+      const AssetLibrary &asset_library,
+      const Asset &asset,
+      const std::shared_ptr<Skin> &skin);
+
+  void UpdateSkin(AssetHolder &asset);
+
+  void GeometryPass(const webgpu::CommandEncoder &command_encoder);
+
+  void LightingPass(const webgpu::CommandEncoder &command_encoder);
+
+  void
+  BlitPass(const webgpu::CommandEncoder &command_encoder, const webgpu::TextureView &destination);
+
   webgpu::Device device_;
   webgpu::Queue queue_;
   std::unordered_map<VertexBufferLayout, PipelineGroup> pipeline_groups_;
@@ -118,6 +134,7 @@ private:
   webgpu::BindGroup frame_bind_group_;
   webgpu::BindGroupLayout frame_bind_group_layout_;
   webgpu::BindGroupLayout draw_bind_group_layout_;
+  webgpu::BindGroupLayout draw_joint_bind_group_layout_;
   webgpu::RenderPassEncoderBuilder render_pass_encoder_builder_;
   RenderTargets render_targets_;
   std::uint32_t render_scale_ = 1;

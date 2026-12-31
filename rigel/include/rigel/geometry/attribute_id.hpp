@@ -23,4 +23,7 @@ constexpr inline std::uint32_t WEIGHTS_ATTRIBUTE_END = WEIGHTS_ATTRIBUTE_BEGIN +
 constexpr inline std::uint32_t ATTRIBUTE_END = WEIGHTS_ATTRIBUTE_END;
 constexpr inline std::uint32_t EMPTY_ATTRIBUTE = std::numeric_limits<std::uint32_t>::max();
 
+// webgpu has a limit of 16 shader locations in a vertex shader
+static_assert(ATTRIBUTE_END <= 15);
+
 } // namespace rigel::geometry

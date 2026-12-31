@@ -5,7 +5,7 @@
 namespace rigel::graphics {
 
 [[nodiscard]] webgpu::BindGroupLayout
-CPUMaterial::CreateBindGroupLayout(const webgpu::Device &device) {
+CPUMaterial::GetBindGroupLayout(const webgpu::Device &device) {
   static webgpu::BindGroupLayout bind_group_layout;
 
   if (!bind_group_layout) {
@@ -113,7 +113,7 @@ webgpu::BindGroup CPUMaterial::Build(
   device.GetQueue().WriteBuffer(texture_coordinates_map_buffer, texture_coordinates_map.data());
 
   return webgpu::BindGroupBuilder()
-      .SetLayout(CreateBindGroupLayout(device))
+      .SetLayout(GetBindGroupLayout(device))
       .AddBinding(
           webgpu::BindingBuilder()
               .SetBinding(0)

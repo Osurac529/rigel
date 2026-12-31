@@ -1,6 +1,6 @@
 #pragma once
 
-#include "rigel/scene_graph/leaf.hpp"
+#include "rigel/scene_graph/node.hpp"
 
 namespace rigel {
 
@@ -14,7 +14,7 @@ class CPUMaterial;
 
 namespace scene_graph {
 
-class Renderable : public Leaf {
+class Renderable : public Node {
 public:
   [[nodiscard]] static std::shared_ptr<Renderable> Create(std::uint32_t asset_index);
 

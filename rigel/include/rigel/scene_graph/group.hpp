@@ -3,11 +3,11 @@
 #include <memory>
 #include <vector>
 
-#include "rigel/scene_graph/leaf.hpp"
+#include "rigel/scene_graph/node.hpp"
 
 namespace rigel::scene_graph {
 
-class Group : public Leaf {
+class Group : public Node {
 public:
   [[nodiscard]] static std::shared_ptr<Group> Create();
 

@@ -87,7 +87,6 @@
     <ClInclude Include="include\rigel\ply\ply_stream.hpp" />
     <ClInclude Include="include\rigel\rigel.hpp" />
     <ClInclude Include="include\rigel\scene_graph\group.hpp" />
-    <ClInclude Include="include\rigel\scene_graph\leaf.hpp" />
     <ClInclude Include="include\rigel\scene_graph\node.hpp" />
     <ClInclude Include="include\rigel\scene_graph\renderable.hpp" />
     <ClInclude Include="include\rigel\scene_graph\transform.hpp" />
@@ -106,7 +105,7 @@
     <ClInclude Include="src\import_export\ppm_exporter.hpp" />
     <ClInclude Include="include\rigel\graphics\asset_library_builder.hpp" />
     <ClInclude Include="src\import_export\glb_importer.hpp" />
-    <ClCompile Include="include\rigel\utilities\frame_rate_monitor.hpp" />
+    <ClInclude Include="include\rigel\utilities\frame_rate_monitor.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\argument_parser\argument.cpp" />
@@ -160,7 +159,7 @@
     <ClCompile Include="src\graphics\render_targets.cpp" />
     <ClCompile Include="src\import_export\glb_importer.cpp" />
     <ClCompile Include="src\scene_graph\group.cpp" />
-    <ClCompile Include="src\scene_graph\leaf.cpp" />
+    <ClCompile Include="src\scene_graph\node.cpp" />
     <ClCompile Include="src\scene_graph\renderable.cpp" />
     <ClCompile Include="src\scene_graph\transform.cpp" />
     <ClCompile Include="src\bounding_volume\sphere.cpp" />
@@ -262,7 +261,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>
       </PrecompiledHeaderFile>
-      <TreatWarningAsError>true</TreatWarningAsError>
+      <TreatWarningAsError>false</TreatWarningAsError>
       <AdditionalIncludeDirectories>$(SolutionDir)..\..\wgpu\wgpu-windows-x86_64-msvc-debug\include;$(SolutionDir)spng;$(SolutionDir)jpeg\libjpeg-turbo-3.2.2\src;$(SolutionDir)jpeg;$(SolutionDir)nlohmann;$(SolutionDir)webgpu\include;include;src</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>

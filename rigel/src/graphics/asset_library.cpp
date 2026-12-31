@@ -146,10 +146,14 @@ AssetLibrary CPUAssetLibrary::Build(const webgpu::Device &device) const {
   AssetLibrary asset_library;
   asset_library.id = NextAttributeLibraryId();
 
+  asset_library.samplers.reserve(samplers.size());
+
   for (const WGPUSamplerDescriptor &sampler_descriptor : samplers) {
     asset_library.samplers.emplace_back(
         wgpuDeviceCreateSampler(device.handle(), &sampler_descriptor));
   }
+
+  asset_library.textures.reserve(textures.size());
 
   for (const CPUTexture &texture : textures) {
     TextureViewBuilder texture_view_builder(texture.use_srgb, device);
@@ -159,15 +163,25 @@ AssetLibrary CPUAssetLibrary::Build(const webgpu::Device &device) const {
     asset_library.textures.push_back(texture_view_builder.texture_view());
   }
 
+  asset_library.materials.reserve(materials.size());
+
   for (const CPUMaterial &material : materials) {
     asset_library.materials.push_back(
         material.Build(device, asset_library.textures, asset_library.samplers));
   }
 
+  asset_library.vertex_index_buffers.reserve(vertex_index_buffers.size());
+
   for (const CPUVertexIndexBuffers &vertex_index_buffer : vertex_index_buffers) {
     asset_library.vertex_index_buffers.emplace_back(
         vertex_index_buffer.vertex_buffer.Build(device),
         vertex_index_buffer.index_buffer.Build(device));
+  }
+
+  asset_library.skins.reserve(skins.size());
+
+  for (const Skin &skin : skins) {
+    asset_library.skins.emplace_back(std::make_shared<Skin>(skin));
   }
 
   asset_library.assets = assets;
@@ -212,24 +226,21 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
     case 1: {
       image::Image2DR8 archive_image(width, height);
       archive(
-          archive_image.data(),
-          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
+          archive_image.data(), utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
     case 2: {
       image::Image2DRG8 archive_image(width, height);
       archive(
-          archive_image.data(),
-          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
+          archive_image.data(), utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
     case 3: {
       image::Image2DRGB8 archive_image(width, height);
       archive(
-          archive_image.data(),
-          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
+          archive_image.data(), utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
@@ -237,8 +248,7 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
     case 4: {
       image::Image2DRGBA8 archive_image(width, height);
       archive(
-          archive_image.data(),
-          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
+          archive_image.data(), utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }
@@ -253,8 +263,7 @@ void CPUTexture::operator()(marshall::BinaryInputArchive &archive) {
     case 1: {
       image::Image2DR32F archive_image(width, height);
       archive(
-          archive_image.data(),
-          utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
+          archive_image.data(), utilities::NumericCast<std::streamsize>(archive_image.BytesSize()));
       image = std::move(archive_image);
       break;
     }

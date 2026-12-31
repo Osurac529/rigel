@@ -34,6 +34,20 @@ enum class ComponentType : std::uint8_t {
   FLOAT
 };
 
+struct AccessInformation {
+  const std::byte *data_ptr = nullptr;
+  std::uint32_t count = 0;
+  ComponentType component_type = ComponentType::BYTE;
+  std::uint32_t byte_stride = 0;
+  std::string type;
+};
+
+struct Scenes {
+  std::vector<std::shared_ptr<scene_graph::Group>> scenes;
+  std::vector<std::shared_ptr<scene_graph::Node>> nodes;
+  std::vector<std::uint32_t> skins_asset_index;
+};
+
 [[nodiscard]] ComponentType ToComponentType(const std::int32_t component_type) {
   switch (component_type) {
   case 5120:
@@ -58,7 +72,7 @@ enum class ComponentType : std::uint8_t {
   }
 }
 
-geometry::Topology ToTopology(const std::uint32_t mode) {
+[[nodiscard]] geometry::Topology ToTopology(const std::uint32_t mode) {
   switch (mode) {
   case 0:
     return geometry::Topology::POINT_LIST;
@@ -76,13 +90,60 @@ geometry::Topology ToTopology(const std::uint32_t mode) {
   }
 }
 
-struct AccessInformation {
-  const std::byte *data_ptr = nullptr;
-  std::uint32_t count = 0;
-  ComponentType component_type = ComponentType::BYTE;
-  std::uint32_t byte_stride = 0;
-  std::string type;
-};
+[[nodiscard]] WGPUAddressMode ToAddressMode(const std::uint32_t address_mode) {
+  switch (address_mode) {
+  case 33071:
+    return WGPUAddressMode_ClampToEdge;
+  case 33648:
+    return WGPUAddressMode_MirrorRepeat;
+  case 10497:
+    return WGPUAddressMode_Repeat;
+  default:
+    throw Exception("Unknown address mode: " + std::to_string(address_mode));
+  }
+}
+
+[[nodiscard]] void ToMagFilter(WGPUSamplerDescriptor &sampler, const std::uint32_t filter_mode) {
+  switch (filter_mode) {
+  case 9728:
+    sampler.magFilter = WGPUFilterMode_Nearest;
+    break;
+  case 9729:
+    sampler.magFilter = WGPUFilterMode_Linear;
+    break;
+  default:
+    throw Exception("Unknown magfilter mode: " + std::to_string(filter_mode));
+  }
+}
+
+[[nodiscard]] void ToMinFilter(WGPUSamplerDescriptor &sampler, const std::uint32_t filter_mode) {
+  switch (filter_mode) {
+  case 9728:
+    sampler.minFilter = WGPUFilterMode_Nearest;
+    break;
+  case 9729:
+    sampler.minFilter = WGPUFilterMode_Linear;
+    break;
+  case 9984:
+    sampler.minFilter = WGPUFilterMode_Nearest;
+    sampler.mipmapFilter = WGPUMipmapFilterMode_Nearest;
+    break;
+  case 9985:
+    sampler.minFilter = WGPUFilterMode_Linear;
+    sampler.mipmapFilter = WGPUMipmapFilterMode_Nearest;
+    break;
+  case 9986:
+    sampler.minFilter = WGPUFilterMode_Nearest;
+    sampler.mipmapFilter = WGPUMipmapFilterMode_Linear;
+    break;
+  case 9987:
+    sampler.minFilter = WGPUFilterMode_Linear;
+    sampler.mipmapFilter = WGPUMipmapFilterMode_Linear;
+    break;
+  default:
+    throw Exception("Unknown minfilter mode: " + std::to_string(filter_mode));
+  }
+}
 
 [[nodiscard]] AccessInformation ReadAccessInformation(
     const std::size_t accessor_index,
@@ -95,7 +156,8 @@ struct AccessInformation {
   const nlohmann::json buffer_view_json = json["bufferViews"][buffer_view_index];
   const std::size_t buffer_index = buffer_view_json["buffer"];
 
-  access_information.data_ptr = buffers[buffer_index].data() + buffer_view_json["byteOffset"] +
+  access_information.data_ptr = buffers[buffer_index].data() +
+                                buffer_view_json.value("byteOffset", 0) +
                                 accessor_json.value("byteOffset", 0);
   access_information.count = accessor_json["count"];
   access_information.component_type = ToComponentType(accessor_json["componentType"]);
@@ -117,13 +179,13 @@ void ReadIndices(
     switch (access_information.component_type) {
     case ComponentType::UNSIGNED_SHORT: {
       std::vector<std::uint16_t> indices(access_information.count);
-      std::uint16_t *desintation_ptr = indices.data();
+      std::uint16_t *destination_ptr = indices.data();
 
       if (0 == access_information.byte_stride) {
-        std::memcpy(desintation_ptr, source_ptr, access_information.count * sizeof(std::uint16_t));
+        std::memcpy(destination_ptr, source_ptr, access_information.count * sizeof(std::uint16_t));
       } else {
         for (std::uint32_t i = 0; i < access_information.count; ++i) {
-          std::memcpy(desintation_ptr + i, source_ptr, sizeof(std::uint16_t));
+          std::memcpy(destination_ptr + i, source_ptr, sizeof(std::uint16_t));
           source_ptr += access_information.byte_stride;
         }
       }
@@ -134,13 +196,13 @@ void ReadIndices(
 
     case ComponentType::UNSIGNED_INT: {
       std::vector<std::uint32_t> indices(access_information.count);
-      std::uint32_t *desintation_ptr = indices.data();
+      std::uint32_t *destination_ptr = indices.data();
 
       if (0 == access_information.byte_stride) {
-        std::memcpy(desintation_ptr, source_ptr, access_information.count * sizeof(std::uint32_t));
+        std::memcpy(destination_ptr, source_ptr, access_information.count * sizeof(std::uint32_t));
       } else {
         for (std::uint32_t i = 0; i < access_information.count; ++i) {
-          std::memcpy(desintation_ptr + i, source_ptr, sizeof(std::uint32_t));
+          std::memcpy(destination_ptr + i, source_ptr, sizeof(std::uint32_t));
           source_ptr += access_information.byte_stride;
         }
       }
@@ -289,13 +351,17 @@ void SplitRoughnessMetallic(
       geometry::TEXTURE_ATTRIBUTE_BEGIN + material_texture_json.value("texcoord", 0)};
 }
 
-[[nodiscard]] std::uint16_t ReadMaterial(
+void ReadPBRMaterial(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    graphics::CPUMaterialBuilder &material_builder,
     const nlohmann::json &material_json,
     const nlohmann::json &json,
     std::unordered_map<std::size_t, std::vector<std::uint32_t>> &image_index_map,
     const std::unordered_map<std::size_t, std::uint32_t> &sampler_index_map) {
-  graphics::CPUMaterialBuilder material_builder = asset_library_builder.CreateMaterialBuilder();
+  if (!material_json.contains("pbrMetallicRoughness")) {
+    return;
+  }
+
   const nlohmann::json &pbr_metallic_roughness_json = material_json["pbrMetallicRoughness"];
 
   if (pbr_metallic_roughness_json.contains("baseColorTexture")) {
@@ -342,6 +408,19 @@ void SplitRoughnessMetallic(
       material_builder.SetRoughness(pbr_metallic_roughness_json["roughnessFactor"].get<float>());
     }
   }
+}
+
+[[nodiscard]] std::uint16_t ReadMaterial(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &material_json,
+    const nlohmann::json &json,
+    std::unordered_map<std::size_t, std::vector<std::uint32_t>> &image_index_map,
+    const std::unordered_map<std::size_t, std::uint32_t> &sampler_index_map) {
+  graphics::CPUMaterialBuilder material_builder = asset_library_builder.CreateMaterialBuilder();
+
+  ReadPBRMaterial(
+      asset_library_builder, material_builder, material_json, json, image_index_map,
+      sampler_index_map);
 
   if (material_json.contains("normalTexture")) {
     // todo: scale
@@ -358,7 +437,7 @@ void SplitRoughnessMetallic(
 
     material_builder.SetEmissive(
         entry.texture_index, entry.sampler_index, entry.texture_coordinate_attribute_id);
-    /// todo: emissiveFactor
+    // todo: emissiveFactor
   } else if (material_json.contains("emissiveFactor")) {
     const nlohmann::json &factor_json = material_json["emissiveFactor"];
     material_builder.SetEmissive(math::vec3f{factor_json[0], factor_json[1], factor_json[2]});
@@ -448,12 +527,17 @@ void SplitRoughnessMetallic(
   return scale;
 }
 
-void ReadScenes(
+[[nodiscard]] Scenes ReadScenes(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const nlohmann::json &json,
     const std::unordered_map<std::size_t, std::vector<std::uint32_t>> &mesh_index_map) {
+  if (!json.contains("nodes")) {
+    return {};
+  }
+
   const auto &nodes_json = json["nodes"];
   std::vector<std::shared_ptr<scene_graph::Node>> nodes(nodes_json.size());
+  Scenes scenes;
 
   // build nodes first
   for (std::size_t i = 0; i < nodes_json.size(); ++i) {
@@ -479,8 +563,16 @@ void ReadScenes(
 
       if (!node) {
         if (1 == assets.size()) {
+          if (node_json.contains("skin")) {
+            scenes.skins_asset_index.push_back(assets.front());
+          }
+
           nodes[i] = scene_graph::Renderable::Create(assets.front());
           continue;
+        }
+
+        if (node_json.contains("skin")) {
+          std::cout << "warning: skin with multiple assets not supported.\n";
         }
 
         node = scene_graph::Group::Create();
@@ -519,9 +611,149 @@ void ReadScenes(
         scene->AddChild(nodes[node_index]);
       }
 
+      scenes.scenes.push_back(scene);
+
       asset_library_builder.Add(scene);
     }
   }
+
+  scenes.nodes = std::move(nodes);
+
+  return scenes;
+}
+
+[[nodiscard]] std::vector<math::mat4x4f> ReadJointMatrices(
+    const nlohmann::json &json,
+    const nlohmann::json &skin_json,
+    const std::vector<std::vector<std::byte>> &buffers) {
+  if (!skin_json.contains("inverseBindMatrices")) {
+    // use identity matrix for all when inverse bind matrices not present
+    return std::vector<math::mat4x4f>{skin_json["joints"].size()};
+  }
+
+  const AccessInformation access_information =
+      ReadAccessInformation(skin_json["inverseBindMatrices"], json, buffers);
+
+  if ("MAT4" != access_information.type) {
+    throw Exception("Inverse bind matrices must have MAT4 type.");
+  }
+
+  if (ComponentType::FLOAT != access_information.component_type) {
+    throw Exception("Inverse bind matrices must have FLOAT component type.");
+  }
+
+  std::vector<math::mat4x4f> joint_matrices(access_information.count);
+
+  if (0 == access_information.byte_stride) {
+    std::memcpy(
+        joint_matrices.data(), access_information.data_ptr,
+        access_information.count * sizeof(math::mat4x4f));
+  } else {
+    const std::byte *source_ptr = access_information.data_ptr;
+    math::mat4x4f *destination_ptr = joint_matrices.data();
+
+    for (std::uint32_t i = 0; i < access_information.count; ++i) {
+      std::memcpy(destination_ptr + i, source_ptr, sizeof(math::mat4x4f));
+      source_ptr += access_information.byte_stride;
+    }
+  }
+
+  for (math::mat4x4f &joint_matrix : joint_matrices) {
+    joint_matrix.HandednessChange();
+  }
+
+  return joint_matrices;
+}
+
+[[nodiscard]]
+std::vector<std::uint32_t> ReadJoints(const nlohmann::json &skin_json) {
+  const nlohmann::json &joints_json = skin_json["joints"];
+  std::vector<std::uint32_t> joints;
+  joints.reserve(joints_json.size());
+
+  for (const std::uint32_t joint : joints_json) {
+    joints.push_back(joint);
+  }
+
+  return joints;
+}
+
+void MarkJoints(
+    const std::vector<std::uint32_t> &joints,
+    const std::vector<std::shared_ptr<scene_graph::Node>> &nodes) {
+  for (std::size_t i = 0; i < joints.size(); ++i) {
+    nodes[joints[i]]->joint_index(utilities::NumericCast<std::uint32_t>(i));
+  }
+}
+
+void ReadSkin(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &json,
+    const nlohmann::json &skin_json,
+    const std::vector<std::vector<std::byte>> &buffers,
+    const std::size_t skin_index,
+    const Scenes &scenes) {
+  graphics::Skin skin;
+
+  skin.inverse_bind_matrices = ReadJointMatrices(json, skin_json, buffers);
+  skin.asset_index = scenes.skins_asset_index[skin_index];
+
+  if (skin_json.contains("skeleton")) {
+    skin.root = std::dynamic_pointer_cast<scene_graph::Group>(
+        scenes.nodes[skin_json["skeleton"].get<std::size_t>()]);
+  } else {
+    skin.root = scenes.scenes.front();
+  }
+
+  MarkJoints(ReadJoints(skin_json), scenes.nodes);
+
+  asset_library_builder.Add(std::move(skin));
+}
+
+void ReadSkins(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &json,
+    const std::vector<std::vector<std::byte>> &buffers,
+    const Scenes &scenes) {
+  if (!json.contains("skins")) {
+    return;
+  }
+
+  const nlohmann::json &skins_json = json["skins"];
+
+  for (std::size_t i = 0; i < skins_json.size(); ++i) {
+    ReadSkin(asset_library_builder, json, skins_json[i], buffers, i, scenes);
+  }
+}
+
+[[nodiscard]] std::uint32_t ReadSampler(
+    graphics::CPUAssetLibraryBuilder &asset_library_builder,
+    const nlohmann::json &sampler_json) {
+  WGPUSamplerDescriptor sampler = WGPU_SAMPLER_DESCRIPTOR_INIT;
+
+  sampler.addressModeU = ToAddressMode(sampler_json.value("wrapS", 10497));
+  sampler.addressModeV = ToAddressMode(sampler_json.value("wrapT", 10497));
+  ToMagFilter(sampler, sampler_json.value("magFilter", 9729));
+  ToMinFilter(sampler, sampler_json.value("minFilter", 9729));
+
+  return asset_library_builder.Add(sampler);
+}
+
+[[nodiscard]] std::unordered_map<std::size_t, std::uint32_t>
+ReadSamplers(graphics::CPUAssetLibraryBuilder &asset_library_builder, const nlohmann::json &json) {
+  std::unordered_map<std::size_t, std::uint32_t> samplers;
+
+  if (!json.contains("samplers")) {
+    return samplers;
+  }
+
+  const nlohmann::json &samplers_json = json["samplers"];
+
+  for (std::size_t i = 0; i < samplers_json.size(); ++i) {
+    samplers[i] = ReadSampler(asset_library_builder, samplers_json[i]);
+  }
+
+  return samplers;
 }
 
 [[nodiscard]] std::unordered_map<std::size_t, std::uint16_t> ReadMaterials(
@@ -625,8 +857,8 @@ void ReadGeometry(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const graphics::CPUAssetLibraryBuilderOptions &options,
     const nlohmann::json &json,
-    const std::unordered_map<std::size_t, graphics::MaterialIndex> &material_index_map,
-    const std::vector<std::vector<std::byte>> &buffers) {
+    const std::vector<std::vector<std::byte>> &buffers,
+    const std::unordered_map<std::size_t, graphics::MaterialIndex> &material_index_map) {
   std::unordered_map<std::size_t, std::vector<std::uint32_t>> mesh_index_map;
   geometry::Pipeline pipeline;
 
@@ -650,6 +882,31 @@ void ReadGeometry(
   }
 
   return mesh_index_map;
+}
+
+[[nodiscard]] nlohmann::json
+ReadJSON(utilities::BinaryInputStream &stream, const std::uint32_t chunk_length) {
+  std::string json_string(chunk_length, '\0');
+
+  stream.Read(json_string.data(), chunk_length);
+
+  nlohmann::json json = nlohmann::json::parse(json_string);
+
+  if (!json.contains("asset")) {
+    throw Exception("asset missing.");
+  }
+
+  const nlohmann::json &asset_json = json["asset"];
+
+  if (!asset_json.contains("version")) {
+    throw Exception("version missing.");
+  }
+
+  if ("2.0" != asset_json["version"]) {
+    throw Exception("glb asset version not supported: " + asset_json["version"]);
+  }
+
+  return json;
 }
 
 } // namespace
@@ -690,11 +947,7 @@ void Import(
 
       switch (chunk_type) {
       case 0x4E4F534AU: {
-        std::string json_string(chunk_length, ' ');
-
-        stream.Read(json_string.data(), chunk_length);
-
-        json = nlohmann::json::parse(json_string);
+        json = ReadJSON(stream, chunk_length);
         break;
       }
 
@@ -716,16 +969,18 @@ void Import(
     std::unordered_map<std::size_t, std::vector<std::uint32_t>> image_index_map =
         ReadImages(asset_library_builder, json, buffers);
 
-    // ReadSamplers();
-    const std::unordered_map<std::size_t, std::uint32_t> sampler_index_map;
+    const std::unordered_map<std::size_t, std::uint32_t> sampler_index_map =
+        ReadSamplers(asset_library_builder, json);
 
     const std::unordered_map<std::size_t, graphics::MaterialIndex> material_index_map =
         ReadMaterials(asset_library_builder, json, image_index_map, sampler_index_map);
 
     const std::unordered_map<std::size_t, std::vector<std::uint32_t>> mesh_index_map =
-        ReadMeshes(asset_library_builder, options, json, material_index_map, buffers);
+        ReadMeshes(asset_library_builder, options, json, buffers, material_index_map);
 
-    ReadScenes(asset_library_builder, json, mesh_index_map);
+    const Scenes scenes = ReadScenes(asset_library_builder, json, mesh_index_map);
+
+    ReadSkins(asset_library_builder, json, buffers, scenes);
   } catch (const std::ofstream::failure &failure) {
     throw Exception("Failed to read: " + path.string() + " :" + failure.what());
   }

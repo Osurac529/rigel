@@ -219,9 +219,6 @@
     <ClInclude Include="include\rigel\scene_graph\transform.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\rigel\scene_graph\leaf.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="ext\nlohmann\json.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -297,10 +294,10 @@
     <ClInclude Include="include\rigel\utilities\file.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClCompile Include="include\rigel\utilities\frame_rate_monitor.hpp">
-      <Filter>Header Files</Filter>
-    </ClCompile>
     <ClInclude Include="include\rigel\utilities\timer.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\rigel\utilities\frame_rate_monitor.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -431,7 +428,7 @@
     <ClCompile Include="src\graphics\directional_light.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\scene_graph\leaf.cpp">
+    <ClCompile Include="src\scene_graph\node.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\scene_graph\group.cpp">

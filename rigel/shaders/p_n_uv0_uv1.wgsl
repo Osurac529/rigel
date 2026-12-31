@@ -102,19 +102,19 @@ fn fs_main(in: FragmentInput) -> FragmentOutput {
     let TBN = mat3x3f(world_tangent, world_bi_tangent, world_normal);
 
     // unpack from [0,1] to [-1,1]
-    let tangent = textureSample(normal_texture, normal_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,texture_coordinate_map[1].x)).xyz * 2.0 - 1.0;
+    let tangent = textureSample(normal_texture, normal_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,0 == texture_coordinates_map[1].x)).xyz * 2.0 - 1.0;
 
     // pack from [-1,1] to [0,1]
     out.world_normal = vec4f(normalize(TBN * tangent) * 0.5 + 0.5, 1);
 
-    out.world_position = vec4f(in.world_position, textureSample(occlusion_texture, occlusion_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,texture_coordinate_map[5].x)).r);
+    out.world_position = vec4f(in.world_position, textureSample(occlusion_texture, occlusion_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,0 == texture_coordinates_map[5].x)).r);
 
-    out.albedo = textureSample(albedo_texture, albedo_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,texture_coordinate_map[0].x)).rgba;
+    out.albedo = textureSample(albedo_texture, albedo_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,0 == texture_coordinates_map[0].x)).rgba;
 
-    out.roughness_metallic = vec2f(textureSample(roughness_texture, roughness_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,texture_coordinate_map[2].x)).r,
-                                   textureSample(metallic_texture, metallic_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,texture_coordinate_map[3].x)).r);
+    out.roughness_metallic = vec2f(textureSample(roughness_texture, roughness_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,0 == texture_coordinates_map[2].x)).r,
+                                   textureSample(metallic_texture, metallic_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,0 == texture_coordinates_map[3].x)).r);
 
-    //out.light_accumulation.rgb = textureSample(emissive_texture, emissive_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,texture_coordinate_map[4].x)).rgb;
+    //out.light_accumulation.rgb = textureSample(emissive_texture, emissive_sampler, select(in.texture_coordinate_0,in.texture_coordinate_1,0 == texture_coordinates_map[4].x)).rgb;
 
     return out;
 }

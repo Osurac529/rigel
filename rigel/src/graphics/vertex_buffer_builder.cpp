@@ -1,5 +1,7 @@
 #include "rigel/graphics/vertex_buffer_builder.hpp"
 
+#include <ranges>
+
 #include "rigel/exception.hpp"
 #include "rigel/geometry/geometry.hpp"
 
@@ -156,7 +158,8 @@ VertexBufferBuilder &VertexBufferBuilder::Add(const geometry::Geometry &geometry
 
   // todo: this might able to be done faster
   for (std::uint32_t index = 0; index < vertex_count; ++index) {
-    for (const auto attribute_id : geometry.GetAttributeIDs()) {
+    // Must serialize in the same order as the layout is described.
+    for (const geometry::AttributeID attribute_id : attribute_id_to_format_ | std::views::keys) {
       std::visit(Serializer(data_ptr, index), geometry.GetAttribute(attribute_id));
     }
   }

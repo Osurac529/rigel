@@ -20,7 +20,7 @@ int main() {
     Queue queue = device.GetQueue();
 
     graphics::CPUAssetLibraryBuilder asset_library_builder;
-    asset_library_builder.Import(R"(C:\Users\miker\Downloads\2CylinderEngine.glb)");
+    asset_library_builder.Import(R"(C:\Users\miker\Downloads\animated_titanus_behemoth_free.glb)");
     // asset_library_builder.Import(R"(C:\Users\miker\Downloads\WaterBottle.glb)");
 
     graphics::AssetLibrary asset_library = asset_library_builder.Build().Build(device);
@@ -34,7 +34,8 @@ int main() {
 
     // graphics::AssetInstance asset_instance = engine.AddAsset(asset_library, asset);
 
-    const auto sphere = engine.AddScene(asset_library, asset_library.scenes[0]);
+    // const auto sphere = engine.AddScene(asset_library, asset_library.scenes[0]);
+    const auto sphere = engine.AddSkin(asset_library, asset_library.skins[0]);
 
     const float near_z = 0.1f;
     const float vertical_field_of_view = math::ToRadians(60.0f);
@@ -73,7 +74,7 @@ int main() {
       fit_distance = near_z + sphere.radius();
     }
 
-    const math::vec3f home_camera_position(fit_distance, fit_distance, -fit_distance);
+    const math::vec3f home_camera_position(0, 0, -fit_distance);
     const math::vec3f home_camera_target(0, 0, 0);
 
     camera.LookAt(home_camera_position, home_camera_target);

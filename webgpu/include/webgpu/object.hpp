@@ -56,6 +56,7 @@ private:
   void Release() {
     if (object_) {
       ReleaseFunction(object_);
+      object_ = nullptr;
     }
   }
 

@@ -75,7 +75,6 @@
 #include "rigel/math/vec4.hpp"
 #include "rigel/ply/ply_stream.hpp"
 #include "rigel/scene_graph/group.hpp"
-#include "rigel/scene_graph/leaf.hpp"
 #include "rigel/scene_graph/node.hpp"
 #include "rigel/scene_graph/renderable.hpp"
 #include "rigel/scene_graph/transform.hpp"

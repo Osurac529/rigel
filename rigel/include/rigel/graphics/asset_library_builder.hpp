@@ -58,6 +58,8 @@ public:
 
   [[nodiscard]] MaterialIndex Add(const CPUMaterial &material);
 
+  std::uint32_t Add(Skin &&skin);
+
   [[nodiscard]] CPUMaterialBuilder CreateMaterialBuilder();
 
   [[nodiscard]] CPUAssetLibrary Build();
@@ -89,6 +91,7 @@ private:
   std::vector<CPUMaterial> materials_;
   std::vector<Asset> assets_;
   std::vector<std::shared_ptr<scene_graph::Group>> scenes_;
+  std::vector<Skin> skins_;
   MaterialReources material_resources_;
 };
 
