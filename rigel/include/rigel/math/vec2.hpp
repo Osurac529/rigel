@@ -83,7 +83,7 @@ public:
 
   [[nodiscard]] T &g() { return y_; }
 
-  vec2<T> &Set(const T x, const T y) {
+  vec2 &Set(const T x, const T y) {
     x_ = x;
     y_ = y;
 

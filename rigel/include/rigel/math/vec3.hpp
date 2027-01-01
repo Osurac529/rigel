@@ -99,7 +99,7 @@ public:
 
   [[nodiscard]] T &b() { return z_; }
 
-  vec3<T> &Set(const T x, const T y, const T z) {
+  vec3 &Set(const T x, const T y, const T z) {
     x_ = x;
     y_ = y;
     z_ = z;

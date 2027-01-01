@@ -11,6 +11,8 @@
 22. Make a game.
 23. The Get methods from products made by webgpu builders can track if they have been copied or not and avoid linking things together.
 24. Add a WGPUStencilFaceState builder? maybe
+25. Add Z-up to Y-up pipeline operation.
+26. Possibly remove joint_index from Node and instead just store the joint inverse bind matrix in it.
 https://learnopengl.com/PBR/Lighting
 https://vec3f.github.io/2014/09/24/deferred-shading-part-2/
 https://half.sourceforge.net/

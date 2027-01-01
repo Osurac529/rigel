@@ -1,5 +1,12 @@
 #pragma once
 
+#include "rigel/animation/animation.hpp"
+#include "rigel/animation/animation_frame.hpp"
+#include "rigel/animation/animation_mode.hpp"
+#include "rigel/animation/animation_property.hpp"
+#include "rigel/animation/channel.hpp"
+#include "rigel/animation/channel_builder.hpp"
+#include "rigel/animation/interpolation_mode.hpp"
 #include "rigel/application.hpp"
 #include "rigel/argument_parser/argument.hpp"
 #include "rigel/argument_parser/argument_builder.hpp"

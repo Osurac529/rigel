@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <functional>
@@ -68,6 +69,104 @@ public:
   [[nodiscard]] std::size_t size() const { return 4; }
 
   [[nodiscard]] std::size_t BytesSize() const { return size() * sizeof(T); }
+
+  template <typename U> [[nodiscard]] quaternion<U> Cast() const {
+    return quaternion<U>{
+        static_cast<U>(x_), static_cast<U>(y_), static_cast<U>(z_), static_cast<U>(w_)};
+  }
+
+  [[nodiscard]] T LengthSquared() const { return x_ * x_ + y_ * y_ + z_ * z_ + w_ * w_; }
+
+  [[nodiscard]] T Length() const { return std::sqrt(LengthSquared()); }
+
+  [[nodiscard]] T Dot(const quaternion &other) const {
+    return x_ * other.x_ + y_ * other.y_ + z_ * other.z_ + w_ * other.w_;
+  }
+
+  [[nodiscard]] quaternion Normalized() const {
+    const T length = Length();
+    return quaternion{x_ / length, y_ / length, z_ / length, w_ / length};
+  }
+
+  quaternion &Set(const T x, const T y, const T z, const T w) {
+    x_ = x;
+    y_ = y;
+    z_ = z;
+    w_ = w;
+
+    return *this;
+  }
+
+  quaternion &Normalize() {
+    const T length = Length();
+    x_ /= length;
+    y_ /= length;
+    z_ /= length;
+    w_ /= length;
+
+    return *this;
+  }
+
+  [[nodiscard]] bool operator==(const quaternion &other) const noexcept {
+    return x_ == other.x_ && y_ == other.y_ && z_ == other.z_ && w_ == other.w_;
+  }
+
+  [[nodiscard]] quaternion Slerp(quaternion other, const T alpha) const {
+    T dot = Dot(other);
+
+    // take the shortest path
+    if (dot < 0) {
+      other = -other;
+      dot = -dot;
+    }
+
+    // when similar interpolate between
+    if (dot > 0.9995) {
+      return (*this + alpha * (other - *this)).Normalized();
+    }
+
+    // protect from transcendtal errors
+    dot = std::clamp(dot, T{0}, T{1});
+
+    const T theta_0 = std::acos(dot);
+    const T theta = alpha * theta_0;
+    const T sin_theta = std::sin(theta);
+    const T sin_theta_0 = std::sin(theta_0);
+
+    const T scale = std::cos(theta) - dot * sin_theta / sin_theta_0;
+    const T scale_other = sin_theta / sin_theta_0;
+
+    return scale * *this + scale_other * other;
+  }
+
+  quaternion operator-() const { return quaternion{-x_, -y_, -z_, -w_}; }
+
+  quaternion operator-() { return quaternion{-x_, -y_, -z_, -w_}; }
+
+  friend quaternion operator+(const quaternion &lhs, const quaternion &rhs) {
+    return quaternion{lhs.x_ + rhs.x_, lhs.y_ + rhs.y_, lhs.z_ + rhs.z_, lhs.w_ + rhs.w_};
+  }
+
+  friend quaternion operator-(const quaternion &lhs, const quaternion &rhs) {
+    return quaternion{lhs.x_ - rhs.x_, lhs.y_ - rhs.y_, lhs.z_ - rhs.z_, lhs.w_ - rhs.w_};
+  }
+
+  friend quaternion operator*(const quaternion &lhs, const quaternion &rhs) {
+    // https://www.mathworks.com/help/aeroblks/quaternionmultiplication.html
+    return quaternion{
+        rhs.w_ * lhs.x_ + rhs.x_ * lhs.w_ - rhs.y_ * lhs.z_ + rhs.z_ * lhs.y_,
+        rhs.w_ * lhs.y_ + rhs.x_ * lhs.z_ + rhs.y_ * lhs.w_ - rhs.z_ * lhs.x_,
+        rhs.w_ * lhs.z_ - rhs.x_ * lhs.y_ + rhs.y_ * lhs.x_ + rhs.z_ * lhs.w_,
+        rhs.w_ * lhs.w_ - rhs.x_ * lhs.x_ - rhs.y_ * lhs.y_ - rhs.z_ * lhs.z_};
+  }
+
+  friend quaternion operator*(const T &lhs, const quaternion &rhs) {
+    return quaternion{lhs * rhs.x_, lhs * rhs.y_, lhs * rhs.z_, lhs * rhs.w_};
+  }
+
+  friend quaternion operator*(const quaternion &lhs, const T &rhs) {
+    return quaternion{lhs.x_ * rhs, lhs.y_ * rhs, lhs.z_ * rhs, lhs.w_ * rhs};
+  }
 
   [[nodiscard]] T &operator[](const std::size_t index) {
     return const_cast<T &>(std::as_const(*this)[index]);

@@ -55,6 +55,8 @@ public:
             vec4<T>(matrix.column(2), 0),
             vec4<T>(0, 0, 0, 1)) {}
 
+  explicit mat4x4(const quaternion<T> &quaternion) noexcept : mat4x4(mat3x3<T>{quaternion}) {}
+
   explicit mat4x4(
       const T vertical_field_of_view_radians,
       const T aspect_ratio,

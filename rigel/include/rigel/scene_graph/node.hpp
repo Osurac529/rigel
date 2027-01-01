@@ -40,9 +40,9 @@ public:
 
   void parent(const std::shared_ptr<Node> &node);
 
-  void joint_index(std::uint32_t joint_index);
-
   [[nodiscard]] std::uint32_t joint_index() const;
+
+  void joint_index(std::uint32_t joint_index);
 
 protected:
   Node() = default;
@@ -53,6 +53,7 @@ protected:
     }
   }
 
+private:
   std::weak_ptr<Node> parent_;
   std::uint32_t joint_index_ = std::numeric_limits<std::uint32_t>::max();
 };

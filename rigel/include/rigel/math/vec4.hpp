@@ -112,7 +112,7 @@ public:
 
   [[nodiscard]] T &a() { return w_; }
 
-  vec4<T> &Set(const T x, const T y, const T z, const T w) {
+  vec4 &Set(const T x, const T y, const T z, const T w) {
     x_ = x;
     y_ = y;
     z_ = z;

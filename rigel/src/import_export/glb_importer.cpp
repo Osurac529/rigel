@@ -1,6 +1,7 @@
 #include "glb_importer.hpp"
 
 #include <iostream>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -24,6 +25,15 @@
 namespace rigel::glb {
 
 namespace {
+
+constexpr std::string_view MATRIX("matrix");
+constexpr std::string_view TRANSLATION("translation");
+constexpr std::string_view ROTATION("rotation");
+constexpr std::string_view SCALE("scale");
+constexpr std::string_view NODES("nodes");
+constexpr std::string_view CHILDREN("children");
+constexpr std::string_view SKIN("skin");
+constexpr std::string_view MESH("mesh");
 
 enum class ComponentType : std::uint8_t {
   BYTE,
@@ -488,54 +498,77 @@ void ReadPBRMaterial(
   }
 }
 
-[[nodiscard]] math::mat4x4f ReadTranslation(const nlohmann::json &node_json) {
-  math::mat4x4f translation;
+[[nodiscard]] math::vec3f ReadTranslation(const nlohmann::json &node_json) {
+  const nlohmann::json &translation_json = node_json[TRANSLATION];
 
-  if (node_json.contains("translation")) {
-    const nlohmann::json &translation_json = node_json["translation"];
-    translation = math::mat4x4f{
-        math::vec4f{translation_json[0], translation_json[1], translation_json[2], 1}};
-  }
-
-  return translation;
+  return math::vec3f{translation_json[0], translation_json[1], translation_json[2]};
 }
 
-[[nodiscard]] math::mat4x4f ReadRotation(const nlohmann::json &node_json) {
-  math::mat4x4f rotation;
+[[nodiscard]] math::quaternionf ReadRotation(const nlohmann::json &node_json) {
+  const nlohmann::json &rotation_json = node_json[ROTATION];
 
-  if (node_json.contains("rotation")) {
-    const nlohmann::json &rotation_json = node_json["rotation"];
-    rotation = math::mat4x4f{math::mat3x3f{
-        math::quaternionf{rotation_json[0], rotation_json[1], rotation_json[2], rotation_json[3]}}};
-  }
-
-  return rotation;
+  return math::quaternionf{rotation_json[0], rotation_json[1], rotation_json[2], rotation_json[3]};
 }
 
-[[nodiscard]] math::mat4x4f ReadScale(const nlohmann::json &node_json) {
-  math::mat4x4f scale;
+[[nodiscard]] math::vec3f ReadScale(const nlohmann::json &node_json) {
+  const nlohmann::json &scale_json = node_json[SCALE];
 
-  if (node_json.contains("scale")) {
-    const nlohmann::json &scale_json = node_json["scale"];
-    scale = math::mat4x4f{math::vec3f{
-        scale_json[0],
-        scale_json[1],
-        scale_json[2],
-    }};
+  return math::vec3f{scale_json[0], scale_json[1], scale_json[2]};
+}
+
+[[nodiscard]] std::shared_ptr<scene_graph::Node> ReadTransform(const nlohmann::json &node_json) {
+  // TRS
+  if (node_json.contains(TRANSLATION) && node_json.contains(ROTATION) &&
+      node_json.contains(SCALE)) {
+    return scene_graph::Transform::CreateTranslationRotationScale(
+        ReadTranslation(node_json), ReadRotation(node_json), ReadScale(node_json));
   }
 
-  return scale;
+  // TR
+  if (node_json.contains(TRANSLATION) && node_json.contains(ROTATION)) {
+    return scene_graph::Transform::CreateTranslationRotation(
+        ReadTranslation(node_json), ReadRotation(node_json));
+  }
+
+  // TS
+  if (node_json.contains(TRANSLATION) && node_json.contains(SCALE)) {
+    return scene_graph::Transform::CreateTranslationScale(
+        ReadTranslation(node_json), ReadScale(node_json));
+  }
+
+  // RS
+  if (node_json.contains(ROTATION) && node_json.contains(SCALE)) {
+    return scene_graph::Transform::CreateRotationScale(
+        ReadRotation(node_json), ReadScale(node_json));
+  }
+
+  // T
+  if (node_json.contains(TRANSLATION)) {
+    return scene_graph::Transform::CreateTranslation(ReadTranslation(node_json));
+  }
+
+  // R
+  if (node_json.contains(ROTATION)) {
+    return scene_graph::Transform::CreateRotation(ReadRotation(node_json));
+  }
+
+  // S
+  if (node_json.contains(SCALE)) {
+    return scene_graph::Transform::CreateScale(ReadScale(node_json));
+  }
+
+  throw Exception("Bad TRS state.");
 }
 
 [[nodiscard]] Scenes ReadScenes(
     graphics::CPUAssetLibraryBuilder &asset_library_builder,
     const nlohmann::json &json,
     const std::unordered_map<std::size_t, std::vector<std::uint32_t>> &mesh_index_map) {
-  if (!json.contains("nodes")) {
+  if (!json.contains(NODES)) {
     return {};
   }
 
-  const auto &nodes_json = json["nodes"];
+  const auto &nodes_json = json[NODES];
   std::vector<std::shared_ptr<scene_graph::Node>> nodes(nodes_json.size());
   Scenes scenes;
 
@@ -544,22 +577,21 @@ void ReadPBRMaterial(
     const nlohmann::json &node_json = nodes_json[i];
     std::shared_ptr<scene_graph::Node> node;
 
-    if (node_json.contains("matrix")) {
-      math::mat4x4f matrix(node_json["matrix"].get<std::array<float, 16>>());
+    if (node_json.contains(MATRIX)) {
+      math::mat4x4f matrix(node_json[MATRIX].get<std::array<float, 16>>());
       matrix.HandednessChange();
-      node = scene_graph::Transform::Create(matrix);
+      node = scene_graph::Transform::CreateMatrix(matrix);
     } else if (
-        node_json.contains("translation") || node_json.contains("rotation") ||
-        node_json.contains("scale")) {
-      node = scene_graph::Transform::Create(
-          ReadTranslation(node_json) * ReadRotation(node_json) * ReadScale(node_json));
-    } else if (node_json.contains("children")) {
+        node_json.contains(TRANSLATION) || node_json.contains(ROTATION) ||
+        node_json.contains(SCALE)) {
+      node = ReadTransform(node_json);
+    } else if (node_json.contains(CHILDREN)) {
       node = scene_graph::Group::Create();
     }
 
-    if (node_json.contains("mesh")) {
+    if (node_json.contains(MESH)) {
       const std::vector<std::uint32_t> assets =
-          mesh_index_map.at(node_json["mesh"].get<std::size_t>());
+          mesh_index_map.at(node_json[MESH].get<std::size_t>());
 
       if (!node) {
         if (1 == assets.size()) {
@@ -592,10 +624,10 @@ void ReadPBRMaterial(
   for (std::size_t i = 0; i < nodes_json.size(); ++i) {
     const nlohmann::json &node_json = nodes_json[i];
 
-    if (node_json.contains("children")) {
+    if (node_json.contains(CHILDREN)) {
       const auto &group = std::dynamic_pointer_cast<scene_graph::Group>(nodes[i]);
 
-      for (const std::uint32_t child_index : node_json["children"]) {
+      for (const std::uint32_t child_index : node_json[CHILDREN]) {
         group->AddChild(nodes[child_index]);
       }
     }
@@ -607,7 +639,7 @@ void ReadPBRMaterial(
     for (const nlohmann::json &scene_json : scenes_json) {
       std::shared_ptr<scene_graph::Group> scene = scene_graph::Group::Create();
 
-      for (const std::uint32_t node_index : scene_json["nodes"]) {
+      for (const std::uint32_t node_index : scene_json[NODES]) {
         scene->AddChild(nodes[node_index]);
       }
 

@@ -12,6 +12,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ext\nlohmann\json.hpp" />
+    <ClInclude Include="include\rigel\animation\animation.hpp" />
+    <ClInclude Include="include\rigel\animation\animation_frame.hpp" />
+    <ClInclude Include="include\rigel\animation\animation_mode.hpp" />
+    <ClInclude Include="include\rigel\animation\animation_property.hpp" />
+    <ClInclude Include="include\rigel\animation\channel.hpp" />
+    <ClInclude Include="include\rigel\animation\channel_builder.hpp" />
+    <ClInclude Include="include\rigel\animation\interpolation_mode.hpp" />
     <ClInclude Include="include\rigel\application.hpp" />
     <ClInclude Include="include\rigel\argument_parser\argument.hpp" />
     <ClInclude Include="include\rigel\argument_parser\argument_builder.hpp" />
@@ -108,6 +115,9 @@
     <ClInclude Include="include\rigel\utilities\frame_rate_monitor.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\animation\animation.cpp" />
+    <ClCompile Include="src\animation\channel.cpp" />
+    <ClCompile Include="src\animation\channel_builder.cpp" />
     <ClCompile Include="src\argument_parser\argument.cpp" />
     <ClCompile Include="src\argument_parser\argument_parser.cpp" />
     <ClCompile Include="src\graphics\asset_library.cpp" />
